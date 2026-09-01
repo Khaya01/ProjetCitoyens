@@ -1,7 +1,102 @@
 ﻿@page "/"
+@using ProjetCitoyens.Data
+@using ProjetCitoyens.Models
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext DbContext
 
-<PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<PageTitle>Accueil</PageTitle>
 
-Welcome to your new app.
+<div class="breadcrumb"><strong>Accueil</strong> &nbsp;›&nbsp; Activités</div>
+
+<div class="hero-outer">
+    <div class="hero-grid">
+        <div class="hero-text">
+            <div class="eyebrow-rule"></div>
+            <h1>Bouger.<br>Jouer.<br>Découvrir.</h1>
+            <p>Explorez les loisirs, les parcs et les événements offerts aux citoyennes et citoyens de Trois-Rivières, en tout temps.</p>
+            
+        </div>
+        <div class="hero-image">
+            <div class="arc"></div>
+            <div class="imgph"><img src="aerobin-1180-1.jpg" /></div>
+            <svg class="wave" viewBox="0 0 400 60" preserveAspectRatio="none">
+                <path d="M0,30 Q25,5 50,30 T100,30 T150,30 T200,30 T250,30 T300,30 T350,30 T400,30 V60 H0 Z" fill="#0076D5" />
+            </svg>
+        </div>
+        <div class="hero-foot">
+            <span>v3r.net</span>
+            <span>311 — Nous joindre</span>
+        </div>
+    </div>
+</div>
+
+<section class="section alt">
+    <div class="section-head">
+        <h2>Activités à venir</h2>
+        
+    </div>
+    <div class="cards">
+        @foreach (var activite in activites)
+    {
+        <div class="card c1">
+
+            <h3>@activite.Titre</h3>
+
+            <p>
+                @activite.Description
+            </p>
+
+            <a href="@($"/activites/{activite.Id}")">
+                Voir l'activité
+            </a>
+
+        </div>
+    }
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <h2>Calendrier des activités</h2>
+        <a href="#">Voir le calendrier complet</a>
+    </div>
+    <div class="events">
+        <div class="event-row">
+            <div class="event-date"><div class="d">14</div><div class="m">Sept.</div></div>
+            <div class="event-info"><h4>Atelier participatif — Parc de la Charente</h4><p>18 h 30 · Parc de la Charente</p></div>
+            <span class="event-tag tag-nature">Participation citoyenne</span>
+        </div>
+        <div class="event-row">
+            <div class="event-date"><div class="d">21</div><div class="m">Sept.</div></div>
+            <div class="event-info"><h4>Bains familiaux — CAPS de l'UQTR</h4><p>13 h à 15 h · Vendredis</p></div>
+            <span class="event-tag tag-sport">Sport et loisirs</span>
+        </div>
+        <div class="event-row">
+            <div class="event-date"><div class="d">03</div><div class="m">Oct.</div></div>
+            <div class="event-info"><h4>Salons urbains — Espaces et circuits</h4><p>Toute la journée · Centre-ville</p></div>
+            <span class="event-tag tag-culture">Culture</span>
+        </div>
+    </div>
+</section>
+
+<div class="promo">
+    <div class="promo-text">
+        <div class="ring"></div>
+        <h3>Découvrez les différents aires de jeu et parcs dans la ville</h3>
+        <p>Des espaces publics et sportifs pensés pour les familles, les groupes et les amateurs de plein air.</p>
+    </div>
+    <div class="promo-img"><div class="imgph"> <img src="parc-des-chenaux-8-scaled.jpg"/></div></div>
+</div>
+
+@code {
+
+    private List<Activite> activites = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        activites = await DbContext.Activites.ToListAsync();
+    }
+
+}
+
