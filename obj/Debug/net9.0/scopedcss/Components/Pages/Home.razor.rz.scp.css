@@ -473,6 +473,20 @@
     font-weight:300;
 }
 
+.card-clickable[b-b755z4txuz] {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.card-clickable:hover[b-b755z4txuz] {
+    text-decoration: none;
+}
+
+.card-clickable .card[b-b755z4txuz] {
+    cursor: pointer;
+}
+
 
 /* =========================================================
    ÉTIQUETTE DE CATÉGORIE D'ÉVÉNEMENT
@@ -716,15 +730,6 @@
    ---------------------------------------------------------
    Toutes les règles ci-dessous s'appliquent lorsque
    la largeur de l'écran est de 780 px ou moins.
-
-   Objectifs principaux :
-   - réduire les espacements ;
-   - transformer le hero en une seule colonne ;
-   - passer les cartes de 4 à 2 colonnes ;
-   - simplifier les cartes ;
-   - réorganiser les événements ;
-   - empiler la promotion ;
-   - empiler le bandeau d'accessibilité.
    ========================================================= */
 @media (max-width: 780px){
 

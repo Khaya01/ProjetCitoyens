@@ -3,6 +3,7 @@
 @using ProjetCitoyens.Models
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext DbContext
+@inject NavigationManager Navigation
 
 
 <PageTitle>Accueil</PageTitle>
@@ -31,7 +32,7 @@
     </div>
 </div>
 
-<section class="section alt">
+@*<section class="section alt">
     <div class="section-head">
         <h2>Activités à venir</h2>
         
@@ -48,13 +49,48 @@
             </p>
 
             <a href="@($"/activites/{activite.Id}")">
-                Voir l'activité
+                Inscription
             </a>
 
         </div>
     }
     </div>
+</section>*@
+
+
+<section class="section alt">
+    <div class="section-head">
+        <h2>Activités par catégorie</h2>
+    </div>
+
+    <div class="cards">
+
+        <a href="/activites/details" class="card-clickable">
+            <div class="card c1">
+                <div class="ic">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18" />
+                    </svg>
+                </div>
+
+                <h3>Sports et loisirs</h3>
+
+                <p>
+                    Piscines, arénas, terrains sportifs et programmes d'activité physique.
+                </p>
+
+                <span class="inscription-link">S'inscrire</span>
+            </div>
+        </a>
+
+    </div>
+
+    <div>
+        <h4>NB: CLIQUEZ SUR L'ACTIVITÉ POUR VOIR LES DÉTAILS</h4>
+    </div>
 </section>
+
 
 <section class="section">
     <div class="section-head">
@@ -89,7 +125,7 @@
     <div class="promo-img"><div class="imgph"> <img src="parc-des-chenaux-8-scaled.jpg"/></div></div>
 </div>
 
-@code {
+@*@code {
 
     private List<Activite> activites = new();
 
@@ -98,5 +134,5 @@
         activites = await DbContext.Activites.ToListAsync();
     }
 
-}
+}*@
 

@@ -32,12 +32,12 @@ build_property.EnableCodeStyleSeverity =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/2335631/Documents/ProjetCitoyens/Components/Pages/AdminLogin.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbkxvZ2luLnJhem9y
-build_metadata.AdditionalFiles.CssScope = 
-
 [C:/Users/2335631/Documents/ProjetCitoyens/Components/Pages/Counter.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb3VudGVyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/2335631/Documents/ProjetCitoyens/Components/Pages/DetailsActivites.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEZXRhaWxzQWN0aXZpdGVzLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/2335631/Documents/ProjetCitoyens/Components/Pages/Error.razor]
@@ -67,3 +67,11 @@ build_metadata.AdditionalFiles.CssScope = b-afweeqixvh
 [C:/Users/2335631/Documents/ProjetCitoyens/Components/Pages/Home.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xIb21lLnJhem9y
 build_metadata.AdditionalFiles.CssScope = b-b755z4txuz
+
+[C:/Users/2335631/Documents/ProjetCitoyens/ViewModels/ConnexionAdmin/AdminAuthLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Vmlld01vZGVsc1xDb25uZXhpb25BZG1pblxBZG1pbkF1dGhMYXlvdXQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-i2fufu2e0m
+
+[C:/Users/2335631/Documents/ProjetCitoyens/ViewModels/ConnexionAdmin/AdminLogin.razor]
+build_metadata.AdditionalFiles.TargetPath = Vmlld01vZGVsc1xDb25uZXhpb25BZG1pblxBZG1pbkxvZ2luLnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-8qdylbnjv2

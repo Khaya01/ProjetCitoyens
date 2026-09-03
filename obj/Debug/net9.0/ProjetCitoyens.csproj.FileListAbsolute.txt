@@ -432,5 +432,7 @@ C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\ref\ProjetCitoyens.dl
 C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\scopedcss\Components\Pages\Home.razor.rz.scp.css
 C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\compressed\70muoag80g-b0hntei08s.gz
 C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\compressed\jlmjw4h2yq-ypfpiz4p6p.gz
-C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\compressed\mkppiylur0-6829djoj0x.gz
-C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\compressed\a82nidp7r2-6829djoj0x.gz
+C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\scopedcss\ViewModels\ConnexionAdmin\AdminAuthLayout.razor.rz.scp.css
+C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\scopedcss\ViewModels\ConnexionAdmin\AdminLogin.razor.rz.scp.css
+C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\compressed\mkppiylur0-uedj1nq8jr.gz
+C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\compressed\a82nidp7r2-uedj1nq8jr.gz
