@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\2335631\\Documents\\ProjetCitoyens\\ProjetCitoyens.csproj": {}
+    "E:\\Session7\\ProjInt\\ProjetCitoyen\\ProjetCitoyens.csproj": {}
   },
   "projects": {
-    "C:\\Users\\2335631\\Documents\\ProjetCitoyens\\ProjetCitoyens.csproj": {
+    "E:\\Session7\\ProjInt\\ProjetCitoyen\\ProjetCitoyens.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\2335631\\Documents\\ProjetCitoyens\\ProjetCitoyens.csproj",
+        "projectUniqueName": "E:\\Session7\\ProjInt\\ProjetCitoyen\\ProjetCitoyens.csproj",
         "projectName": "ProjetCitoyens",
-        "projectPath": "C:\\Users\\2335631\\Documents\\ProjetCitoyens\\ProjetCitoyens.csproj",
-        "packagesPath": "C:\\Users\\2335631\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\2335631\\Documents\\ProjetCitoyens\\obj\\",
+        "projectPath": "E:\\Session7\\ProjInt\\ProjetCitoyen\\ProjetCitoyens.csproj",
+        "packagesPath": "C:\\Users\\2377057\\.nuget\\packages\\",
+        "outputPath": "E:\\Session7\\ProjInt\\ProjetCitoyen\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\2335631\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\2377057\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],

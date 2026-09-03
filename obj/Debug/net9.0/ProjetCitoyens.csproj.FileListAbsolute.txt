@@ -99,7 +99,6 @@ E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\scopedcss\Components\Layout\M
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\scopedcss\Components\Layout\NavMenu.razor.rz.scp.css
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\scopedcss\bundle\ProjetCitoyens.styles.css
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\scopedcss\projectbundle\ProjetCitoyens.bundle.scp.css
-E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\70muoag80g-khy4lop6wu.gz
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\xi9wp0zlhp-t1cqhe9u97.gz
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\5qlz75c7vm-c2jlpeoesf.gz
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\7nr3p3ua5r-sejl45xvog.gz
@@ -144,8 +143,6 @@ E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\fxqs064ngl-u9q1upo
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\fskblgesla-h1s4sie4z3.gz
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\cfcrg95lza-4d85u1mtcx.gz
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\kv10x2i3pf-0j3bgjxly4.gz
-E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\mkppiylur0-69zp1fiuf2.gz
-E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\a82nidp7r2-69zp1fiuf2.gz
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\staticwebassets.build.json
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\staticwebassets.build.json.cache
 E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\staticwebassets.development.json
@@ -434,3 +431,8 @@ C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\compressed\70muoag80g
 C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\compressed\jlmjw4h2yq-ypfpiz4p6p.gz
 C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\compressed\mkppiylur0-6829djoj0x.gz
 C:\Users\2335631\Documents\ProjetCitoyens\obj\Debug\net9.0\compressed\a82nidp7r2-6829djoj0x.gz
+E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\scopedcss\Components\Pages\Home.razor.rz.scp.css
+E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\70muoag80g-b0hntei08s.gz
+E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\jlmjw4h2yq-zsurappfju.gz
+E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\mkppiylur0-6829djoj0x.gz
+E:\Session7\ProjInt\ProjetCitoyen\obj\Debug\net9.0\compressed\a82nidp7r2-6829djoj0x.gz

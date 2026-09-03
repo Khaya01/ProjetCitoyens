@@ -1,0 +1,151 @@
+@page "/DemandeActivite"
+
+@using ProjetCitoyens.ViewModels
+@using Microsoft.AspNetCore.Components.Forms
+
+@inject ContactFormVM VM
+@inject NavigationManager Navigation
+
+<PageTitle>Demande d'activité</PageTitle>
+
+<h1>Demande d'activité</h1>
+
+<EditForm EditContext="VM.EditContext" OnSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label for="userFirstName" class="form-label">
+            Prénom
+        </label>
+
+        <InputText id="userFirstName"
+                   @bind-Value="VM.UserFirstName"
+                   class="form-control" />
+
+        <ValidationMessage For="@(() => VM.UserFirstName)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="userName" class="form-label">
+            Nom
+        </label>
+
+        <InputText id="userName"
+                   @bind-Value="VM.UserName"
+                   class="form-control" />
+
+        <ValidationMessage For="@(() => VM.UserName)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="email" class="form-label">
+            Adresse courriel
+        </label>
+
+        <InputText id="email"
+                   @bind-Value="VM.Email"
+                   type="email"
+                   class="form-control" />
+
+        <ValidationMessage For="@(() => VM.Email)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="activityName" class="form-label">
+            Nom de l'activité
+        </label>
+
+        <InputText id="activityName"
+                   @bind-Value="VM.ActivityName"
+                   class="form-control" />
+
+        <ValidationMessage For="@(() => VM.ActivityName)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="activityDate" class="form-label">
+            Date de réalisation
+        </label>
+
+        <InputDate id="activityDate"
+                   @bind-Value="VM.ActivityDate"
+                   class="form-control" />
+
+        <ValidationMessage For="@(() => VM.ActivityDate)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="activityPlaces" class="form-label">
+            Nombre de places disponibles
+        </label>
+
+        <InputNumber id="activityPlaces"
+                     @bind-Value="VM.ActivityPlaces"
+                     class="form-control" />
+
+        <ValidationMessage For="@(() => VM.ActivityPlaces)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="activityDescription" class="form-label">
+            Description de l'activité
+        </label>
+
+        <InputTextArea id="activityDescription"
+                       @bind-Value="VM.ActivityDescription"
+                       class="form-control"
+                       rows="5" />
+
+        <ValidationMessage For="@(() => VM.ActivityDescription)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="activityImage" class="form-label">
+            Image associée
+        </label>
+
+        <InputText id="activityImage"
+                   @bind-Value="VM.ActivityImage"
+                   class="form-control" />
+
+        <ValidationMessage For="@(() => VM.ActivityImage)" />
+    </div>
+
+    @if (VM.VerificationEmailSent)
+    {
+        <div class="alert alert-info" role="alert">
+            Consultez votre boîte courriel et cliquez sur le lien de vérification.
+            La demande ne sera pas envoyée aux administrateurs avant cette étape.
+        </div>
+    }
+
+    <button type="submit"
+            class="btn btn-primary"
+            disabled="@VM.IsSubmitting">
+
+        @if (VM.IsSubmitting)
+        {
+            <span class="spinner-border spinner-border-sm me-2"
+                  aria-hidden="true"></span>
+
+            <span>Validation...</span>
+        }
+        else
+        {
+            <span>Soumettre la demande</span>
+        }
+    </button>
+</EditForm>
+
+@code {
+    private async Task HandleSubmit(EditContext editContext)
+    {
+        var success = await VM.SubmitAsync();
+
+        if (success)
+        {
+            Navigation.NavigateTo("/");
+        }
+    }
+}
