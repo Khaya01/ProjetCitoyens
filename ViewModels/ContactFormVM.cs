@@ -6,19 +6,12 @@ namespace ProjetCitoyens.ViewModels;
 
 public class ContactFormVM
 {
-    private readonly IActivityService _activityService;
-    private readonly IEmailVerificationService _emailVerificationService;
     private readonly IActivityRequestService _activityRequestService;
 
     private readonly ValidationMessageStore _messageStore;
 
-    public ContactFormVM(
-        IActivityService activityService,
-        IEmailVerificationService emailVerificationService,
-        IActivityRequestService activityRequestService)
+    public ContactFormVM(IActivityRequestService activityRequestService)
     {
-        _activityService = activityService;
-        _emailVerificationService = emailVerificationService;
         _activityRequestService = activityRequestService;
 
         EditContext = new EditContext(this);
@@ -70,84 +63,67 @@ public class ContactFormVM
 
     public bool VerificationEmailSent { get; private set; }
 
-    public async Task<bool> SubmitAsync()
+    public string? StatusMessage { get; private set; }
+
+public async Task<bool> SubmitAsync()
+{
+    if (IsSubmitting)
     {
-        if (IsSubmitting)
+        return false;
+    }
+
+    ClearCustomErrors();
+    StatusMessage = null;
+
+    if (!EditContext.Validate())
+    {
+        return false;
+    }
+
+    IsSubmitting = true;
+    EditContext.NotifyValidationStateChanged();
+
+    try
+    {
+        var command = new SubmitActivityRequestCommand(
+            UserName,
+            UserFirstName,
+            Email,
+            ActivityName,
+            ActivityDate!.Value,
+            ActivityPlaces!.Value,
+            ActivityDescription,
+            ActivityImage);
+
+        var result = await _activityRequestService.SubmitAsync(command);
+
+        if (!result.Success)
         {
-            return false;
-        }
-
-        ClearCustomErrors();
-
-        // Run DataAnnotations validation.
-        if (!EditContext.Validate())
-        {
-            return false;
-        }
-
-        IsSubmitting = true;
-        EditContext.NotifyValidationStateChanged();
-
-        try
-        {
-            ActivityName = ActivityName.Trim();
-            Email = Email.Trim().ToLowerInvariant();
-
-            var hasBusinessErrors = false;
-
-            // Async uniqueness check.
-            var nameAlreadyExists =
-                await _activityService.ExistsAsync(ActivityName);
-
-            if (nameAlreadyExists)
+            foreach (var fieldErrors in result.Errors)
             {
-                AddError(
-                    nameof(ActivityName),
-                    "Une activité porte déjà ce nom.");
-
-                hasBusinessErrors = true;
+                foreach (var message in fieldErrors.Value)
+                {
+                    AddError(fieldErrors.Key, message);
+                }
             }
 
-            // Syntax validation is done by [EmailAddress].
-            // This check confirms that the user owns the email address.
-            var pendingRequestId =
-                await _emailVerificationService.CreatePendingRequestAsync(this);
-
-                await _emailVerificationService.SendVerificationAsync(pendingRequestId);
-
-                VerificationEmailSent = true;
-
-                AddError(
-                    nameof(Email),
-                    "Un courriel de vérification vous a été envoyé. " +
-                    "Vous devez vérifier votre adresse avant que la demande soit transmise.");
-
-                hasBusinessErrors = true;
-            if (hasBusinessErrors)
-            {
-                EditContext.NotifyValidationStateChanged();
-                return false;
-            }
-
-            await _activityRequestService.CreateAsync(new ActivityRequestDto
-            {
-                UserName = UserName.Trim(),
-                UserFirstName = UserFirstName.Trim(),
-                Email = Email,
-                ActivityName = ActivityName,
-                ActivityDate = ActivityDate!.Value,
-                ActivityPlaces = ActivityPlaces!.Value,
-                ActivityDescription = ActivityDescription.Trim(),
-                ActivityImage = ActivityImage.Trim()
-            });
-
-            return true;
-        }
-        finally
-        {
-            IsSubmitting = false;
             EditContext.NotifyValidationStateChanged();
+            return false;
         }
+
+        VerificationEmailSent = true;
+
+        StatusMessage =
+            "Votre demande a été enregistrée. " +
+            "Un courriel de vérification vous a été envoyé.";
+
+        return true;
+    }
+    finally
+    {
+        IsSubmitting = false;
+        EditContext.NotifyValidationStateChanged();
+    }
     }
 
     private void AddError(string propertyName, string message)

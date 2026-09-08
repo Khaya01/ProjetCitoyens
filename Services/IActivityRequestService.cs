@@ -1,6 +1,25 @@
 namespace ProjetCitoyens.Services;
 using Microsoft.EntityFrameworkCore;
+using ProjetCitoyens.DTOs;
 
-public interface IActivityRequestService{
+public interface IActivityRequestService
+{
+    Task<SubmitActivityRequestResult> SubmitAsync(
+        SubmitActivityRequestCommand command,
+        CancellationToken cancellationToken = default);
 
+    Task<VerifyEmailResult> VerifyEmailAsync(
+        string token,
+        CancellationToken cancellationToken = default);
+
+    Task ApproveAsync(
+        int requestId,
+        string adminUserId,
+        CancellationToken cancellationToken = default);
+
+    Task RejectAsync(
+        int requestId,
+        string adminUserId,
+        string reason,
+        CancellationToken cancellationToken = default);
 }

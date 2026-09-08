@@ -2,12 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using ProjetCitoyens.Components;
 using ProjetCitoyens.Data;
 using ProjetCitoyens.ViewModels;
-using ProjetCitoyens.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddTransient<ContactFormVM>();
-builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("DefaultConnection"),

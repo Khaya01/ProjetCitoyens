@@ -1,19 +1,10 @@
-using ProjetCitoyens.ViewModels;
 namespace ProjetCitoyens.Services;
-
-
 
 public interface IEmailVerificationService
 {
-    Task<Guid> CreatePendingRequestAsync(
-        ContactFormVM form,
-        CancellationToken cancellationToken = default);
+    string CreateToken(int requestId);
 
-    Task SendVerificationAsync(
-        Guid pendingRequestId,
-        CancellationToken cancellationToken = default);
-
-    Task<bool> ConfirmAsync(
+    bool TryValidateToken(
         string token,
-        CancellationToken cancellationToken = default);
+        out int requestId);
 }

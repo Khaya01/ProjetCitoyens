@@ -16,4 +16,6 @@ public interface IActivityService
     Task<Activite> CreateAsync(
         Activite activite,
         CancellationToken cancellationToken = default);
+
+        
 }
