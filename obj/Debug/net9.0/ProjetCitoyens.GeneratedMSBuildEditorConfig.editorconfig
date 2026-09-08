@@ -36,10 +36,6 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb3VudGVyLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/2335631/Documents/ProjetCitoyens/Components/Pages/DetailsActivites.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEZXRhaWxzQWN0aXZpdGVzLnJhem9y
-build_metadata.AdditionalFiles.CssScope = 
-
 [C:/Users/2335631/Documents/ProjetCitoyens/Components/Pages/Error.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFcnJvci5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
@@ -64,6 +60,10 @@ build_metadata.AdditionalFiles.CssScope = b-8yl9gq7dys
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTmF2TWVudS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = b-afweeqixvh
 
+[C:/Users/2335631/Documents/ProjetCitoyens/Components/Pages/DetailsActivites.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEZXRhaWxzQWN0aXZpdGVzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-vboxbhiikr
+
 [C:/Users/2335631/Documents/ProjetCitoyens/Components/Pages/Home.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xIb21lLnJhem9y
 build_metadata.AdditionalFiles.CssScope = b-b755z4txuz
@@ -75,3 +75,7 @@ build_metadata.AdditionalFiles.CssScope = b-i2fufu2e0m
 [C:/Users/2335631/Documents/ProjetCitoyens/ViewModels/ConnexionAdmin/AdminLogin.razor]
 build_metadata.AdditionalFiles.TargetPath = Vmlld01vZGVsc1xDb25uZXhpb25BZG1pblxBZG1pbkxvZ2luLnJhem9y
 build_metadata.AdditionalFiles.CssScope = b-8qdylbnjv2
+
+[C:/Users/2335631/Documents/ProjetCitoyens/ViewModels/ConnexionAdmin/InscriptionActivite.razor]
+build_metadata.AdditionalFiles.TargetPath = Vmlld01vZGVsc1xDb25uZXhpb25BZG1pblxJbnNjcmlwdGlvbkFjdGl2aXRlLnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-s19pr2ch6q
