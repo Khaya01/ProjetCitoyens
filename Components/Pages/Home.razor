@@ -1,10 +1,41 @@
 ﻿@page "/"
+@using ProjetCitoyens.Models
+
+
 
 <PageTitle>Acceuil</PageTitle>
 
 <h1>Activités à venir</h1>
 
-<p>
-    Découvrez les activités organisées par la Ville de Trois-Rivières
-    et réservez votre place.
-</p>
+<p>@messageAcceuil</p>
+    
+     @foreach (var activite in ativites)
+    {
+        <section>
+            <h2>@activite.Titre</h2>
+            <p>Date et heure : @activite.DateHeure.ToString("dd/MM/yyyy HH:mm")</p>
+            <p>Lieu : @activite.Lieu</p>
+        </section>
+    }
+
+@code {
+    private string messageAcceuil = "Bienvenue sur notre site web ! Découvrez nos activités à venir et restez informé des dernières nouvelles.";
+    private List<Activite> ativites = new List<Activite>
+    {
+          new Activite
+    {
+        Id = 1,
+        Titre = "Corvée de nettoyage",
+        DateHeure = new DateTime(2026, 9, 20, 9, 0, 0),
+        Lieu = "Parc Laviolette"
+    },
+
+    new Activite
+    {
+        Id = 2,
+        Titre = "Consultation publique",
+        DateHeure = new DateTime(2026, 10, 5, 18, 30, 0),
+        Lieu = "Hôtel de ville"
+    }
+    };
+}
