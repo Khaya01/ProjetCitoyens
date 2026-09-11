@@ -1,4 +1,4 @@
-/* _content/ProjetCitoyens/Components/Layout/MainLayout.razor.rz.scp.css */
+/* /Components/Layout/MainLayout.razor.rz.scp.css */
 .site-wrapper[b-8yl9gq7dys]{
     display:flex;
     flex-direction:column;
@@ -120,7 +120,7 @@
     .footer-brand[b-8yl9gq7dys]{ align-items:flex-start; }
     .footer-bottom[b-8yl9gq7dys]{ padding:16px 20px; }
 }
-/* _content/ProjetCitoyens/Components/Layout/NavMenu.razor.rz.scp.css */
+/* /Components/Layout/NavMenu.razor.rz.scp.css */
 /* =========================================================
    EN-TÊTE PRINCIPAL
    ---------------------------------------------------------
@@ -426,7 +426,7 @@
     }
 
 }
-/* _content/ProjetCitoyens/Components/Pages/Home.razor.rz.scp.css */
+/* /Components/Pages/Home.razor.rz.scp.css */
 /* =========================================================
    FIL D'ARIANE / BREADCRUMB
    ---------------------------------------------------------
