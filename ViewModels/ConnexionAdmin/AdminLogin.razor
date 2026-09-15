@@ -1,0 +1,217 @@
+@page "/admin/login"
+@layout AdminAuthLayout
+
+
+
+<header class="login-header">
+    <div class="login-header-top">
+        <NavLink href="/" class="logo-block" Match="NavLinkMatch.All">
+           
+            <span class="logo-wordmark">
+                v3r<span class="accent">.net</span>
+            </span>
+        </NavLink>
+
+        <div class="admin-flag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="5" y="10" width="14" height="10" rx="1.5" />
+                <path d="M8 10V7a4 4 0 018 0v3" />
+            </svg>
+
+            Espace administrateur
+        </div>
+    </div>
+</header>
+
+<div class="login-shell">
+
+    <div class="login-side">
+        <div class="ring"></div>
+        <div class="ring2"></div>
+
+        <h2>
+            Gérez les activités et le contenu citoyen de Trois-Rivières.
+        </h2>
+
+        <p>
+            Accès réservé au personnel autorisé de la Ville.
+            Toute tentative non autorisée est consignée et transmise
+            à la Direction des communications.
+        </p>
+
+        <div class="badges">
+
+            <div class="badge-pill">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8">
+                    <rect x="5" y="10" width="14" height="10" rx="1.5" />
+                    <path d="M8 10V7a4 4 0 018 0v3" />
+                </svg>
+
+                Connexion chiffrée
+            </div>
+
+            <div class="badge-pill">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3.5 2" />
+                </svg>
+
+                Session surveillée
+            </div>
+
+        </div>
+
+        <svg class="wave"
+             viewBox="0 0 400 60"
+             preserveAspectRatio="none">
+
+            <path d="M0,30 Q25,5 50,30 T100,30 T150,30 T200,30 T250,30 T300,30 T350,30 T400,30 V60 H0 Z"
+                  fill="#0076D5"
+                  opacity="0.5" />
+        </svg>
+    </div>
+
+
+    <div class="login-form-wrap">
+
+        <div class="login-form">
+
+            <div class="eyebrow-rule"></div>
+
+            <h1>Connexion</h1>
+
+            <p class="subtitle">
+                Entrez vos identifiants administrateur pour accéder
+                au tableau de bord.
+            </p>
+
+
+            <form>
+
+                <div class="field">
+
+                    <label for="courriel">
+                        Adresse courriel
+                        <span class="required">*</span>
+                    </label>
+
+                    <input id="courriel"
+                           type="email"
+                           placeholder="prenom.nom@v3r.net" />
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="mot-de-passe">
+                        Mot de passe
+                        <span class="required">*</span>
+                    </label>
+
+                    <input id="mot-de-passe"
+                           type="password"
+                           placeholder="••••••••••" />
+
+                    <div class="field-hint">
+                        8 caractères minimum, incluant une majuscule et un chiffre.
+                    </div>
+
+                </div>
+
+
+                <div class="row-between">
+
+                    <label class="checkbox-row">
+                        <input type="checkbox" />
+                        Se souvenir de moi
+                    </label>
+
+                    <a href="/admin/mot-de-passe-oublie"
+                       class="link-forgot">
+                        Mot de passe oublié ?
+                    </a>
+
+                </div>
+
+
+                <button class="btn-submit"
+                        type="button">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8">
+
+                        <path d="M15 12H3M11 8l4 4-4 4" />
+                        <path d="M15 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4" />
+
+                    </svg>
+
+                    Se connecter
+
+                </button>
+
+            </form>
+
+
+            <div class="divider-note">
+
+                <div class="ic">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8">
+
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 8v5M12 16h.01" />
+
+                    </svg>
+
+                </div>
+
+                <p>
+                    Besoin d'un accès ? Communiquez avec la Direction
+                    des communications et de la participation citoyenne
+                    au 311.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<footer class="login-footer">
+
+    <div class="footer-topbar"></div>
+
+    <div class="footer-mini">
+
+        <span>
+            © Ville de Trois-Rivières. Tous droits réservés.
+        </span>
+
+        <div>
+            <a href="/politique-confidentialite">
+                Politique de confidentialité
+            </a>
+
+            <a href="/">
+                Retour au site public
+            </a>
+        </div>
+
+    </div>
+
+</footer>
