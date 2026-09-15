@@ -2,8 +2,12 @@
 @using ProjetCitoyens.Data
 @using ProjetCitoyens.Models
 @using Microsoft.EntityFrameworkCore
+
 @inject AppDbContext DbContext
 @inject NavigationManager Navigation
+
+@inject IActiviteService ActiviteService
+
 
 
 <PageTitle>Accueil</PageTitle>
@@ -124,14 +128,22 @@
     <div class="promo-img"><div class="imgph"> <img src="parc-des-chenaux-8-scaled.jpg"/></div></div>
 </div>
 
+
 @*@code {
+
+
+@code {
 
     private List<Activite> activites = new();
 
     protected override async Task OnInitializedAsync()
     {
-        activites = await DbContext.Activites.ToListAsync();
+        activites = await ActiviteService.GetActivitesOuvertesAsync();
     }
 
+
+}
+
 }*@
+
 
