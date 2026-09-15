@@ -144,7 +144,11 @@ public class ActiviteService : IActiviteService
         Windows.Storage.storageFile file = await picker.PickSaveFileAsync();
 
         List<Activite> activites = new List<Activite>();
-        //liste.Add(new activites("...", "...", "..."));
+        List<string> liste = new List<string>();
+
+        liste.Add(new activites("Titre1", "Description", "DateHeure", "Lieu", "CapaciteMax", "Statut", "imageRef", "Id"));
+        liste.Add(new activites("Titre2", "Description", "DateHeure", "Lieu", "CapaciteMax", "Statut", "imageRef", "Id"));
+        liste.Add(new activites("Titre3", "Description", "DateHeure", "Lieu", "CapaciteMax", "Statut", "imageRef", "Id"));
 
         if(monFichier != null)
         await Windows.Storage.FileIO.WriteLinesAsync(monFichier, liste.ConvertAll(x => x.ToString()), Windows.Storage.Streams.UnicodeEncoding.Utf8);
