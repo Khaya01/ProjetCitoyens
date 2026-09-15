@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProjetCitoyens.Components;
+using ProjetCitoyens.Services;
 using ProjetCitoyens.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +14,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     ));
 
 // Add services to the container.
+builder.Services.AddScoped<IActiviteService, ActiviteService>();
+builder.Services.AddScoped<IInscriptionService, InscriptionService>();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
