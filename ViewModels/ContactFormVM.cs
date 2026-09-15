@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components.Forms;
 using System.ComponentModel.DataAnnotations;
 using ProjetCitoyens.Services;
+using ProjetCitoyens.Services.Activities;
 
 namespace ProjetCitoyens.ViewModels;
 

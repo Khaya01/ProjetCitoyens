@@ -2,9 +2,20 @@ using Microsoft.EntityFrameworkCore;
 using ProjetCitoyens.Components;
 using ProjetCitoyens.Data;
 using ProjetCitoyens.ViewModels;
+using ProjetCitoyens.Services.Activities;
+using ProjetCitoyens.Services.Email;
+using ProjetCitoyens.Services.Email.Tokens;
+using ProjetCitoyens.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped<
+    IActivityRequestVerificationTokenService,
+    ActivityRequestVerificationTokenService>();
+
+builder.Services.AddScoped<IEmailSendingService, EmailSendingService>();
+builder.Services.AddScoped<IActivityRequestService, ActivityService>();
+builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
 builder.Services.AddTransient<ContactFormVM>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(

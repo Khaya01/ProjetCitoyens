@@ -1,24 +1,26 @@
 using Microsoft.EntityFrameworkCore;
 using ProjetCitoyens.Services;
+using ProjetCitoyens.Services.Activities;
 using ProjetCitoyens.Models;
 using ProjetCitoyens.Data;
 using ProjetCitoyens.DTOs;
+using ProjetCitoyens.Services.Email;
 
-namespace ProjetCitoyens.Services;
+namespace ProjetCitoyens.Services.Activities;
 
 public class ActivityService : IActivityRequestService
 {
-    private readonly AppDbContext _context;
+    private readonly AppDbContext _db;
     private readonly IEmailVerificationService _emailVerificationService;
-    private readonly EmailVerificationService _emailService;
+    private readonly IEmailSendingService _emailService;
 
     public ActivityService(
         AppDbContext db,
         IEmailVerificationService verificationService,
-        EmailVerificationService emailService)
+        IEmailSendingService emailService)
     {
         _db = db;
-        _verificationService = verificationService;
+        _emailVerificationService = verificationService;
         _emailService = emailService;
     }
 
@@ -29,12 +31,12 @@ public class ActivityService : IActivityRequestService
         var normalizedName = command.ActivityName.Trim();
         var normalizedEmail = command.Email.Trim().ToLowerInvariant();
 
-        var nameExists = await _db.Activities
+        var nameExists = await _db.Activites
             .AnyAsync(
-                x => x.Name == normalizedName,
+                x => x.Titre == normalizedName,
                 cancellationToken);
 
-        var pendingNameExists = await _db.ActivityRequests
+        var pendingNameExists = await _db.ActivityRequest
             .AnyAsync(
                 x => x.ActivityName == normalizedName &&
                      x.Status != ActivityRequestStatus.Rejected &&
@@ -47,7 +49,7 @@ public class ActivityService : IActivityRequestService
             {
                 Errors = new Dictionary<string, List<string>>
                 {
-                    [nameof(ContactFormVM.ActivityName)] =
+                    ["ActivityName"] =
                     [
                         "Une activité ou une demande porte déjà ce nom."
                     ]
@@ -71,11 +73,11 @@ public class ActivityService : IActivityRequestService
             CreatedAtUtc = DateTime.UtcNow
         };
 
-        _db.ActivityRequests.Add(request);
+        _db.ActivityRequest.Add(request);
         await _db.SaveChangesAsync(cancellationToken);
 
         var verificationUrl =
-            _verificationService.CreateVerificationUrl(request.Id);
+            _emailVerificationService.CreateVerificationUrl(request.Id, request.Email);
 
         await _emailService.SendEmailVerificationAsync(
             request.Email,
@@ -98,7 +100,7 @@ public class ActivityService : IActivityRequestService
     await using var transaction =
         await _db.Database.BeginTransactionAsync(cancellationToken);
 
-    var request = await _db.ActivityRequests
+    var request = await _db.ActivityRequest
         .SingleOrDefaultAsync(
             x => x.Id == requestId,
             cancellationToken);
@@ -114,19 +116,19 @@ public class ActivityService : IActivityRequestService
             "La demande n'est pas en attente d'approbation.");
     }
 
-    var activity = new Activity
+    var activity = new Activite
     {
-        SourceRequestId = request.Id,
-        Name = request.ActivityName,
-        Date = request.ActivityDate,
-        Places = request.ActivityPlaces,
+        Titre = request.ActivityName,
+        DateHeure = request.ActivityDate,
+        CapaciteMax = request.ActivityPlaces,
+        //Lieu = request.ActivityLoation,
         Description = request.ActivityDescription,
         Image = request.ActivityImage,
-        IsActive = true,
-        CreatedAtUtc = DateTime.UtcNow
+        //IsActive = true,
+        //CreatedAtUtc = DateTime.UtcNow
     };
 
-    _db.Activities.Add(activity);
+    _db.Activites.Add(activity);
 
     request.Status = ActivityRequestStatus.Approved;
     request.ReviewedAtUtc = DateTime.UtcNow;
@@ -135,9 +137,11 @@ public class ActivityService : IActivityRequestService
     await _db.SaveChangesAsync(cancellationToken);
     await transaction.CommitAsync(cancellationToken);
 
-    await _emailService.SendActivityApprovedAsync(
+    await _emailService.SendActivityStatusAsync(
         request.Email,
         request.ActivityName,
+        "Activité approuvée",
+        "Détails -Acceptée -> à linker au message fait par l'admin qui review",
         cancellationToken);
 }
 
@@ -147,7 +151,7 @@ public async Task RejectAsync(
     string reason,
     CancellationToken cancellationToken = default)
 {
-    var request = await _db.ActivityRequests
+    var request = await _db.ActivityRequest
         .SingleOrDefaultAsync(
             x => x.Id == requestId,
             cancellationToken);
@@ -170,10 +174,11 @@ public async Task RejectAsync(
 
     await _db.SaveChangesAsync(cancellationToken);
 
-    await _emailService.SendActivityRejectedAsync(
+    await _emailService.SendActivityStatusAsync(
         request.Email,
         request.ActivityName,
-        request.RejectionReason,
+        "Activité refusée",
+        "Refusée (act-ser-deny) (a linker)",
         cancellationToken);
 }
 
@@ -205,10 +210,21 @@ public async Task<VerifyEmailResult> VerifyEmailAsync(
         };
     }
 
-    var request = await _db.ActivityRequests
-        .SingleOrDefaultAsync(
-            x => x.Id == requestId,
-            cancellationToken);
+    if (!_emailVerificationService.TryValidateToken(
+        token,
+        out var payload))
+{
+    return new VerifyEmailResult
+    {
+        Success = false,
+        Message = "Le lien de vérification est invalide ou expiré."
+    };
+}
+
+var request = await _db.ActivityRequest
+    .SingleOrDefaultAsync(
+        x => x.Id == payload!.ActivityRequestId,
+        cancellationToken);
 
     if (request is null)
     {
@@ -250,9 +266,11 @@ public async Task<VerifyEmailResult> VerifyEmailAsync(
 
     await _db.SaveChangesAsync(cancellationToken);
 
-    await _emailService.SendAdminReviewNotificationAsync(
-        request.Id,
+    await _emailService.SendActivityStatusAsync(
+        request.Email,
         request.ActivityName,
+        "Statut du titre = ?? 271-act-ser",
+        "Details des choses",
         cancellationToken);
 
     return new VerifyEmailResult

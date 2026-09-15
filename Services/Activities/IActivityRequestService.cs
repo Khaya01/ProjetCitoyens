@@ -1,4 +1,4 @@
-namespace ProjetCitoyens.Services;
+namespace ProjetCitoyens.Services.Activities;
 using Microsoft.EntityFrameworkCore;
 using ProjetCitoyens.DTOs;
 
