@@ -24,6 +24,16 @@ public class ActiviteService : IActiviteService
             .FirstOrDefaultAsync(a => a.Id == id);
     }
 
+    public async Task<Activite> CreerAsync(Activite activite)
+{
+    activite.Statut = StatutActivite.Ouverte;
+
+    _db.Activites.Add(activite);
+    await _db.SaveChangesAsync();
+
+    return activite;
+}
+
     public int CalculerPlacesRestantes(Activite activite)
     {
         if (activite == null) throw new ArgumentNullException(nameof(activite));

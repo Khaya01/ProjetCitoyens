@@ -6,4 +6,5 @@ public interface IActiviteService
     Task<Activite?> GetByIdAsync(int id);
     // Task<Activite?> GetByNomAsync(string nom);
     int CalculerPlacesRestantes(Activite activite);
+    Task<Activite> CreerAsync(Activite activite);
 }

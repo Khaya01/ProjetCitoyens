@@ -31,7 +31,7 @@ public partial class Activite
     public string Statut { get; set; } = null!;
 
     [StringLength(255)]
-    public string? ImageRef { get; set; }
+    public string? Image { get; set; }
 
     [InverseProperty("IdActiviteNavigation")]
     public virtual ICollection<DocumentActivite> DocumentActivites { get; set; } = new List<DocumentActivite>();

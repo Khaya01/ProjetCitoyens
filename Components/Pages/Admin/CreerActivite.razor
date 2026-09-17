@@ -1,0 +1,120 @@
+@page "/admin/activites/creer"
+@rendermode InteractiveServer
+@using ProjetCitoyens.ViewModels
+@using ProjetCitoyens.Models
+@inject IActiviteService ActiviteService
+
+<PageTitle>Créer une activité</PageTitle>
+
+<h1>Créer une activité</h1>
+<EditForm Model="@formulaire"
+          OnValidSubmit="@CreerActiviteAsync">
+              <DataAnnotationsValidator />
+
+    <div class="form-group">
+        <label for="titre">Titre</label>
+        <InputText id="titre"
+                   class="form-control"
+                   @bind-Value="formulaire.Titre" />
+        <ValidationMessage For="@(() => formulaire.Titre)" />
+    </div>
+
+    <div class="form-group">
+        <label for="description">Description</label>
+        <InputTextArea id="description"
+                       class="form-control"
+                       @bind-Value="formulaire.Description" />
+        <ValidationMessage For="@(() => formulaire.Description)" />
+    </div>
+
+    <div class="form-group">
+        <label for="dateHeure">Date et heure</label>
+        <InputDate id="dateHeure"
+                   class="form-control"
+                   Type="InputDateType.DateTimeLocal"
+                   @bind-Value="formulaire.DateHeure" />
+        <ValidationMessage For="@(() => formulaire.DateHeure)" />
+    </div>
+
+    <div class="form-group">
+        <label for="lieu">Lieu</label>
+        <InputText id="lieu"
+                   class="form-control"
+                   @bind-Value="formulaire.Lieu" />
+        <ValidationMessage For="@(() => formulaire.Lieu)" />
+    </div>
+
+    <div class="form-group">
+        <label for="capacite">Capacité maximale</label>
+        <InputNumber id="capacite"
+                     class="form-control"
+                     @bind-Value="formulaire.CapaciteMax" />
+        <ValidationMessage For="@(() => formulaire.CapaciteMax)" />
+    </div>
+
+    <div class="form-group">
+        <label for="image">Référence de l’image (facultatif)</label>
+        <InputText id="image"
+                   class="form-control"
+                   @bind-Value="formulaire.Image" />
+        <ValidationMessage For="@(() => formulaire.Image)" />
+    </div>
+        @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <p>@message</p>
+    }
+
+    <button type="submit" disabled="@enregistrement">
+        @(enregistrement ? "Création en cours..." : "Créer l’activité")
+    </button>
+</EditForm>
+
+@code {
+@code {
+    private CreerActiviteViewModel formulaire = new();
+    private string? message;
+    private bool enregistrement;
+
+    private async Task CreerActiviteAsync()
+    {
+        message = null;
+
+        if (formulaire.DateHeure <= DateTime.Now.AddHours(24))
+        {
+            message = "L’activité doit commencer dans plus de 24 heures.";
+            return;
+        }
+
+        enregistrement = true;
+
+        try
+        {
+            Activite activite = new()
+            {
+                Titre = formulaire.Titre.Trim(),
+                Description = formulaire.Description.Trim(),
+                DateHeure = formulaire.DateHeure.GetValueOrDefault(),
+                Lieu = formulaire.Lieu.Trim(),
+                CapaciteMax = formulaire.CapaciteMax.GetValueOrDefault(),
+                Image = string.IsNullOrWhiteSpace(formulaire.Image)
+                ? null
+                : formulaire.Image.Trim()
+            };
+
+            Activite activiteCreee =
+                await ActiviteService.CreerAsync(activite);
+
+            message = $"Activité créée avec succès. Identifiant : {activiteCreee.Id}";
+
+            formulaire = new();
+        }
+        catch (Exception)
+        {
+            message = "Une erreur est survenue pendant la création de l’activité.";
+        }
+        finally
+        {
+            enregistrement = false;
+        }
+    }
+}}
