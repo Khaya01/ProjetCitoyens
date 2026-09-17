@@ -2,7 +2,8 @@
 @using ProjetCitoyens.Data
 @using ProjetCitoyens.Models
 @using Microsoft.EntityFrameworkCore
-@inject IActiviteService ActiviteService
+@using ProjetCitoyens.Services
+@inject IActivityService ActiviteService
 
 
 <PageTitle>Accueil</PageTitle>
@@ -94,7 +95,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        activites = await ActiviteService.GetActivitesOuvertesAsync();
+        activites = await ActiviteService.GetActiviteOuverteAsync();
     }
 }
 

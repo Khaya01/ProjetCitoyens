@@ -32,6 +32,10 @@ build_property.EnableCodeStyleSeverity =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[E:/Session7/ProjInt/ProjetCitoyen/Components/Pages/ActiviteItem.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBY3Rpdml0ZUl0ZW0ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [E:/Session7/ProjInt/ProjetCitoyen/Components/Pages/AdminLogin.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbkxvZ2luLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 

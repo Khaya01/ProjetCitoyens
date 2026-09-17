@@ -8,15 +8,14 @@ public interface IActiviteService
 
 // Crud
     // Citoyents
-    Task<Activite?> GetActiviteOuverteAsync(int id);
+    Task<List<Activite>?> GetActiviteOuverteAsync();
     Task<Activite?> InscriptionActiviteAsync(int activiteId, int citoyenId);
     // Admins
-    Task<Activite?> GetAllActiviteAsync();
-    Task<Activite?> GetActiviteOuverteAsync(int id);
+    Task<List<Activite?>> GetAllActiviteAsync();
     Task<Activite?> AjouterActiviteAsync(Activite activite);
     Task<Activite?> ModifierActiviteAsync(Activite activite);
     Task<bool> SupprimerActiviteAsync(int id);
     Task<List<Activite?>> GetListInscriptionActiviteAsync(int activiteId);
-    Task<Activite?> ExportDonneesExcelAsync();
+    //Task<Activite?> ExportDonneesExcelAsync();
 
 }

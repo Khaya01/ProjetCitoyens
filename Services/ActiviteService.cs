@@ -7,26 +7,24 @@ public class ActiviteService : IActiviteService
 {
     private readonly AppDbContext _db;
 
-    Task<Activite?> GetByIdAsync(int id);
-    int CalculerPlacesRestantes(Activite activite);
 
 // Crud
     // Citoyents
-    Task<Activite?> GetActivitesOuvertesAsync(int id);
-    Task<Activite?> InscriptionActiviteAsync(int activiteId, int citoyenId);
-    // Admins
-    Task<Activite?> GetAllActiviteAsync();
-    Task<Activite?> GetActivitesOuvertesAsync(int id);
-    Task<Activite?> AjouterActiviteAsync(Activite activite);
-    Task<Activite?> ModifierActiviteAsync(Activite activite);
-    Task<bool> SupprimerActiviteAsync(int id);
-    Task<List<Activite?>> GetListInscriptionActiviteAsync(int activiteId);
-    Task<Activite?> ExportDonneesCSVAsync();
+    // Task<Activite?> GetActivitesOuvertesAsync(int id);
+    // Task<Activite?> InscriptionActiviteAsync(int activiteId, int citoyenId);
+    // // Admins
+    // Task<Activite?> GetAllActiviteAsync();
+    // Task<Activite?> AjouterActiviteAsync(Activite activite);
+    // Task<Activite?> ModifierActiviteAsync(Activite activite);
+    //Task<bool> SupprimerActiviteAsync(int id);
+    //Task<List<Activite?>> GetListInscriptionActiviteAsync(int activiteId);
+    //Task<Activite?> ExportDonneesCSVAsync();
 
 
+// 
     public ActiviteService(AppDbContext db) => _db = db;
 
-    public async Task<List<Activite>> GetAllActiviteAsync()
+    public async Task<List<Activite?>> GetAllActiviteAsync()
     {
         return await _db.Activites
             .Include(a => a.Inscriptions)
@@ -34,7 +32,7 @@ public class ActiviteService : IActiviteService
     }
 
     // List des activites ouvertes
-    public async Task<List<Activite>> GetActivitesOuvertesAsync()
+    public async Task<List<Activite>?> GetActiviteOuverteAsync()
     {
         return await _db.Activites
             .Where(a => a.Statut == StatutActivite.Ouverte)
@@ -88,7 +86,7 @@ public class ActiviteService : IActiviteService
 
 
     // Create pour les admins
-    public async Task<Activite> AjouterActiviteAsync(Activite activite)
+    public async Task<Activite?> AjouterActiviteAsync(Activite activite)
     {
         if (activite == null) throw new ArgumentNullException(nameof(activite));
 
@@ -98,7 +96,7 @@ public class ActiviteService : IActiviteService
     }
 
     // Update pour les admins
-    public async Task<Activite> ModifierActiviteAsync(Activite activite)
+    public async Task<Activite?> ModifierActiviteAsync(Activite activite)
     {
         if (activite == null) throw new ArgumentNullException(nameof(activite));
 

@@ -213,15 +213,15 @@ public async Task<VerifyEmailResult> VerifyEmailAsync(
     if (!_emailVerificationService.TryValidateToken(
         token,
         out var payload))
-{
-    return new VerifyEmailResult
     {
-        Success = false,
-        Message = "Le lien de vérification est invalide ou expiré."
-    };
-}
+        return new VerifyEmailResult
+        {
+            Success = false,
+            Message = "Le lien de vérification est invalide ou expiré."
+        };
+    }
 
-var request = await _db.ActivityRequest
+    var request = await _db.ActivityRequest
     .SingleOrDefaultAsync(
         x => x.Id == payload!.ActivityRequestId,
         cancellationToken);
