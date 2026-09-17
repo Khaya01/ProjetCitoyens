@@ -23,7 +23,11 @@ public partial class Activite
     public DateTime DateHeure { get; set; }
 
     [StringLength(255)]
-    public string Lieu { get; set; } = null!;
+    public string Location { get; set; } = null!;
+
+    public double Latitude { get; set; }
+
+    public double Longitude { get; set; }
 
     public int CapaciteMax { get; set; }
 
@@ -31,7 +35,7 @@ public partial class Activite
     public string Statut { get; set; } = null!;
 
     [StringLength(255)]
-    public string? ImageRef { get; set; }
+    public string? Image { get; set; }
 
     [InverseProperty("IdActiviteNavigation")]
     public virtual ICollection<DocumentActivite> DocumentActivites { get; set; } = new List<DocumentActivite>();
