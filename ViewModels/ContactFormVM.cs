@@ -13,10 +13,15 @@ public class ContactFormVM
 
     public ContactFormVM(IActivityRequestService activityRequestService)
     {
+        Console.WriteLine("VM CREATED");
         _activityRequestService = activityRequestService;
 
         EditContext = new EditContext(this);
         _messageStore = new ValidationMessageStore(EditContext);
+        EditContext.OnFieldChanged += (_, args) =>
+        {
+            _messageStore.Clear(args.FieldIdentifier);
+        };
     }
 
     public EditContext EditContext { get; }
@@ -36,6 +41,14 @@ public class ContactFormVM
     [StringLength(254)]
     public string Email { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Le lieu de l'activité est obligatoire.")]
+    [StringLength(250, ErrorMessage = "Le lieu ne peut pas dépasser 250 caractères.")]
+    public string ActivityLocation { get; set; } = string.Empty;
+
+    public double? Latitude { get; set; }
+
+    public double? Longitude { get; set; }
+
     // Activity data
 
     [Required(ErrorMessage = "Le nom de l'activité est obligatoire.")]
@@ -54,7 +67,7 @@ public class ContactFormVM
     [StringLength(
         2000,
         MinimumLength = 1,
-        ErrorMessage = "La description doit contenir entre 10 et 2000 caractères.")]
+        ErrorMessage = "La description doit contenir entre 1 et 2000 caractères.")]
     public string ActivityDescription { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Une image est obligatoire.")]

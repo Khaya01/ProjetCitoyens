@@ -16,7 +16,7 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<IEmailSendingService, EmailSendingService>();
 builder.Services.AddScoped<IActivityRequestService, ActivityService>();
 builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
-builder.Services.AddTransient<ContactFormVM>();
+builder.Services.AddScoped<ContactFormVM>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("DefaultConnection"),
