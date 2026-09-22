@@ -6,6 +6,7 @@
 @inject AppDbContext DbContext
 @inject NavigationManager Navigation
 
+@using ProjetCitoyens.Services
 @inject IActiviteService ActiviteService
 
 
@@ -138,7 +139,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        activites = await ActiviteService.GetActivitesOuvertesAsync();
+        activites = await ActiviteService.GetActiviteOuverteAsync();
     }
 
 
