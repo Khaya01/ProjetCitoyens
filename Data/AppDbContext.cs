@@ -24,6 +24,7 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<Citoyen> Citoyens { get; set; }
 
     public virtual DbSet<DocumentActivite> DocumentActivites { get; set; }
+    
 
     public virtual DbSet<Inscription> Inscriptions { get; set; }
 
