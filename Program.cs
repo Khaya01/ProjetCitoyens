@@ -26,10 +26,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
             builder.Configuration.GetConnectionString("DefaultConnection")
         )
     ));
-
+builder.Services.AddScoped<IInscriptionService, InscriptionService>();
 // Add services to the container.
 builder.Services.AddScoped<IActiviteService, ActiviteService>();
-builder.Services.AddScoped<IInscriptionService, InscriptionService>();
+//builder.Services.AddScoped<IInscriptionService, InscriptionService>();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 

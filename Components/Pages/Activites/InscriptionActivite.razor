@@ -1,0 +1,273 @@
+@page "/activites/{ActiviteId:int}/inscription"
+@using ProjetCitoyens.DTOs.Inscriptions
+@using ProjetCitoyens.Services
+@inject IInscriptionService InscriptionService
+@inject NavigationManager NavigationManager
+
+@rendermode InteractiveServer
+
+<PageTitle>Inscription à l'activité</PageTitle>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1>Inscription à l'activité</h1>
+
+            <p class="text-muted">
+                Vous pouvez inscrire un maximum de 4 personnes.
+                Un seul courriel de confirmation sera envoyé à la première
+                personne inscrite.
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="alert alert-danger" role="alert">
+                    @errorMessage
+                </div>
+            }
+
+            <EditForm Model="Model"
+                      OnValidSubmit="HandleValidSubmit"
+                      FormName="inscription-activite">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                @for (var index = 0; index < Model.Participants.Count; index++)
+                {
+                    var participantIndex = index;
+                    var participant = Model.Participants[participantIndex];
+
+                    <div class="card mb-3" @key="participant">
+                        <div class="card-header d-flex
+                                    justify-content-between
+                                    align-items-center">
+                            <strong>
+                                Personne @(participantIndex + 1)
+                            </strong>
+
+                            @if (participantIndex > 0)
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        title="Retirer cette personne"
+                                        aria-label="Retirer la personne
+                                                    @(participantIndex + 1)"
+                                        @onclick="() => RemoveParticipant(participant)">
+                                    ×
+                                </button>
+                            }
+                        </div>
+
+                        <div class="card-body">
+                            @if (participantIndex == 0)
+                            {
+                                <div class="alert alert-info">
+                                    Le courriel de confirmation sera envoyé
+                                    à cette personne.
+                                </div>
+                            }
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="@($"prenom-{participantIndex}")"
+                                           class="form-label">
+                                        Prénom
+                                    </label>
+
+                                    <InputText id="@($"prenom-{participantIndex}")"
+                                               class="form-control"
+                                               @bind-Value="participant.Prenom" />
+
+                                    <ValidationMessage
+                                        For="@(() => participant.Prenom)" />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="@($"nom-{participantIndex}")"
+                                           class="form-label">
+                                        Nom
+                                    </label>
+
+                                    <InputText id="@($"nom-{participantIndex}")"
+                                               class="form-control"
+                                               @bind-Value="participant.Nom" />
+
+                                    <ValidationMessage
+                                        For="@(() => participant.Nom)" />
+                                </div>
+                            </div>
+
+                            @if (participantIndex == 0)
+{
+<div class="alert alert-info">
+Cette personne recevra le courriel permettant de confirmer
+l'inscription de tout le groupe.
+</div>
+ 
+<div class="mb-3">
+<label for="@($"email-{participantIndex}")"
+class="form-label">
+Adresse courriel
+</label>
+ 
+<InputText id="@($"email-{participantIndex}")"
+type="email"
+class="form-control"
+@bind-Value="participant.Email" />
+ 
+<ValidationMessage
+For="@(() => participant.Email)" />
+</div>
+}
+                        </div>
+                    </div>
+                }
+
+                @if (Model.Participants.Count < MaximumParticipants)
+                {
+                    <div class="mb-4">
+                        <p class="mb-2">
+                            Voulez-vous ajouter une autre personne?
+                        </p>
+
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                @onclick="AddParticipant">
+                            Ajouter une personne
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-secondary">
+                        Vous avez atteint la limite de 4 inscriptions par personnes.
+                    </div>
+                }
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        disabled="@isSubmitting">
+                    @if (isSubmitting)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2"
+                              aria-hidden="true">
+                        </span>
+
+                        <span>Inscription en cours...</span>
+                    }
+                    else
+                    {
+                        <span>Confirmer l'inscription</span>
+                    }
+                </button>
+
+                <button type="button"
+                        class="btn btn-link"
+                        disabled="@isSubmitting"
+                        @onclick="ReturnToActivity">
+                    Annuler
+                </button>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const int MaximumParticipants = 4;
+
+    [Parameter]
+    public int ActiviteId { get; set; }
+
+    private CreateInscriptionRequest Model { get; set; } = new();
+
+    private bool isSubmitting;
+    private string? errorMessage;
+
+    protected override void OnInitialized()
+    {
+        Model.ActiviteId = ActiviteId;
+
+        if (Model.Participants.Count == 0)
+        {
+            Model.Participants.Add(new ParticipantInscriptionDto());
+        }
+    }
+
+    private void AddParticipant()
+    {
+        if (Model.Participants.Count >= MaximumParticipants)
+        {
+            return;
+        }
+
+        Model.Participants.Add(new ParticipantInscriptionDto());
+    }
+
+    private void RemoveParticipant(
+        ParticipantInscriptionDto participant)
+    {
+        if (Model.Participants.Count <= 1)
+        {
+            return;
+        }
+
+        Model.Participants.Remove(participant);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (isSubmitting)
+        {
+            return;
+        }
+
+        errorMessage = null;
+
+        if (Model.Participants.Count is < 1 or > MaximumParticipants)
+        {
+            errorMessage =
+                "L'inscription doit contenir entre 1 et 4 personnes.";
+
+            return;
+        }
+
+        var initialParticipant = Model.Participants[0];
+
+        if (string.IsNullOrWhiteSpace(initialParticipant.Email))
+        {
+            errorMessage = "L'adresse courriel de la personne responsable est obligatoire.";
+            return;
+        }
+
+        try
+        {
+            isSubmitting = true;
+
+            var result = await InscriptionService.InscrireAsync(Model);
+
+            NavigationManager.NavigateTo(
+                /*$"/activites/{ActiviteId}/inscription-envoyee" +
+                $"?nombre={result.NombreParticipants}"*/
+                "/");
+        }
+        catch (InvalidOperationException exception)
+        {
+            errorMessage = exception.Message;
+        }
+        catch
+        {
+            errorMessage =
+                "Une erreur est survenue pendant l'inscription. " +
+                "Veuillez réessayer.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void ReturnToActivity()
+    {
+        NavigationManager.NavigateTo($"/activites/{ActiviteId}");
+    }
+}
