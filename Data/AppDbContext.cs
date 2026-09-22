@@ -19,6 +19,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Activite> Activites { get; set; }
 
+    public virtual DbSet<ActivityRequest> ActivityRequest { get; set; }
+
     public virtual DbSet<Citoyen> Citoyens { get; set; }
 
     public virtual DbSet<DocumentActivite> DocumentActivites { get; set; }

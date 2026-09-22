@@ -2,8 +2,20 @@ using ProjetCitoyens.Models;
 
 public interface IActiviteService
 {
-    Task<List<Activite>> GetActivitesOuvertesAsync();
+
     Task<Activite?> GetByIdAsync(int id);
-    // Task<Activite?> GetByNomAsync(string nom);
     int CalculerPlacesRestantes(Activite activite);
+
+// Crud
+    // Citoyents
+    Task<List<Activite>?> GetActiviteOuverteAsync();
+    Task<Activite?> InscriptionActiviteAsync(int activiteId, int citoyenId);
+    // Admins
+    Task<List<Activite?>> GetAllActiviteAsync();
+    Task<Activite?> AjouterActiviteAsync(Activite activite);
+    Task<Activite?> ModifierActiviteAsync(Activite activite);
+    Task<bool> SupprimerActiviteAsync(int id);
+    Task<List<Activite?>> GetListInscriptionActiviteAsync(int activiteId);
+    //Task<Activite?> ExportDonneesExcelAsync();
+
 }
