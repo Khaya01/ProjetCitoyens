@@ -15,7 +15,7 @@ public interface IActiviteService
     Task<Activite?> AjouterActiviteAsync(Activite activite);
     Task<Activite?> ModifierActiviteAsync(Activite activite);
     Task<bool> SupprimerActiviteAsync(int id);
-    Task<List<Activite?>> GetListInscriptionActiviteAsync(int activiteId);
+    Task<List<Citoyen>> GetListInscriptionActiviteAsync(int activiteId);
     //Task<Activite?> ExportDonneesExcelAsync();
 
 }

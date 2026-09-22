@@ -63,8 +63,8 @@ public class ActiviteService : IActiviteService
     
             var inscription = new Inscription
             {
-                ActiviteId = activiteId,
-                CitoyenId = citoyenId,
+                IdActivite = activiteId,
+                IdCitoyen = citoyenId,
                 Statut = StatutInscription.EnAttente
             };
     
@@ -116,41 +116,41 @@ public class ActiviteService : IActiviteService
         return true;
     }
 
-    public async Task<List<Activite?>> GetListInscriptionActiviteAsync(int activiteId)
+    public async Task<List<Citoyen>> GetListInscriptionActiviteAsync(int activiteId)
     {
         var activite = await _db.Activites
             .Include(a => a.Inscriptions)
-            .ThenInclude(i => i.Citoyen)
+            .ThenInclude(i => i.IdCitoyen)
             .FirstOrDefaultAsync(a => a.Id == activiteId);
 
-        if (activite == null) return new List<Activite?>();
+        if (activite == null) return new List<Citoyen>();
 
-        return activite.Inscriptions.Select(i => i.Citoyen).ToList();
+        return activite.Inscriptions.Select(i => i.IdCitoyenNavigation).ToList();
     }
 
     // Export pour les admins
-    private async Task<Activite?> ExportDonneesCSVAsync()
-    {
-        var picker = new Windows.Storage.Pickers.FileSavePicker();
+    // private async Task<Activite?> ExportDonneesCSVAsync()
+    // {
+    //     var picker = new Windows.Storage.Pickers.FileSavePicker();
 
-        var hWnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, hWnd);
-        picker.suggestedFileName = "ExportActivite";
-        picker.fileTypeChoices.Add("CSV", new List<string>() { ".csv" });
+    //     var hWnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+    //     WinRT.Interop.InitializeWithWindow.Initialize(picker, hWnd);
+    //     picker.suggestedFileName = "ExportActivite";
+    //     picker.fileTypeChoices.Add("CSV", new List<string>() { ".csv" });
 
-        // Crée le fichier
-        Windows.Storage.storageFile file = await picker.PickSaveFileAsync();
+    //     // Crée le fichier
+    //     Windows.Storage.storageFile file = await picker.PickSaveFileAsync();
 
-        List<Activite> activites = new List<Activite>();
-        List<string> liste = new List<string>();
+    //     List<Activite> activites = new List<Activite>();
+    //     List<string> liste = new List<string>();
 
-        liste.Add(new activites("Titre1", "Description", "DateHeure", "Lieu", "CapaciteMax", "Statut", "imageRef", "Id"));
-        liste.Add(new activites("Titre2", "Description", "DateHeure", "Lieu", "CapaciteMax", "Statut", "imageRef", "Id"));
-        liste.Add(new activites("Titre3", "Description", "DateHeure", "Lieu", "CapaciteMax", "Statut", "imageRef", "Id"));
+    //     liste.Add(new activites("Titre1", "Description", "DateHeure", "Lieu", "CapaciteMax", "Statut", "imageRef", "Id"));
+    //     liste.Add(new activites("Titre2", "Description", "DateHeure", "Lieu", "CapaciteMax", "Statut", "imageRef", "Id"));
+    //     liste.Add(new activites("Titre3", "Description", "DateHeure", "Lieu", "CapaciteMax", "Statut", "imageRef", "Id"));
 
-        if(monFichier != null)
-        await Windows.Storage.FileIO.WriteLinesAsync(monFichier, liste.ConvertAll(x => x.ToString()), Windows.Storage.Streams.UnicodeEncoding.Utf8);
-    }
+    //     if(monFichier != null)
+    //     await Windows.Storage.FileIO.WriteLinesAsync(monFichier, liste.ConvertAll(x => x.ToString()), Windows.Storage.Streams.UnicodeEncoding.Utf8);
+    // }
 
 }
 
