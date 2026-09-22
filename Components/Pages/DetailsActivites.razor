@@ -1,105 +1,182 @@
-@page "/activites/details"
+@page "/activites/details/{Id:int}"
+@using ProjetCitoyens.Models
+@inject IActiviteService ActiviteService
 
-<PageTitle>Bains familiaux — CAPS de l'UQTR — v3r.net</PageTitle>
+<PageTitle>@(activite?.Titre ?? "Détails de l'activité") — v3r.net</PageTitle>
 
-<div class="breadcrumb">
-    <a href="/">Accueil</a> &nbsp;›&nbsp;
-    <a href="/activites/sports-et-loisirs">Sports et loisirs</a> &nbsp;›&nbsp;
-    <b>Bains familiaux — CAPS de l'UQTR</b>
-</div>
+@if (chargement)
+{
+    <p style="padding: 40px 48px;">Chargement...</p>
+}
+else if (activite is null)
+{
+    <p style="padding: 40px 48px;">Activité introuvable.</p>
+}
+else
+{
+    <div class="breadcrumb">
+        <a href="/">Accueil</a> &nbsp;›&nbsp;
+        <b>@activite.Titre</b>
+    </div>
 
-<div class="title-band">
-    <div class="title-top">
-        <div>
-            <div class="tag-row">
-                <span class="tag tag-cat">Sports et loisirs</span>
-                <span class="tag tag-free">Places disponibles</span>
+    <div class="title-band">
+        <div class="title-top">
+            <div>
+                <h1>@activite.Titre</h1>
+                <p class="lead">@activite.Description</p>
             </div>
-            <h1>Bains familiaux — CAPS de l'UQTR</h1>
-            <p class="lead">Profitez d'un moment en famille dans la piscine intérieure du Complexe sportif de l'UQTR, tous les vendredis après-midi.</p>
         </div>
     </div>
-</div>
 
-<div class="detail-outer">
-    <div class="detail-grid">
+    <div class="detail-outer">
+        <div class="detail-grid">
 
-        <div class="detail-main">
-            <div class="hero-media">
-                <div class="arc"></div>
-                <div class="imgph">image</div>
-            </div>
+            <div class="detail-main">
+                <div class="hero-media">
+                    @if (!string.IsNullOrWhiteSpace(activite.Image))
+                    {
+                        <img src="@activite.Image" alt="@activite.Titre" style="width:100%;height:100%;object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="arc"></div>
+                        <div class="imgph">image</div>
+                    }
+                </div>
 
-            <div class="detail-body">
-                <h2>Description</h2>
-                <p>Grâce à une interface conviviale et à des installations pensées pour tous les âges, le Complexe sportif de l'UQTR ouvre sa piscine intérieure aux familles trifluviennes chaque vendredi après-midi. L'activité comprend l'accès à la pataugeoire, aux jeux d'eau et à la grande piscine, sous la supervision de sauveteurs certifiés.</p>
-                <p>Aucune réservation n'est requise pour les détenteurs d'une carte-loisirs active, mais la capacité de la piscine est limitée. Il est recommandé d'arriver au moins 15 minutes avant le début de la période.</p>
+                <div class="detail-body">
+                    <h2>Description</h2>
+                    <p>@activite.Description</p>
 
-                <div class="info-chips">
-                    <div class="chip">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg>
-                        13 h à 15 h
+                    <div class="info-chips">
+                        <div class="chip">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg>
+                            @activite.DateHeure.ToString("HH:mm")
+                        </div>
+                        <div class="chip">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+                            @activite.DateHeure.ToString("dd MMMM yyyy")
+                        </div>
                     </div>
-                    <div class="chip">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
-                        Tous les vendredis
+
+                    <div class="section-divider"></div>
+
+                    <h2>Ce qui est inclus</h2>
+                    <ul class="criteria-list">
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" /></svg>Encadrement sur place</li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" /></svg>Accès aux installations sur le lieu de l'activité</li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" /></svg>Accès universel — installations adaptées</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="detail-side">
+                <div class="side-card">
+                    <h3>Informations pratiques</h3>
+
+                    <div class="side-row">
+                        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg></div>
+                        <div class="txt"><strong>Horaire</strong><span>@activite.DateHeure.ToString("dddd, HH:mm")</span></div>
+                    </div>
+
+                    <div class="side-row">
+                        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l4 6h-3v6h-2V9H8l4-6ZM6 21l3-7h6l3 7" /></svg></div>
+                        <div class="txt"><strong>Lieu</strong><span>@activite.Location</span></div>
+                    </div>
+
+                    <div class="side-row">
+                        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 10h16" /></svg></div>
+                        <div class="txt"><strong>Places restantes</strong><span>@placesRestantes / @activite.CapaciteMax</span></div>
+                    </div>
+
+                    <div class="side-row">
+                        <div class="ic status-ic" style="color:@StatutCouleur">
+                            <span style="font-size:20px; line-height:1;">@StatutEmoji</span>
+                        </div>
+                        <div class="txt">
+                            <strong>Statut</strong>
+                            <span class="status-pill" style="color:@StatutCouleur; font-weight:700;">
+                                @StatutTexte
+                            </span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="section-divider"></div>
+                @if (activite.Latitude != 0 && activite.Longitude != 0)
+                {
+                    <div class="map-card side-card">
+                        <iframe
+                            width="100%"
+                            height="220"
+                            style="border:0; display:block;"
+                            loading="lazy"
+                            src="@MapEmbedUrl">
+                        </iframe>
+                        <div class="map-info">
+                            <strong>@activite.Location</strong>
+                        </div>
+                    </div>
+                }
 
-                <h2>Ce qui est inclus</h2>
-                <ul class="criteria-list">
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" /></svg>Accès à la piscine intérieure et à la pataugeoire</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" /></svg>Surveillance par des sauveteurs certifiés</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" /></svg>Vestiaires familiaux et casiers disponibles</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" /></svg>Accès universel — installations adaptées</li>
-                </ul>
+                <a href="/activites/inscription" class="btn btn-solid btn-reserve-bottom">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+                    Inscription
+                </a>
             </div>
+
         </div>
-
-        <div class="detail-side">
-            <div class="side-card">
-                <h3>Informations pratiques</h3>
-                <div class="side-row">
-                    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg></div>
-                    <div class="txt"><strong>Horaire</strong><span>Vendredi, 13 h – 15 h</span></div>
-                </div>
-                <div class="side-row">
-                    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l4 6h-3v6h-2V9H8l4-6ZM6 21l3-7h6l3 7" /></svg></div>
-                    <div class="txt"><strong>Lieu</strong><span>CAPS de l'UQTR</span></div>
-                </div>
-                <div class="side-row">
-                    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 10h16" /></svg></div>
-                    <div class="txt"><strong>Places disponibles</strong><span>@PlacesRestantes places restantes</span></div>
-                </div>
-            </div>
-
-            <div class="map-card side-card">
-                <div class="map-ph">
-                    carte
-                    <div class="pin"></div>
-                </div>
-                <div class="map-info">
-                    <strong>3351, boulevard des Forges</strong>
-                    <span>Trois-Rivières (Québec) G9A 5H7</span>
-                </div>
-            </div>
-
-<a href="/activites/inscription" class="btn btn-solid btn-reserve-bottom">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
-    Inscription
-</a>
-        </div>
-
     </div>
-</div>
+}
 
 @code {
-    private int PlacesRestantes = 42;
+    [Parameter]
+    public int Id { get; set; }
 
-    private void Reserver()
+    private Activite? activite;
+    private bool chargement = true;
+    private int placesRestantes;
+
+    protected override async Task OnInitializedAsync()
     {
+        try
+        {
+            activite = await ActiviteService.GetByIdAsync(Id);
 
+            if (activite is not null)
+            {
+                placesRestantes = ActiviteService.CalculerPlacesRestantes(activite);
+            }
+        }
+        finally
+        {
+            chargement = false;
+        }
     }
+
+    // Vert si des places sont disponibles, rouge (framboise du guide) si complet
+    private bool EstOuvert => placesRestantes > 0;
+
+    private string StatutTexte => EstOuvert ? "Ouvert" : "Complet";
+
+    // ✅ et ⛔ sont des symboles distincts par leur forme, pas seulement leur couleur
+    private string StatutEmoji => EstOuvert ? "✅" : "⛔";
+
+    private string StatutCouleur => EstOuvert ? "#1E492D" : "#E5004D";
+
+private string MapEmbedUrl
+{
+    get
+    {
+        var lat = activite!.Latitude;
+        var lon = activite.Longitude;
+        var delta = 0.01;
+
+        var bbox = $"{(lon - delta).ToString(System.Globalization.CultureInfo.InvariantCulture)}," +
+                   $"{(lat - delta).ToString(System.Globalization.CultureInfo.InvariantCulture)}," +
+                   $"{(lon + delta).ToString(System.Globalization.CultureInfo.InvariantCulture)}," +
+                   $"{(lat + delta).ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+
+        return $"https://www.openstreetmap.org/export/embed.html?bbox={bbox}&layer=mapnik&marker={lat.ToString(System.Globalization.CultureInfo.InvariantCulture)},{lon.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+    }
+}
 }

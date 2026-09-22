@@ -1,145 +1,248 @@
 ﻿@page "/"
-@using ProjetCitoyens.Data
 @using ProjetCitoyens.Models
-@using Microsoft.EntityFrameworkCore
 @inject IActiviteService ActiviteService
-
-
 
 <PageTitle>Accueil</PageTitle>
 
-<div class="breadcrumb"><strong>Accueil</strong> &nbsp;›&nbsp; Activités</div>
+<div class="breadcrumb">
+    <strong>Accueil</strong> &nbsp;›&nbsp; Activités
+</div>
 
+<!-- SECTION PRINCIPALE -->
 <div class="hero-outer">
     <div class="hero-grid">
+
         <div class="hero-text">
             <div class="eyebrow-rule"></div>
-            <h1>Bouger.<br>Jouer.<br>Découvrir.</h1>
-            <p>Explorez les loisirs, les parcs et les événements offerts aux citoyennes et citoyens de Trois-Rivières, en tout temps.</p>
-            
+
+            <h1>
+                Bouger.<br />
+                Jouer.<br />
+                Découvrir.
+            </h1>
+
+            <p>
+                Explorez les loisirs, les parcs et les événements offerts
+                aux citoyennes et citoyens de Trois-Rivières, en tout temps.
+            </p>
         </div>
+
         <div class="hero-image">
             <div class="arc"></div>
-            <div class="imgph"><img src="aerobin-1180-1.jpg" /></div>
-            <svg class="wave" viewBox="0 0 400 60" preserveAspectRatio="none">
-                <path d="M0,30 Q25,5 50,30 T100,30 T150,30 T200,30 T250,30 T300,30 T350,30 T400,30 V60 H0 Z" fill="#0076D5" />
+
+            <div class="imgph">
+                <img src="aerobin-1180-1.jpg"
+                     alt="Activités à Trois-Rivières" />
+            </div>
+
+            <svg class="wave"
+                 viewBox="0 0 400 60"
+                 preserveAspectRatio="none">
+
+                <path d="M0,30 Q25,5 50,30 T100,30 T150,30
+                         T200,30 T250,30 T300,30 T350,30
+                         T400,30 V60 H0 Z"
+                      fill="#0076D5" />
             </svg>
         </div>
+
         <div class="hero-foot">
             <span>v3r.net</span>
             <span>311 — Nous joindre</span>
         </div>
+
     </div>
 </div>
 
-@*<section class="section alt">
+<!-- ACTIVITÉS PROVENANT DE LA BASE DE DONNÉES -->
+<section class="section alt">
+
     <div class="section-head">
         <h2>Activités à venir</h2>
-        
     </div>
-    <div class="cards">
-        @foreach (var activite in activites)
+
+    @if (chargement)
     {
-        <div class="card c1">
+        <p>Chargement des activités...</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(messageErreur))
+    {
+        <p class="error-message">
+            @messageErreur
+        </p>
+    }
+    else if (activites.Count == 0)
+    {
+        <p>Aucune activité à venir pour le moment.</p>
+    }
+    else
+    {
+        <div class="cards">
 
-            <h3>@activite.Titre</h3>
+            @foreach (var activite in activites)
+            {
+                <article class="card c1 activity-card">
 
-            <p>
-                @activite.Description
-            </p>
+                    <div class="activity-card-icon">
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             aria-hidden="true">
 
-            <a href="@($"/activites/{activite.Id}")">
-                Inscription
-            </a>
+                            <circle cx="12" cy="12" r="9" />
+
+                            <path d="M3 12h18
+                                     M12 3c2.5 3 2.5 15 0 18
+                                     M12 3c-2.5 3-2.5 15 0 18" />
+                        </svg>
+                    </div>
+
+                    <h3>@activite.Titre</h3>
+
+                    <p class="activity-description">
+                        @activite.Description
+                    </p>
+
+                    <p class="activity-information">
+                        <strong>Date :</strong>
+                        @activite.DateHeure.ToString("dd-MM-yyyy à HH:mm")
+                    </p>
+
+                    <p class="activity-information">
+                        <strong>Lieu :</strong>
+                        @activite.Location
+                    </p>
+
+                    <a href="@($"/activites/details/{activite.Id}")"
+                       class="activity-details-link">
+                        Voir les détails
+                    </a>
+
+                </article>
+            }
 
         </div>
     }
-    </div>
-</section>*@
 
-
-<section class="section alt">
-    <div class="section-head">
-        <h2>Activités par catégorie</h2>
+    <div class="activity-note">
+        <h4>
+            CLIQUEZ SUR « VOIR LES DÉTAILS » POUR CONSULTER L’ACTIVITÉ
+        </h4>
     </div>
 
-    <div class="cards">
-
-        <a href="/activites/details" class="card-clickable">
-            <div class="card c1">
-                <div class="ic">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18" />
-                    </svg>
-                </div>
-
-                <h3>Sports et loisirs</h3>
-
-                <p>
-                    Piscines, arénas, terrains sportifs et programmes d'activité physique.
-                </p>
-
-            </div>
-        </a>
-
-    </div>
-
-    <div>
-        <h4>NB: CLIQUEZ SUR L'ACTIVITÉ POUR VOIR LES DÉTAILS</h4>
-    </div>
 </section>
 
 
+<!-- CALENDRIER DYNAMIQUE -->
 <section class="section">
+
     <div class="section-head">
         <h2>Calendrier des activités</h2>
         <a href="#">Voir le calendrier complet</a>
     </div>
-    <div class="events">
-        <div class="event-row">
-            <div class="event-date"><div class="d">14</div><div class="m">Sept.</div></div>
-            <div class="event-info"><h4>Atelier participatif — Parc de la Charente</h4><p>18 h 30 · Parc de la Charente</p></div>
-            <span class="event-tag tag-nature">Participation citoyenne</span>
+
+    @if (!chargement && activites.Count > 0)
+    {
+        <div class="events">
+
+            @foreach (var activite in activites.Take(3))
+            {
+                <div class="event-row">
+
+                    <div class="event-date">
+
+                        <div class="d">
+                            @activite.DateHeure.ToString("dd")
+                        </div>
+
+                        <div class="m">
+                            @activite.DateHeure.ToString("MMM")
+                        </div>
+
+                    </div>
+
+                    <div class="event-info">
+
+                        <h4>@activite.Titre</h4>
+
+                        <p>
+                            @activite.DateHeure.ToString("HH:mm")
+                            ·
+                            @activite.Location
+                        </p>
+
+                    </div>
+
+                    <span class="event-tag tag-sport">
+                        @activite.Statut
+                    </span>
+
+                </div>
+            }
+
         </div>
-        <div class="event-row">
-            <div class="event-date"><div class="d">21</div><div class="m">Sept.</div></div>
-            <div class="event-info"><h4>Bains familiaux — CAPS de l'UQTR</h4><p>13 h à 15 h · Vendredis</p></div>
-            <span class="event-tag tag-sport">Sport et loisirs</span>
-        </div>
-        <div class="event-row">
-            <div class="event-date"><div class="d">03</div><div class="m">Oct.</div></div>
-            <div class="event-info"><h4>Salons urbains — Espaces et circuits</h4><p>Toute la journée · Centre-ville</p></div>
-            <span class="event-tag tag-culture">Culture</span>
-        </div>
-    </div>
+    }
+    else if (!chargement &&
+             string.IsNullOrWhiteSpace(messageErreur))
+    {
+        <p>Aucune activité dans le calendrier.</p>
+    }
+
 </section>
 
+<!-- SECTION PROMOTIONNELLE -->
 <div class="promo">
+
     <div class="promo-text">
         <div class="ring"></div>
-        <h3>Découvrez les différents aires de jeu et parcs dans la ville</h3>
-        <p>Des espaces publics et sportifs pensés pour les familles, les groupes et les amateurs de plein air.</p>
+
+        <h3>
+            Découvrez les différentes aires de jeu et
+            les différents parcs de la ville
+        </h3>
+
+        <p>
+            Des espaces publics et sportifs pensés pour les familles,
+            les groupes et les amateurs de plein air.
+        </p>
     </div>
-    <div class="promo-img"><div class="imgph"> <img src="parc-des-chenaux-8-scaled.jpg"/></div></div>
+
+    <div class="promo-img">
+        <div class="imgph">
+            <img src="parc-des-chenaux-8-scaled.jpg"
+                 alt="Parc de Trois-Rivières" />
+        </div>
+    </div>
+
 </div>
 
-
-@*@code {
-
-
 @code {
-
     private List<Activite> activites = new();
+    private bool chargement = true;
+    private string? messageErreur;
 
     protected override async Task OnInitializedAsync()
     {
-        activites = await ActiviteService.GetActiviteOuverteAsync();
+        try
+        {
+            activites =
+                await ActiviteService.GetActiviteOuverteAsync()
+                ?? new List<Activite>();
+
+            activites = activites
+                .Where(a => a.DateHeure >= DateTime.Now)
+                .OrderBy(a => a.DateHeure)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            messageErreur =
+                $"Impossible de charger les activités : {ex.Message}";
+        }
+        finally
+        {
+            chargement = false;
+        }
     }
-
-
 }
-
-}*@
-
-

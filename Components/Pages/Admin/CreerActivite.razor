@@ -2,7 +2,9 @@
 @rendermode InteractiveServer
 @using ProjetCitoyens.ViewModels
 @using ProjetCitoyens.Models
+@using ProjetCitoyens.Services
 @inject IActiviteService ActiviteService
+@using Microsoft.AspNetCore.Components.Routing
 
 <PageTitle>Créer une activité</PageTitle>
 
@@ -70,7 +72,7 @@
 </EditForm>
 
 @code {
-@code {
+
     private CreerActiviteViewModel formulaire = new();
     private string? message;
     private bool enregistrement;
@@ -94,7 +96,7 @@
                 Titre = formulaire.Titre.Trim(),
                 Description = formulaire.Description.Trim(),
                 DateHeure = formulaire.DateHeure.GetValueOrDefault(),
-                Lieu = formulaire.Lieu.Trim(),
+                Location = formulaire.Lieu.Trim(),
                 CapaciteMax = formulaire.CapaciteMax.GetValueOrDefault(),
                 Image = string.IsNullOrWhiteSpace(formulaire.Image)
                 ? null
@@ -102,7 +104,7 @@
             };
 
             Activite activiteCreee =
-                await ActiviteService.CreerAsync(activite);
+    await ActiviteService.CreerAsync(activite);
 
             message = $"Activité créée avec succès. Identifiant : {activiteCreee.Id}";
 
@@ -117,4 +119,4 @@
             enregistrement = false;
         }
     }
-}}
+}
