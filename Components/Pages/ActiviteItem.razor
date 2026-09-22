@@ -1,8 +1,8 @@
 @page "/activites/{Id:int}"
 @rendermode InteractiveServer
 @using ProjetCitoyens.Services
+@using ProjetCitoyens.Services.Activities
 @using ProjetCitoyens.Models
-@inject IActiviteService ActiviteService
 @inject IInscriptionService InscriptionService
 @using System.ComponentModel.DataAnnotations
 @inject IActiviteService ActiviteService
@@ -21,7 +21,7 @@ else
     <h1>@activite.Titre</h1>
     <p>@activite.Description</p>
     <p>Date : @activite.DateHeure.ToString("dd MMMM yyyy, HH:mm")</p>
-    <p>Lieu : @activite.Lieu</p>
+    <p>Lieu : @activite.Location</p>
 
     @if (activite.Statut == StatutActivite.Complete || placesRestantes <= 0)
     {

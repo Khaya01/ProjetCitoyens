@@ -2,10 +2,6 @@
 @using ProjetCitoyens.Data
 @using ProjetCitoyens.Models
 @using Microsoft.EntityFrameworkCore
-
-@inject AppDbContext DbContext
-@inject NavigationManager Navigation
-
 @inject IActiviteService ActiviteService
 
 
@@ -138,7 +134,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        activites = await ActiviteService.GetActivitesOuvertesAsync();
+        activites = await ActiviteService.GetActiviteOuverteAsync();
     }
 
 
