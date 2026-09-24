@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-
-namespace ProjetCitoyens.DTOs.Inscriptions;
+using ProjetCitoyens.DTOs.Inscription;
+namespace ProjetCitoyens.DTOs.Inscription;
 
 public class CreateInscriptionRequest
 {
