@@ -1,5 +1,11 @@
 ﻿@page "/"
 @using ProjetCitoyens.Models
+@using Microsoft.EntityFrameworkCore
+@using ProjetCitoyens.Data
+@inject AppDbContext DbContext
+@inject NavigationManager Navigation
+
+@using ProjetCitoyens.Services
 @inject IActiviteService ActiviteService
 
 <PageTitle>Accueil</PageTitle>
