@@ -6,8 +6,8 @@ using ProjetCitoyens.ViewModels;
 using ProjetCitoyens.Services.Activities;
 using ProjetCitoyens.Services.Email;
 using ProjetCitoyens.Services.Email.Tokens;
-using ProjetCitoyens.Services;
-using ProjetCitoyens.Services.Activities;
+
+
 
 
 var builder = WebApplication.CreateBuilder(args);

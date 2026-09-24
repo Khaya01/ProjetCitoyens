@@ -48,6 +48,16 @@ public class ActiviteService : IActiviteService
             .FirstOrDefaultAsync(a => a.Id == id);
     }
 
+    public async Task<Activite> CreerAsync(Activite activite)
+{
+    activite.Statut = StatutActivite.Ouverte;
+
+    _db.Activites.Add(activite);
+    await _db.SaveChangesAsync();
+
+    return activite;
+}
+
     // Inscription pour un citoyen
     public async Task<Activite?> InscriptionActiviteAsync(int activiteId, int
     citoyenId)
