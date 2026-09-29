@@ -1,6 +1,6 @@
 // Services/IInscriptionService.cs
 using ProjetCitoyens.Models;
-using ProjetCitoyens.DTOs.Inscriptions;
+using ProjetCitoyens.DTOs.Inscription;
 namespace ProjetCitoyens.Services;
 
 public interface IInscriptionService

@@ -1,5 +1,5 @@
 @page "/activites/{ActiviteId:int}/inscription"
-@using ProjetCitoyens.DTOs.Inscriptions
+@using ProjetCitoyens.DTOs.Inscription
 @using ProjetCitoyens.Services
 @inject IInscriptionService InscriptionService
 @inject NavigationManager NavigationManager
@@ -103,18 +103,18 @@
 Cette personne recevra le courriel permettant de confirmer
 l'inscription de tout le groupe.
 </div>
- 
+
 <div class="mb-3">
 <label for="@($"email-{participantIndex}")"
 class="form-label">
 Adresse courriel
 </label>
- 
+
 <InputText id="@($"email-{participantIndex}")"
 type="email"
 class="form-control"
 @bind-Value="participant.Email" />
- 
+
 <ValidationMessage
 For="@(() => participant.Email)" />
 </div>
