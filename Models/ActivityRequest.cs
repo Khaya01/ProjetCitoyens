@@ -21,6 +21,10 @@ public partial class ActivityRequest
     public string ActivityDescription { get; set; } = string.Empty;
     public string ActivityImage { get; set; } = string.Empty;
 
+    public string? Location { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
+
     public ActivityRequestStatus Status { get; set; }
 
     public bool EmailVerified { get; set; }

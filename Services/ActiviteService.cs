@@ -130,7 +130,7 @@ public class ActiviteService : IActiviteService
     {
         var activite = await _db.Activites
             .Include(a => a.Inscriptions)
-            .ThenInclude(i => i.IdCitoyen)
+            .ThenInclude(i => i.IdCitoyenNavigation)
             .FirstOrDefaultAsync(a => a.Id == activiteId);
 
         if (activite == null) return new List<Citoyen>();

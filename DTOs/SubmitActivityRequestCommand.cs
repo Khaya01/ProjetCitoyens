@@ -6,6 +6,8 @@ public sealed record SubmitActivityRequestCommand(
     DateTime ActivityDate,
     int ActivityPlaces,
     string ActivityDescription,
-    string ActivityImage);
-
+    string ActivityImage,
+    string? ActivityLocation,
+    decimal? Latitude,
+    decimal? Longitude);
     
