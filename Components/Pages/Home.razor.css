@@ -1,8 +1,32 @@
 /* =========================================================
-   FIL D'ARIANE / BREADCRUMB
+   PAGE D'ACCUEIL - FEUILLE DE STYLE
    ---------------------------------------------------------
-   Affiche le chemin de navigation au-dessus du contenu
-   principal de la page.
+   Ordre des sections (même ordre que dans le fichier .razor) :
+     1. Fil d'Ariane
+     2. Hero (bloc d'introduction)
+     3. Sections générales + en-têtes
+     4. Cartes d'activités
+     5. Calendrier (liste d'événements)
+     6. Section promotionnelle
+     7. Version mobile (@media)  <-- TOUJOURS À LA FIN
+
+   NOTES DE MAINTENANCE
+   - Les variables (--navy, --blue, --orange, --muted, etc.)
+     ne sont PAS définies ici : elles viennent du fichier
+     global (:root). Modifier les couleurs à cet endroit-là.
+   - Les classes .error-message et .activity-note n'ont pas de
+     style ici ; les ajouter au besoin.
+   - Le bloc @media doit rester en dernier pour pouvoir
+     écraser les règles du bureau.
+   - Règles retirées car inutilisées : boutons (.btn-*),
+     bandeau d'accessibilité (.a11y-strip), cartes c2/c3/c4,
+     tags culture/nature, lien "Voir les détails". Les
+     retrouver dans l'ancienne version si besoin.
+   ========================================================= */
+
+
+/* =========================================================
+   1. FIL D'ARIANE
    ========================================================= */
 .breadcrumb{
     background:#fff;
@@ -12,8 +36,7 @@
     color:var(--muted);
 }
 
-
-/* Met en évidence l'élément principal du fil d'Ariane */
+/* Élément principal (page courante) */
 .breadcrumb strong{
     color:var(--navy);
     font-weight:600;
@@ -21,25 +44,21 @@
 
 
 /* =========================================================
-   ZONE HERO - CONTENEUR EXTÉRIEUR
+   2. HERO
    ---------------------------------------------------------
-   Crée l'espace blanc autour du grand bloc d'introduction.
+   Grille de 4 colonnes :
+   - texte : colonnes 1-2
+   - image : colonnes 3-4
+   - pied  : toute la largeur
    ========================================================= */
+
+/* Espace blanc autour du hero */
 .hero-outer{
     background:#fff;
     padding:56px 48px 64px;
 }
 
-
-/* =========================================================
-   GRILLE DU HERO
-   ---------------------------------------------------------
-   Le hero est divisé en 4 colonnes.
-
-   - Le texte occupe les colonnes 1 et 2.
-   - L'image occupe les colonnes 3 et 4.
-   - Le footer du hero occupe toute la largeur.
-   ========================================================= */
+/* Grille principale du hero */
 .hero-grid{
     display:grid;
     grid-template-columns:repeat(4,1fr);
@@ -47,13 +66,7 @@
     min-height:420px;
 }
 
-
-/* =========================================================
-   TEXTE DU HERO
-   ---------------------------------------------------------
-   Partie gauche du hero.
-   Occupe les deux premières colonnes.
-   ========================================================= */
+/* Partie gauche : texte */
 .hero-text{
     grid-column:1/3;
     padding:52px 44px;
@@ -63,8 +76,7 @@
     border-right:1px solid var(--navy);
 }
 
-
-/* Petite ligne décorative située au-dessus du titre */
+/* Petite ligne orange au-dessus du titre */
 .eyebrow-rule{
     width:56px;
     height:3px;
@@ -72,8 +84,7 @@
     margin-bottom:22px;
 }
 
-
-/* Titre principal du hero */
+/* Titre principal */
 .hero-text h1{
     font-size:56px;
     line-height:.98;
@@ -82,8 +93,7 @@
     margin-bottom:22px;
 }
 
-
-/* Texte descriptif situé sous le titre principal */
+/* Texte sous le titre */
 .hero-text p{
     font-size:16px;
     line-height:1.6;
@@ -93,76 +103,17 @@
     font-weight:300;
 }
 
-
-/* =========================================================
-   GROUPE DE BOUTONS
-   ---------------------------------------------------------
-   Permet d'afficher plusieurs boutons horizontalement.
-   ========================================================= */
-.btn-row{
-    display:flex;
-    gap:14px;
-}
-
-
-/* Style de base utilisé par tous les boutons */
-.btn{
-    font-family:'Poppins',sans-serif;
-    font-weight:600;
-    font-size:14px;
-    padding:13px 26px;
-    border-radius:2px;
-    text-decoration:none;
-    display:inline-block;
-}
-
-
-/* Bouton principal avec fond bleu */
-.btn-solid{
-    background:var(--blue);
-    color:#fff;
-}
-
-
-/* Bouton secondaire avec contour */
-.btn-outline{
-    border:1.5px solid var(--navy);
-    color:var(--navy);
-}
-
-
-/* Bouton utilisé dans la section promotionnelle */
-.btn-promo{
-    background:var(--yellow);
-    color:var(--darkgreen);
-    width:fit-content;
-}
-
-
-/* =========================================================
-   IMAGE DU HERO
-   ---------------------------------------------------------
-   Partie droite du hero.
-   Occupe les colonnes 3 et 4.
-
-   overflow:hidden empêche les éléments décoratifs ou
-   l'image de dépasser du cadre.
-   ========================================================= */
+/* Partie droite : image (overflow:hidden garde les décors dans le cadre) */
 .hero-image{
     grid-column:3/5;
     position:relative;
     overflow:hidden;
-     width: 100%;
-    height: 100%;
+    width:100%;
+    height:100%;
     background:var(--lightblue);
 }
 
-
-/* =========================================================
-   ÉLÉMENT DÉCORATIF CIRCULAIRE DU HERO
-   ---------------------------------------------------------
-   Grand cercle partiellement placé hors du cadre.
-   ========================================================= */
+/* Grand cercle décoratif partiellement hors du cadre */
 .hero-image .arc{
     position:absolute;
     width:340px;
@@ -173,31 +124,16 @@
     right:-110px;
 }
 
-
-/* =========================================================
-   CONTENEUR PLACEHOLDER DE L'IMAGE
-   ---------------------------------------------------------
-   Occupe toute la zone disponible dans .hero-image.
-
-   Peut également servir à centrer un texte ou un contenu
-   lorsque l'image n'est pas encore disponible.
-   ========================================================= */
+/* Conteneur de l'image : couvre toute la zone du hero-image */
 .hero-image .imgph{
     position:absolute;
     inset:0;
     display:flex;
     align-items:center;
     justify-content:center;
-    color:rgba(11,35,65,.45);
-    font-size:15px;
 }
 
-
-/* =========================================================
-   VAGUE DÉCORATIVE DU HERO
-   ---------------------------------------------------------
-   Élément graphique placé au bas de l'image.
-   ========================================================= */
+/* Vague décorative en bas de l'image */
 .hero-image .wave{
     position:absolute;
     bottom:0;
@@ -206,32 +142,16 @@
     height:64px;
 }
 
-
-/* =========================================================
-   IMAGE PRINCIPALE DU HERO
-   ---------------------------------------------------------
-   L'image remplit entièrement son conteneur.
-
-   object-fit:cover permet de remplir le cadre sans
-   déformer l'image, même si une partie doit être coupée.
-   ========================================================= */
-.hero-image img {
-    width: 100%;
-    height: 100%;
-
-    display: block;
-
-    object-fit: cover;
-    object-position: center;
+/* Image : remplit le cadre sans déformation (object-fit:cover) */
+.hero-image img{
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:cover;
+    object-position:center;
 }
 
-
-/* =========================================================
-   PIED DU HERO
-   ---------------------------------------------------------
-   Petite barre située sous le texte et l'image.
-   Occupe les quatre colonnes de la grille.
-   ========================================================= */
+/* Barre sous le hero (v3r.net / 311) */
 .hero-foot{
     display:flex;
     justify-content:space-between;
@@ -247,27 +167,20 @@
 
 
 /* =========================================================
-   SECTIONS GÉNÉRALES DE LA PAGE
-   ---------------------------------------------------------
-   Espacement commun utilisé autour des différentes sections.
+   3. SECTIONS GÉNÉRALES
    ========================================================= */
+
+/* Espacement commun des sections */
 .section{
     padding:60px 48px;
 }
 
-
-/* Variante de section avec fond blanc */
+/* Variante à fond blanc (section "Activités à venir") */
 .section.alt{
     background:#fff;
 }
 
-
-/* =========================================================
-   EN-TÊTE DE SECTION
-   ---------------------------------------------------------
-   Affiche le titre de section à gauche et éventuellement
-   un lien d'action à droite.
-   ========================================================= */
+/* En-tête : titre à gauche, lien d'action à droite */
 .section-head{
     display:flex;
     justify-content:space-between;
@@ -275,16 +188,13 @@
     margin-bottom:32px;
 }
 
-
-/* Titre principal des sections */
 .section-head h2{
     font-size:38px;
     font-weight:800;
     color:var(--navy);
 }
 
-
-/* Lien d'action situé à droite du titre */
+/* Lien à droite (ex. "Voir le calendrier complet") */
 .section-head a{
     color:var(--blue);
     text-decoration:none;
@@ -294,20 +204,20 @@
 
 
 /* =========================================================
-   GRILLE DES CARTES
+   4. CARTES D'ACTIVITÉS
    ---------------------------------------------------------
-   Affiche quatre cartes de largeur égale sur ordinateur.
+   Chaque carte est un <a> cliquable en entier :
+   class="card c1 activity-card activity-card-link"
    ========================================================= */
+
+/* Grille : 4 cartes par ligne sur ordinateur */
 .cards{
     display:grid;
     grid-template-columns:repeat(4,1fr);
     gap:20px;
 }
 
-
-/* =========================================================
-   CARTE GÉNÉRIQUE
-   ========================================================= */
+/* Carte de base (le contenu est aligné en bas) */
 .card{
     border-radius:4px;
     overflow:hidden;
@@ -319,9 +229,35 @@
     padding:22px;
 }
 
-/* =========================================================
-   ICÔNE DE CARTE
-   ========================================================= */
+/* Couleur de la carte (seule variante utilisée : c1) */
+.card.c1{
+    background:var(--green);
+    color:#fff;
+}
+
+/* Comportement "lien" : la carte garde son apparence,
+   sans soulignement, et réagit au survol / focus clavier.
+   (Ne pas mettre display:block ici : ça casserait le
+   alignement en bas défini par .card) */
+.activity-card-link{
+    color:inherit;
+    text-decoration:none;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+}
+
+.activity-card-link:hover,
+.activity-card-link:focus-visible{
+    transform:translateY(-3px);
+    box-shadow:0 8px 20px rgba(0,0,0,.12);
+}
+
+.activity-card-link:focus-visible{
+    outline:2px solid currentColor;
+    outline-offset:3px;
+}
+
+/* Pastille ronde de l'icône (coin supérieur gauche) */
 .activity-card-icon{
     position:absolute;
     top:20px;
@@ -340,17 +276,22 @@
     height:20px;
 }
 
-/* Titre des cartes - Alumni Sans Extra Bold selon le guide de normes */
+/* Couleur de l'icône pour la carte c1 */
+.card.c1 .activity-card-icon svg{
+    color:var(--blue);
+}
+
+/* Titre de la carte (Alumni Sans ExtraBold - guide de normes) */
 .card h3{
     font-family:'Alumni Sans',sans-serif;
     font-weight:800;
     font-size:26px;
     line-height:1.1;
-    margin-top:48px;   /* pousse le titre sous l'icône, évite le collage */
+    margin-top:48px;   /* pousse le titre sous l'icône */
     margin-bottom:10px;
 }
 
-/* Texte descriptif - TT Hoves / Poppins selon le guide */
+/* Textes de la carte (description, date, lieu) */
 .card p{
     font-family:'Poppins',sans-serif;
     font-size:13px;
@@ -359,6 +300,7 @@
     margin-bottom:10px;
 }
 
+/* Lignes "Date :" et "Lieu :" (le libellé est en gras) */
 .activity-information{
     font-weight:300;
 }
@@ -367,49 +309,19 @@
     font-weight:600;
 }
 
-/* Lien "Voir les détails" - seul élément cliquable */
-.activity-details-link{
-    font-family:'Poppins',sans-serif;
-    font-size:13px;
-    font-weight:600;
-    text-decoration:none;
-    margin-top:8px;
-    display:inline-block;
-    cursor:pointer;
-}
-
-.activity-details-link:hover{
-    text-decoration:underline;
-}
 
 /* =========================================================
-   VARIANTES DE COULEURS DES CARTES
-   ========================================================= */
-.card.c1{ background:var(--blue); color:#fff; }
-.card.c1 .activity-card-icon svg{ color:var(--blue); }
-.card.c1 .activity-details-link{ color:var(--yellow); }
-
-.card.c2{ background:var(--navy); color:#fff; }
-.card.c2 .activity-card-icon svg{ color:var(--pink); }
-.card.c2 .activity-details-link{ color:var(--pink); }
-
-.card.c3{ background:var(--darkgreen); color:#fff; }
-.card.c3 .activity-card-icon svg{ color:var(--darkgreen); }
-.card.c3 .activity-details-link{ color:var(--chartreuse); }
-
-.card.c4{ background:var(--navy); color:#fff; }
-.card.c4 .activity-card-icon svg{ color:var(--orange); }
-.card.c4 .activity-details-link{ color:var(--orange); }
-
-/* =========================================================
-   LISTE DES ÉVÉNEMENTS
+   5. CALENDRIER (LISTE D'ÉVÉNEMENTS)
    ---------------------------------------------------------
-   Ajoute une ligne séparatrice au-dessus de la liste.
+   Chaque ligne : [date] [titre + heure/lieu] [tag statut]
    ========================================================= */
+
+/* Ligne séparatrice au-dessus de la liste */
 .events{
     border-top:1px solid #DCDFDA;
 }
 
+/* Une ligne d'événement */
 .event-row{
     display:grid;
     grid-template-columns:110px 1fr auto;
@@ -420,10 +332,11 @@
     text-decoration:none;
 }
 
-.event-row * {
+.event-row *{
     text-decoration:none;
 }
 
+/* Bloc date à gauche */
 .event-date{
     background:#F4F5F3;
     border-left:3px solid var(--orange);
@@ -431,6 +344,7 @@
     text-align:center;
 }
 
+/* Jour (chiffre) */
 .event-date .d{
     font-family:'Alumni Sans',sans-serif;
     font-weight:800;
@@ -439,6 +353,7 @@
     line-height:1;
 }
 
+/* Mois (abrégé) */
 .event-date .m{
     font-size:11px;
     text-transform:uppercase;
@@ -447,6 +362,7 @@
     letter-spacing:.5px;
 }
 
+/* Titre de l'événement */
 .event-info h4{
     font-size:18px;
     font-weight:600;
@@ -454,12 +370,14 @@
     margin-bottom:4px;
 }
 
+/* Heure et lieu */
 .event-info p{
     font-size:13px;
     color:var(--muted);
     font-weight:300;
 }
 
+/* Tag de statut à droite (pastille arrondie) */
 .event-tag{
     font-size:11px;
     font-weight:600;
@@ -468,17 +386,17 @@
     white-space:nowrap;
 }
 
-.tag-sport{ background:#E4F0FA; color:var(--blue); }
-.tag-culture{ background:#FCE6F2; color:#B02166; }
-.tag-nature{ background:#EAF3DE; color:var(--darkgreen); }
+/* Couleur du tag (seule variante utilisée : tag-sport) */
+.tag-sport{
+    background:#E4F0FA;
+    color:var(--blue);
+}
 
 
 /* =========================================================
-   SECTION PROMOTIONNELLE
+   6. SECTION PROMOTIONNELLE
    ---------------------------------------------------------
-   Bloc composé de deux colonnes :
-   - contenu texte à gauche ;
-   - image à droite.
+   Deux colonnes : texte à gauche, image à droite.
    ========================================================= */
 .promo{
     background:var(--green);
@@ -491,10 +409,7 @@
     overflow:hidden;
 }
 
-
-/* =========================================================
-   TEXTE DE LA SECTION PROMOTIONNELLE
-   ========================================================= */
+/* Colonne texte */
 .promo-text{
     padding:48px 52px;
     display:flex;
@@ -503,7 +418,6 @@
     position:relative;
     z-index:2;
 }
-
 
 /* Cercle décoratif jaune */
 .promo-text .ring{
@@ -514,8 +428,6 @@
     margin-bottom:20px;
 }
 
-
-/* Titre de la promotion */
 .promo-text h3{
     font-size:34px;
     color:#fff;
@@ -524,8 +436,6 @@
     line-height:1;
 }
 
-
-/* Description de la promotion */
 .promo-text p{
     color:rgba(255,255,255,.88);
     font-size:14px;
@@ -534,167 +444,42 @@
     margin-bottom:22px;
 }
 
-
-/* =========================================================
-   IMAGE DE LA SECTION PROMOTIONNELLE
-   ---------------------------------------------------------
-   Zone réservée à l'image située à droite.
-   ========================================================= */
-.promo-img {
-    position: relative;
-
-    width: 100%;
-    height: 100%;
-
-    min-height: 320px;
-
-    overflow: hidden;
-
-    background: var(--darkgreen);
+/* Colonne image */
+.promo-img{
+    position:relative;
+    width:100%;
+    height:100%;
+    min-height:320px;
+    overflow:hidden;
+    background:var(--darkgreen);
 }
-
 
 /* Conteneur intermédiaire de l'image */
-.promo-img .imgph {
-    position: absolute;
+.promo-img .imgph{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+}
 
-    inset: 0;
-
-    width: 100%;
-    height: 100%;
-
-    overflow: hidden;
+/* Image : remplit le cadre sans déformation */
+.promo-img .imgph img{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:cover;
+    object-position:center center;
 }
 
 
 /* =========================================================
-   IMAGE PROMOTIONNELLE
+   7. VERSION MOBILE (écran de 780 px ou moins)
    ---------------------------------------------------------
-   Remplit complètement le cadre sans déformation.
-
-   object-fit:cover peut couper légèrement certaines parties
-   de l'image afin qu'elle remplisse toute la zone.
-   ========================================================= */
-.promo-img .imgph img {
-    position: absolute;
-
-    inset: 0;
-
-    width: 100%;
-    height: 100%;
-
-    display: block;
-
-    object-fit: cover;
-
-    object-position: center center;
-}
-
-
-/* =========================================================
-   BANDEAU D'ACCESSIBILITÉ
-   ---------------------------------------------------------
-   Zone regroupant :
-   - une icône ;
-   - un texte explicatif ;
-   - des options ou boutons d'accessibilité.
-   ========================================================= */
-.a11y-strip{
-    margin:0 48px 60px;
-    border:1px solid var(--navy);
-    padding:22px 30px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:20px;
-}
-
-
-/* Partie gauche : badge + textes */
-.a11y-strip .left{
-    display:flex;
-    align-items:center;
-    gap:16px;
-}
-
-
-/* =========================================================
-   BADGE D'ACCESSIBILITÉ
-   ========================================================= */
-.a11y-strip .left .badge{
-    width:44px;
-    height:44px;
-    border-radius:50%;
-    background:var(--navy);
-    color:#fff;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    flex-shrink:0;
-}
-
-
-/* Icône SVG du badge */
-.a11y-strip .left .badge svg{
-    width:22px;
-    height:22px;
-}
-
-
-/* Texte descriptif de l'accessibilité */
-.a11y-strip .left p{
-    font-size:13px;
-    color:var(--muted);
-    font-weight:300;
-    max-width:520px;
-}
-
-
-/* Titre de la zone accessibilité */
-.a11y-strip .left h4{
-    font-size:16px;
-    color:var(--navy);
-    margin-bottom:3px;
-}
-
-
-/* =========================================================
-   OPTIONS D'ACCESSIBILITÉ
-   ---------------------------------------------------------
-   Groupe de boutons situés à droite du bandeau.
-   ========================================================= */
-.a11y-strip .opts{
-    display:flex;
-    gap:10px;
-}
-
-
-/* Boutons d'option */
-.a11y-strip .opts button{
-    font-family:'Poppins',sans-serif;
-    font-size:12px;
-    font-weight:600;
-    padding:8px 14px;
-    border:1px solid var(--navy);
-    background:#fff;
-    color:var(--navy);
-    border-radius:2px;
-    cursor:pointer;
-}
-
-
-/* État actif d'un bouton d'accessibilité */
-.a11y-strip .opts button.active{
-    background:var(--navy);
-    color:#fff;
-}
-
-
-/* =========================================================
-   VERSION MOBILE
-   ---------------------------------------------------------
-   Toutes les règles ci-dessous s'appliquent lorsque
-   la largeur de l'écran est de 780 px ou moins.
+   Doit rester À LA FIN du fichier pour écraser les règles
+   du bureau ci-dessus.
    ========================================================= */
 @media (max-width: 780px){
 
@@ -704,18 +489,18 @@
         font-size:11px;
     }
 
-    /* Réduction des marges du hero */
+    /* Marges du hero réduites */
     .hero-outer{
         padding:24px 20px 32px;
     }
 
-    /* Le hero passe d'une grille de 4 colonnes à 1 colonne */
+    /* Hero : 4 colonnes -> 1 colonne */
     .hero-grid{
         grid-template-columns:1fr;
         min-height:auto;
     }
 
-    /* Le texte occupe toute la largeur sur mobile */
+    /* Texte pleine largeur, séparé de l'image par une ligne */
     .hero-text{
         grid-column:1/1;
         border-right:none;
@@ -723,96 +508,203 @@
         padding:28px 22px;
     }
 
-    /* Réduction du titre principal */
     .hero-text h1{
         font-size:34px;
     }
 
-    /* Adaptation du paragraphe */
     .hero-text p{
         font-size:14px;
         max-width:none;
     }
 
-    /* L'image passe sous le texte */
+    /* Image sous le texte, hauteur fixe */
     .hero-image{
         grid-column:1/1;
         height:200px;
     }
 
-    /* Pied du hero sur toute la largeur */
     .hero-foot{
         grid-column:1/1;
         padding:12px 18px;
         font-size:10px;
     }
 
-    /* Réduction générale des espacements des sections */
+    /* Sections plus compactes */
     .section{
         padding:34px 20px;
     }
 
-    /* Réduction des titres de section */
     .section-head h2{
         font-size:26px;
     }
 
-    /* Les cartes passent de 4 à 2 colonnes */
+    /* Cartes : 4 -> 2 colonnes */
     .cards{
         grid-template-columns:1fr 1fr;
         gap:12px;
     }
 
-    /* Cartes plus compactes sur mobile */
     .card{
         min-height:170px;
         padding:14px;
     }
 
-    /* Masquage du texte descriptif pour gagner de l'espace */
+    /* Textes des cartes masqués pour gagner de l'espace
+       (seuls l'icône et le titre restent visibles) */
     .card p{
         display:none;
     }
 
-    /* Les événements passent sur une grille plus compacte */
+    /* Événements : grille plus compacte */
     .event-row{
         grid-template-columns:70px 1fr;
         padding:16px 4px;
     }
 
-    /* Le tag est déplacé sous les informations */
+    /* Tag déplacé sous les informations */
     .event-tag{
         grid-column:1/3;
         justify-self:start;
     }
 
-    /* La section promo passe de 2 colonnes à 1 colonne */
+    /* Promo : 2 colonnes -> 1 colonne */
     .promo{
         margin:0 20px 40px;
         grid-template-columns:1fr;
     }
 
-    /* Hauteur adaptée pour l'image de la promotion */
     .promo-img{
         height:160px;
     }
 
-    /* Réduction des espacements internes de la promotion */
     .promo-text{
         padding:28px 24px;
     }
 
-    /* Réduction du titre de la promotion */
     .promo-text h3{
         font-size:26px;
     }
+}
 
-    /* Le bandeau d'accessibilité est empilé verticalement */
-    .a11y-strip{
-        margin:0 20px 40px;
-        flex-direction:column;
-        align-items:flex-start;
+/* Image et date mobile masquées sur ordinateur */
+.activity-card-image,
+.activity-mobile-date {
+    display: none;
+}
+
+/* Cartes sur téléphone */
+@media (max-width: 780px) {
+
+    /* Une seule carte par ligne */
+    .cards {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
     }
 
-    
+    /* Carte blanche, avec contenu vertical */
+    .card.c1.activity-card {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        background: #fff;
+        color: var(--navy);
+        border: 1px solid #E3E5E1;
+        border-radius: 8px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        text-align: center;
+    }
+
+    /* Image en haut de la carte */
+    .activity-card .activity-card-image {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        margin-bottom: 18px;
+        overflow: hidden;
+        border-radius: 6px;
+        background: #F4F5F3;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .activity-card-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    /* Si aucune image n'est enregistrée */
+    .activity-image-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        font-family: 'Poppins', sans-serif;
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    /* Masquer l'icône sur téléphone */
+    .activity-card .activity-card-icon {
+        display: none;
+    }
+
+    /* Titre sous l'image */
+    .activity-card h3 {
+        margin: 0 0 12px;
+        font-family: 'Alumni Sans', sans-serif;
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.15;
+        color: var(--navy);
+        overflow-wrap: anywhere;
+    }
+
+    /* Jour et date sous le titre */
+    .activity-card .activity-mobile-date {
+        display: block;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.6;
+        color: var(--navy);
+    }
+
+    .activity-mobile-date::first-letter {
+        text-transform: uppercase;
+    }
+
+    .activity-mobile-date span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+    }
+
+    /* Informations supplémentaires masquées sur téléphone */
+    .activity-card .activity-description,
+    .activity-card .activity-information {
+        display: none;
+    }
+}
+
+.activity-card-icon {
+    width: 44px;
+    height: 44px;
+    background: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.card.c1 .activity-card-icon svg {
+    width: 24px;
+    height: 24px;
+    color: var(--blue);
 }
