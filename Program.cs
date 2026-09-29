@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using ProjetCitoyens.Components;
 using ProjetCitoyens.Services;
+using ProjetCitoyens.Models;
 using ProjetCitoyens.Data;
 using ProjetCitoyens.ViewModels;
 using ProjetCitoyens.Services.Activities;
 using ProjetCitoyens.Services.Email;
 using ProjetCitoyens.Services.Email.Tokens;
+using ProjetCitoyens.Services.Auth;
 
 
 
@@ -19,6 +21,7 @@ builder.Services.AddScoped<IEmailSendingService, EmailSendingService>();
 builder.Services.AddScoped<IActivityRequestService, ActivityService>();
 builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
 builder.Services.AddScoped<ContactFormVM>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("DefaultConnection"),
@@ -51,5 +54,23 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+// seed pour le admin si sest vide
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+    if (!await db.Utilisateurs.AnyAsync())
+    {
+        db.Utilisateurs.Add(new Utilisateur
+        {
+            Identifiant = "admin@v3r.net",
+            MotDePasseHash = BCrypt.Net.BCrypt.HashPassword("Secret1234!"),
+            Role = "Gestionnaire"
+        });
+
+        await db.SaveChangesAsync();
+    }
+}
 
 app.Run();
