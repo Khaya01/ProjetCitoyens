@@ -1,0 +1,130 @@
+@page "/admin"
+
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.JSInterop
+@using ProjetCitoyens.Models
+@inject IActiviteService ActiviteService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+@attribute [Authorize]
+
+<h1>Tableau de bord Admin</h1>
+
+<p>
+    <a href="/admin/creer-activite">Créer une activité</a>
+</p>
+
+@if (activites == null)
+{
+    <p>Chargement...</p>
+}
+else if (!activites.Any())
+{
+    <p>Aucune activité trouvée.</p>
+}
+else
+{
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Titre</th>
+                <th>Date</th>
+                <th>Lieu</th>
+                <th>Capacité</th>
+                <th>Inscrits</th>
+                <th>Places restantes</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var activite in activites)
+            {
+                <tr>
+                    <td>@activite.Id</td>
+                    <td>@activite.Titre</td>
+                    <td>@activite.DateHeure.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@activite.Location</td>
+                    <td>@activite.CapaciteMax</td>
+                    <td>
+                        @activite.Inscriptions.Count(i =>
+                            i.Statut == StatutInscription.Confirmee)
+                    </td>
+                    <td>
+                        @ActiviteService.CalculerPlacesRestantes(activite)
+                    </td>
+                    <td>@activite.Statut</td>
+
+                    <td>
+                        <a href="@($"/admin/details-activite/{activite.Id}")">
+                            Détails
+                        </a>
+
+                        |
+
+                        <a href="@($"/admin/modifier-activite/{activite.Id}")">
+                            Modifier
+                        </a>
+
+                        |
+
+                        <a href="@($"/admin/inscrits-activite/{activite.Id}")">
+                            Inscrits
+                        </a>
+
+                        |
+
+                        <button @onclick="() => Supprimer(activite.Id)">
+                            Supprimer
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <p><strong>@message</strong></p>
+}
+
+@code {
+    private List<Activite?>? activites;
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        activites = await ActiviteService.GetAllActiviteAsync();
+    }
+
+    private async Task Supprimer(int id)
+    {
+        message = null;
+
+        var confirmation = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Voulez-vous vraiment supprimer cette activité ?");
+
+        if (!confirmation)
+            return;
+
+        var resultat = await ActiviteService.SupprimerActiviteAsync(id);
+
+        if (resultat)
+        {
+            message = "Activité supprimée.";
+
+            activites = await ActiviteService.GetAllActiviteAsync();
+        }
+        else
+        {
+            message = "Activité introuvable.";
+        }
+    }
+}

@@ -14,13 +14,15 @@ public class AuthService : IAuthService
 
     public async Task<AuthResult> LoginAsync(
         string identifiant,
-        string motsDePasse,
+        string motDePasse,
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(identifiant) ||
-            string.IsNullOrWhiteSpace(motsDePasse))
+            string.IsNullOrWhiteSpace(motDePasse))
         {
-            return new AuthResult(false, "Identifiant et mot de passe requis.");
+            return new AuthResult(
+                false,
+                "Identifiant et mot de passe requis.");
         }
 
         var utilisateur = await _db.Utilisateurs
@@ -28,20 +30,18 @@ public class AuthService : IAuthService
                 u => u.Identifiant == identifiant.Trim(),
                 cancellationToken);
 
-        if (utilisateur is null)
+        if (utilisateur is null ||
+            !BCrypt.Net.BCrypt.Verify(
+                motDePasse,
+                utilisateur.MotDePasseHash))
         {
-            return new AuthResult(false, "Identifiant ou mot de passe invalide.");
+            return new AuthResult(
+                false,
+                "Identifiant ou mot de passe invalide.");
         }
 
-        bool motsDePasseValide = BCrypt.Net.BCrypt.Verify(
-            motsDePasse,
-            utilisateur.MotDePasseHash);
-
-        if (!motsDePasseValide)
-        {
-            return new AuthResult(false, "Identifiant ou mot de passe invalide.");
-        }
-
-        return new AuthResult(true, Utilisateur: utilisateur);
+        return new AuthResult(
+            true,
+            Utilisateur: utilisateur);
     }
 }

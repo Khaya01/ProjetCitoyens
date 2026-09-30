@@ -133,9 +133,13 @@ public class ActiviteService : IActiviteService
             .ThenInclude(i => i.IdCitoyenNavigation)
             .FirstOrDefaultAsync(a => a.Id == activiteId);
 
-        if (activite == null) return new List<Citoyen>();
+        if (activite == null)
+            return new List<Citoyen>();
 
-        return activite.Inscriptions.Select(i => i.IdCitoyenNavigation).ToList();
+        return activite.Inscriptions
+            .Where(i => i.IdCitoyenNavigation != null)
+            .Select(i => i.IdCitoyenNavigation!)
+            .ToList();
     }
 
     // Export pour les admins

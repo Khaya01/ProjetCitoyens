@@ -1,4 +1,6 @@
-﻿<header class="site-header">
+﻿@using Microsoft.AspNetCore.Components.Authorization
+
+<header class="site-header">
     <div class="header-top">
         <div class="logo-block">
  <NavLink href="/" class="logo-block" Match="NavLinkMatch.All">
@@ -8,15 +10,55 @@
 
         <nav class="nav-bar">
 
-<NavLink href="/admin/login" class="icon-btn" title="Connexion administrateur">
+<AuthorizeView>
+    <Authorized>
+        <div class="admin-menu">
+            <details>
+                <summary class="icon-btn" title="Menu administrateur">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.6">
+                        <circle cx="12" cy="8" r="3.4" />
+                        <path d="M5 20c1.6-4 4.4-6 7-6s5.4 2 7 6" />
+                    </svg>
+                </summary>
 
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-        <circle cx="12" cy="8" r="3.4" />
-        <path d="M5 20c1.6-4 4.4-6 7-6s5.4 2 7 6" />
+                <div class="admin-dropdown">
+                    <strong>Administration</strong>
 
-    </svg>
+                    <NavLink href="/admin">
+                        Dashboard
+                    </NavLink>
 
-</NavLink>
+                    <NavLink href="/admin/creer-activite">
+                        Créer une activité
+                    </NavLink>
+
+                    <NavLink href="/admin">
+                        Gérer les activités
+                    </NavLink>
+
+                    <a href="/admin/logout" data-enhanced-nav="false">
+                        Déconnexion
+                    </a>
+                </div>
+            </details>
+        </div>
+    </Authorized>
+
+    <NotAuthorized>
+        <NavLink href="/admin/login"
+                 class="icon-btn"
+                 title="Connexion administrateur">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.6">
+                <circle cx="12" cy="8" r="3.4" />
+                <path d="M5 20c1.6-4 4.4-6 7-6s5.4 2 7 6" />
+            </svg>
+        </NavLink>
+    </NotAuthorized>
+</AuthorizeView>
         </nav>
     </div>
 </header>

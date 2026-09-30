@@ -1,0 +1,97 @@
+@page "/admin/inscrits-activite/{Id:int}"
+
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Authorization
+@using ProjetCitoyens.Models
+
+@inject IActiviteService ActiviteService
+@inject NavigationManager Navigation
+
+@attribute [Authorize]
+
+<h1>Inscrits à l'activité</h1>
+
+@if (activite == null)
+{
+    <p>Chargement...</p>
+}
+else
+{
+    <h2>@activite.Titre</h2>
+
+    <p>
+        <strong>Date :</strong>
+        @activite.DateHeure.ToString("yyyy-MM-dd HH:mm")
+    </p>
+
+    <p>
+        <strong>Capacité :</strong>
+        @activite.CapaciteMax
+    </p>
+
+    <p>
+        <strong>Nombre d'inscrits :</strong>
+        @citoyens.Count
+    </p>
+
+    @if (!citoyens.Any())
+    {
+        <p>Aucun citoyen inscrit à cette activité.</p>
+    }
+    else
+    {
+        <table border="1" cellpadding="5">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Prénom</th>
+                    <th>Nom</th>
+                    <th>Courriel</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var citoyen in citoyens)
+                {
+                    <tr>
+                        <td>@citoyen.Id</td>
+                        <td>@citoyen.Prenom</td>
+                        <td>@citoyen.Nom</td>
+                        <td>@citoyen.Courriel</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <br />
+
+    <button @onclick="Retour">
+        Retour
+    </button>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Activite? activite;
+    private List<Citoyen> citoyens = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        activite = await ActiviteService.GetByIdAsync(Id);
+
+        if (activite != null)
+        {
+            citoyens =
+                await ActiviteService.GetListInscriptionActiviteAsync(Id);
+        }
+    }
+
+    private void Retour()
+    {
+        Navigation.NavigateTo("/admin");
+    }
+}

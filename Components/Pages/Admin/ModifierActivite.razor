@@ -1,0 +1,114 @@
+@page "/admin/modifier-activite/{Id:int}"
+
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Authorization
+@using ProjetCitoyens.Models
+
+@inject IActiviteService ActiviteService
+@inject NavigationManager Navigation
+
+@attribute [Authorize]
+
+<h1>Modifier une activité</h1>
+
+@if (activite == null)
+{
+    <p>Chargement...</p>
+}
+else
+{
+    <EditForm Model="activite" OnValidSubmit="Modifier">
+        <DataAnnotationsValidator />
+
+        <p>
+            <label>Titre :</label><br />
+            <InputText @bind-Value="activite.Titre" />
+        </p>
+
+        <p>
+            <label>Description :</label><br />
+            <InputTextArea @bind-Value="activite.Description" />
+        </p>
+
+        <p>
+            <label>Date et heure :</label><br />
+            <InputDate @bind-Value="activite.DateHeure" />
+        </p>
+
+        <p>
+            <label>Lieu :</label><br />
+            <InputText @bind-Value="activite.Location" />
+        </p>
+
+        <p>
+            <label>Latitude :</label><br />
+            <InputNumber @bind-Value="activite.Latitude" />
+        </p>
+
+        <p>
+            <label>Longitude :</label><br />
+            <InputNumber @bind-Value="activite.Longitude" />
+        </p>
+
+        <p>
+            <label>Capacité maximale :</label><br />
+            <InputNumber @bind-Value="activite.CapaciteMax" />
+        </p>
+
+        <p>
+            <label>Statut :</label><br />
+            <InputText @bind-Value="activite.Statut" />
+        </p>
+
+        <p>
+            <label>Image :</label><br />
+            <InputText @bind-Value="activite.Image" />
+        </p>
+
+        <button type="submit">Enregistrer</button>
+
+        <button type="button"
+                @onclick="Retour">
+            Annuler
+        </button>
+    </EditForm>
+}
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <p><strong>@message</strong></p>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Activite? activite;
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        activite = await ActiviteService.GetByIdAsync(Id);
+
+        if (activite == null)
+        {
+            message = "Activité introuvable.";
+        }
+    }
+
+    private async Task Modifier()
+    {
+        if (activite == null)
+            return;
+
+        await ActiviteService.ModifierActiviteAsync(activite);
+
+        Navigation.NavigateTo("/admin");
+    }
+
+    private void Retour()
+    {
+        Navigation.NavigateTo("/admin");
+    }
+}

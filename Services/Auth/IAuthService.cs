@@ -9,8 +9,3 @@ public interface IAuthService
         string motDePasse,
         CancellationToken cancellationToken = default);
 }
-
-public record AuthResult(
-    bool Success,
-    string? ErrorMessage = null,
-    Utilisateur? Utilisateur = null);

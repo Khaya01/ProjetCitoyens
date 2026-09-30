@@ -1,10 +1,14 @@
-@page "/admin/activites/creer"
+@page "/admin/creer-activite"
+
 @rendermode InteractiveServer
+
 @using ProjetCitoyens.ViewModels
 @using ProjetCitoyens.Models
 @using ProjetCitoyens.Services
 @inject IActiviteService ActiviteService
 @using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
 
 <PageTitle>Créer une activité</PageTitle>
 

@@ -1,0 +1,129 @@
+@page "/admin/details-activite/{Id:int}"
+
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Authorization
+@using ProjetCitoyens.Models
+
+@inject IActiviteService ActiviteService
+@inject NavigationManager Navigation
+
+@attribute [Authorize]
+
+<h1>Détails de l'activité</h1>
+
+@if (activite == null)
+{
+    <p>Chargement...</p>
+}
+else
+{
+    <p>
+        <strong>ID :</strong>
+        @activite.Id
+    </p>
+
+    <p>
+        <strong>Titre :</strong>
+        @activite.Titre
+    </p>
+
+    <p>
+        <strong>Description :</strong>
+        @activite.Description
+    </p>
+
+    <p>
+        <strong>Date :</strong>
+        @activite.DateHeure.ToString("yyyy-MM-dd HH:mm")
+    </p>
+
+    <p>
+        <strong>Lieu :</strong>
+        @activite.Location
+    </p>
+
+    <p>
+        <strong>Latitude :</strong>
+        @activite.Latitude
+    </p>
+
+    <p>
+        <strong>Longitude :</strong>
+        @activite.Longitude
+    </p>
+
+    <p>
+        <strong>Capacité maximale :</strong>
+        @activite.CapaciteMax
+    </p>
+
+    <p>
+        <strong>Nombre d'inscrits :</strong>
+        @nombreInscrits
+    </p>
+
+    <p>
+        <strong>Places restantes :</strong>
+        @placesRestantes
+    </p>
+
+    <p>
+        <strong>Statut :</strong>
+        @activite.Statut
+    </p>
+
+    <p>
+        <strong>Image :</strong>
+        @activite.Image
+    </p>
+
+    <br />
+
+    <a href="@($"/admin/modifier-activite/{activite.Id}")">
+        Modifier
+    </a>
+
+    <br />
+
+    <a href="@($"/admin/inscrits-activite/{activite.Id}")">
+        Voir les inscrits
+    </a>
+
+    <br />
+
+    <br />
+
+    <button @onclick="Retour">
+        Retour
+    </button>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Activite? activite;
+
+    private int nombreInscrits;
+    private int placesRestantes;
+
+    protected override async Task OnInitializedAsync()
+    {
+        activite = await ActiviteService.GetByIdAsync(Id);
+
+        if (activite != null)
+        {
+            nombreInscrits = activite.Inscriptions.Count(
+                i => i.Statut == StatutInscription.Confirmee);
+
+            placesRestantes =
+                ActiviteService.CalculerPlacesRestantes(activite);
+        }
+    }
+
+    private void Retour()
+    {
+        Navigation.NavigateTo("/admin");
+    }
+}
