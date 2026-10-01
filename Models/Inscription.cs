@@ -1,0 +1,23 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace ProjetCitoyens.Models;
+
+public partial class Inscription
+{
+    public int Id { get; set; }
+
+    public int IdActivite { get; set; }
+
+    public int IdCitoyen { get; set; }
+
+    public DateTime DateInscription { get; set; }
+
+    public string Statut { get; set; } = null!;
+
+    public virtual Activite IdActiviteNavigation { get; set; } = null!;
+
+    public virtual Citoyen IdCitoyenNavigation { get; set; } = null!;
+
+    public virtual ICollection<ParticipantInscription> ParticipantInscriptions { get; set; } = new List<ParticipantInscription>();
+}
