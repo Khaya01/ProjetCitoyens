@@ -48,6 +48,16 @@ public class ActiviteService : IActiviteService
             .FirstOrDefaultAsync(a => a.Id == id);
     }
 
+    public async Task<Activite> CreerAsync(Activite activite)
+{
+    activite.Statut = StatutActivite.Ouverte;
+
+    _db.Activites.Add(activite);
+    await _db.SaveChangesAsync();
+
+    return activite;
+}
+
     // Inscription pour un citoyen
     public async Task<Activite?> InscriptionActiviteAsync(int activiteId, int
     citoyenId)
@@ -120,7 +130,7 @@ public class ActiviteService : IActiviteService
     {
         var activite = await _db.Activites
             .Include(a => a.Inscriptions)
-            .ThenInclude(i => i.IdCitoyen)
+            .ThenInclude(i => i.IdCitoyenNavigation)
             .FirstOrDefaultAsync(a => a.Id == activiteId);
 
         if (activite == null) return new List<Citoyen>();

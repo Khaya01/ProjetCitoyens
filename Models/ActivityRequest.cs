@@ -17,15 +17,11 @@ public partial class ActivityRequest
 
     public DateTime ActivityDate { get; set; }
 
-    public int ActivityPlaces { get; set; }
-
     public string? Location { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
 
-    public string ActivityDescription { get; set; } = null!;
-
-    public string ActivityImage { get; set; } = null!;
-
-    public string Status { get; set; } = null!;
+    public ActivityRequestStatus Status { get; set; }
 
     public bool EmailVerified { get; set; }
 
@@ -38,8 +34,4 @@ public partial class ActivityRequest
     public string? ReviewedByUserId { get; set; }
 
     public string? RejectionReason { get; set; }
-
-    public decimal? Latitude { get; set; }
-
-    public decimal? Longitude { get; set; }
 }

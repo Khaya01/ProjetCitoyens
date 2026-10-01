@@ -24,6 +24,7 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<Citoyen> Citoyens { get; set; }
 
     public virtual DbSet<DocumentActivite> DocumentActivites { get; set; }
+    
 
     public virtual DbSet<Inscription> Inscriptions { get; set; }
 
@@ -32,10 +33,6 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<ParticipantInscription> ParticipantInscriptions { get; set; }
 
     public virtual DbSet<Utilisateur> Utilisateurs { get; set; }
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseMySql("server=cours.cegep3r.info;database=a2026_420517ri_gr1-eq2;user=2377057;password=2377057", Microsoft.EntityFrameworkCore.ServerVersion.Parse("8.0.40-mysql"));
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

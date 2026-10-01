@@ -107,7 +107,10 @@ public async Task<bool> SubmitAsync()
             ActivityDate!.Value,
             ActivityPlaces!.Value,
             ActivityDescription,
-            ActivityImage);
+            ActivityImage,
+            ActivityLocation,
+            Latitude.HasValue ? (decimal)Latitude.Value : null,
+            Longitude.HasValue ? (decimal)Longitude.Value : null);
 
         var result = await _activityRequestService.SubmitAsync(command);
 

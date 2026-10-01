@@ -4,9 +4,9 @@
    Définit la couleur de fond générale du header.
    La variable --navy correspond au bleu foncé du thème.
    ========================================================= */
-.site-header{
+.site-header {
 
-    background:var(--navy);
+    background: var(--navy);
 
 }
 
@@ -17,13 +17,13 @@
    Contient le bloc du logo et la barre de navigation.
    Les éléments sont affichés horizontalement grâce à flex.
    ========================================================= */
-.header-top{
+.header-top {
 
-    display:flex;
+    display: flex;
 
-    align-items:stretch;
+    align-items: stretch;
 
-    height:88px;
+    height: 88px;
 
 }
 
@@ -35,21 +35,21 @@
    Contient le logo et le nom/wordmark de la plateforme.
    La largeur est fixe afin de garder une structure stable.
    ========================================================= */
-.logo-block{
+.logo-block {
 
-    width:220px;
+    width: 220px;
 
-    flex-shrink:0;
+    flex-shrink: 0;
 
-    display:flex;
+    display: flex;
 
-    align-items:center;
+    align-items: center;
 
-    gap:14px;
+    gap: 14px;
 
-    padding:0 28px;
+    padding: 0 28px;
 
-    background:var(--navy);
+    background: var(--navy);
 
 }
 
@@ -60,13 +60,13 @@
    Cible un SVG présent à l'intérieur du composant Blazor.
    ::deep permet de traverser l'isolation CSS de Blazor.
    ========================================================= */
-.logo-block ::deep svg{
+.logo-block ::deep svg {
 
-    width:38px;
+    width: 38px;
 
-    height:auto;
+    height: auto;
 
-    color:#fff;
+    color: #fff;
 
 }
 
@@ -76,17 +76,17 @@
    ---------------------------------------------------------
    Définit l'apparence du texte affiché à côté du logo.
    ========================================================= */
-.logo-wordmark{
+.logo-wordmark {
 
-    color:#fff;
+    color: #fff;
 
-    font-family:'Alumni Sans',sans-serif;
+    font-family: 'Alumni Sans', sans-serif;
 
-    font-weight:700;
+    font-weight: 700;
 
-    font-size:22px;
+    font-size: 22px;
 
-    line-height:1;
+    line-height: 1;
 
 }
 
@@ -97,9 +97,9 @@
    Permet d'utiliser une couleur différente sur une portion
    du nom du site grâce à la classe .accent.
    ========================================================= */
-.logo-wordmark .accent{
+.logo-wordmark .accent {
 
-    color:var(--lightblue);
+    color: var(--lightblue);
 
 }
 
@@ -110,19 +110,19 @@
    Occupe tout l'espace disponible après le bloc du logo.
    Les liens sont alignés vers la droite.
    ========================================================= */
-.nav-bar{
+.nav-bar {
 
-    flex:1;
+    flex: 1;
 
-    background:var(--blue);
+    background: var(--blue);
 
-    display:flex;
+    display: flex;
 
-    align-items:center;
+    align-items: center;
 
-    justify-content:flex-end;
+    justify-content: flex-end;
 
-    padding:0 8px 0 24px;
+    padding: 0 8px 0 24px;
 
 }
 
@@ -134,25 +134,25 @@
    ::deep est nécessaire pour cibler les éléments générés
    à travers l'isolation CSS du composant.
    ========================================================= */
-.nav-bar ::deep a.nav-link{
+.nav-bar ::deep a.nav-link {
 
-    color:#fff;
+    color: #fff;
 
-    text-decoration:none;
+    text-decoration: none;
 
-    font-size:15px;
+    font-size: 15px;
 
-    font-weight:500;
+    font-weight: 500;
 
-    padding:0 18px;
+    padding: 0 18px;
 
-    height:88px;
+    height: 88px;
 
-    display:flex;
+    display: flex;
 
-    align-items:center;
+    align-items: center;
 
-    border-left:1px solid rgba(255,255,255,.22);
+    border-left: 1px solid rgba(255, 255, 255, .22);
 
 }
 
@@ -163,9 +163,9 @@
    Retire la bordure gauche du premier lien afin d'éviter
    une séparation inutile au début de la navigation.
    ========================================================= */
-.nav-bar ::deep a.nav-link:first-child{
+.nav-bar ::deep a.nav-link:first-child {
 
-    border-left:none;
+    border-left: none;
 
 }
 
@@ -176,9 +176,9 @@
    Blazor ajoute automatiquement la classe .active au
    NavLink correspondant à la page actuellement affichée.
    ========================================================= */
-.nav-bar ::deep a.nav-link.active{
+.nav-bar ::deep a.nav-link.active {
 
-    background:rgba(255,255,255,.14);
+    background: rgba(255, 255, 255, .14);
 
 }
 
@@ -190,31 +190,32 @@
    Peut servir pour le compte utilisateur, un menu,
    une recherche ou toute autre action rapide.
    ========================================================= */
-.icon-btn{
+.nav-bar ::deep .icon-btn {
+    width: 56px;
 
-    width:56px;
+    height: 88px;
 
-    height:88px;
+    display: flex;
 
-    display:flex;
+    align-items: center;
 
-    align-items:center;
+    justify-content: center;
 
-    justify-content:center;
+    color: #fff;
 
-    color:#fff;
+    background: none;
 
-    background:none;
+    border: none;
 
-    border:none;
+    border-left: 1px solid rgba(255, 255, 255, .22);
 
-    border-left:1px solid rgba(255,255,255,.22);
+    flex-shrink: 0;
 
-    flex-shrink:0;
+    cursor: pointer;
 
-    cursor:pointer;
+    text-decoration: none;
 
-    text-decoration:none;
+    transition: background-color 0.2s ease;
 
 }
 
@@ -225,12 +226,27 @@
    Définit les dimensions des icônes affichées dans
    les boutons du header.
    ========================================================= */
-.icon-btn svg{
+.nav-bar ::deep .icon-btn svg {
 
-    width:20px;
+    width: 20px;
 
-    height:20px;
+    height: 20px;
 
+    transition: transform 0.2s ease;
+
+}
+
+.nav-bar ::deep .icon-btn:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.nav-bar ::deep .icon-btn:hover svg {
+    transform: scale(1.2);
+}
+
+.nav-bar ::deep .icon-btn:focus-visible {
+    outline: 3px solid white;
+    outline-offset: -4px;
 }
 
 
@@ -246,59 +262,59 @@
    - masquer les liens de navigation classiques ;
    - conserver uniquement les éléments essentiels.
    ========================================================= */
-@media (max-width: 780px){
+@media (max-width: 780px) {
 
 
     /* Réduction de la hauteur générale du header */
-    .header-top{
+    .header-top {
 
-        height:64px;
+        height: 64px;
 
     }
 
 
     /* Le bloc du logo devient adaptatif sur petit écran */
-    .logo-block{
+    .logo-block {
 
-        width:auto;
+        width: auto;
 
-        padding:0 14px;
+        padding: 0 14px;
 
-        gap:8px;
+        gap: 8px;
 
     }
 
 
     /* Réduction du logo SVG */
-    .logo-block ::deep svg{
+    .logo-block ::deep svg {
 
-        width:28px;
+        width: 28px;
 
     }
 
 
     /* Réduction du texte du logo */
-    .logo-wordmark{
+    .logo-wordmark {
 
-        font-size:16px;
+        font-size: 16px;
 
     }
 
 
     /* Masque les liens de navigation sur mobile */
-    .nav-bar ::deep a.nav-link{
+    .nav-bar ::deep a.nav-link {
 
-        display:none;
+        display: none;
 
     }
 
 
     /* Réduction du bouton d'icône sur mobile */
-    .icon-btn{
+    .icon-btn {
 
-        width:48px;
+        width: 48px;
 
-        height:64px;
+        height: 64px;
 
     }
 
