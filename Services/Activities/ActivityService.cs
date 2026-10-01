@@ -62,7 +62,7 @@ public class ActivityService : IActivityRequestService
             ActivityDescription = command.ActivityDescription.Trim(),
             ActivityImage = command.ActivityImage.Trim(),
 
-            Status = ActivityRequestStatus.AwaitingEmailVerification.ToString(),
+            Status = ActivityRequestStatus.AwaitingEmailVerification,
             CreatedAtUtc = DateTime.UtcNow
         };
 
@@ -103,7 +103,7 @@ public class ActivityService : IActivityRequestService
         throw new InvalidOperationException("Demande introuvable.");
     }
 
-    if (request.Status != ActivityRequestStatus.AwaitingAdminApproval.ToString())
+    if (request.Status != ActivityRequestStatus.AwaitingAdminApproval)
     {
         throw new InvalidOperationException(
             "La demande n'est pas en attente d'approbation.");
@@ -123,7 +123,7 @@ public class ActivityService : IActivityRequestService
 
     _db.Activites.Add(activity);
 
-    request.Status = ActivityRequestStatus.Approved.ToString();
+    request.Status = ActivityRequestStatus.Approved;
     request.ReviewedAtUtc = DateTime.UtcNow;
     request.ReviewedByUserId = adminUserId;
 
@@ -154,13 +154,13 @@ public async Task RejectAsync(
         throw new InvalidOperationException("Demande introuvable.");
     }
 
-    if (request.Status != ActivityRequestStatus.AwaitingAdminApproval.ToString())
+    if (request.Status != ActivityRequestStatus.AwaitingAdminApproval)
     {
         throw new InvalidOperationException(
             "La demande n'est pas en attente d'approbation.");
     }
 
-    request.Status = ActivityRequestStatus.Rejected.ToString();
+    request.Status = ActivityRequestStatus.Rejected;
     request.RejectionReason = reason.Trim();
     request.ReviewedAtUtc = DateTime.UtcNow;
     request.ReviewedByUserId = adminUserId;
@@ -228,7 +228,7 @@ if (!_emailVerificationService.TryValidateToken(
         };
     }
 
-    if (request.Status == ActivityRequestStatus.AwaitingAdminApproval.ToString())
+    if (request.Status == ActivityRequestStatus.AwaitingAdminApproval)
     {
         return new VerifyEmailResult
         {
@@ -240,7 +240,7 @@ if (!_emailVerificationService.TryValidateToken(
         };
     }
 
-    if (request.Status != ActivityRequestStatus.AwaitingEmailVerification.ToString())
+    if (request.Status != ActivityRequestStatus.AwaitingEmailVerification)
     {
         return new VerifyEmailResult
         {
@@ -252,7 +252,7 @@ if (!_emailVerificationService.TryValidateToken(
     request.EmailVerified = true;
     request.EmailVerifiedAtUtc = DateTime.UtcNow;
 
-    request.Status = ActivityRequestStatus.AwaitingAdminApproval.ToString();
+    request.Status = ActivityRequestStatus.AwaitingAdminApproval;
 
     await _db.SaveChangesAsync(cancellationToken);
 

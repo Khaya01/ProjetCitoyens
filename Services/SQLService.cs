@@ -13,8 +13,8 @@ public class SQLService{
     {
         return _db.ActivityRequests.AnyAsync(
             x => x.ActivityName == activityName &&
-                 x.Status != ActivityRequestStatus.Rejected.ToString() &&
-                 x.Status != ActivityRequestStatus.Expired.ToString(),
+                 x.Status != ActivityRequestStatus.Rejected &&
+                 x.Status != ActivityRequestStatus.Expired,
             cancellationToken);
     }
 
