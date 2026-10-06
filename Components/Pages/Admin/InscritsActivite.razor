@@ -10,66 +10,84 @@
 
 @attribute [Authorize]
 
-<h1>Inscrits à l'activité</h1>
+<PageTitle>Inscrits à l'activité – v3r.net</PageTitle>
+
+<nav class="fil" aria-label="Fil d'Ariane">
+    <a href="/admin">Dashboard</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Inscrits à l'activité</span>
+</nav>
 
 @if (activite == null)
 {
-    <p>Chargement...</p>
+    <h1>Inscrits à l'activité</h1>
+    <p class="etat" role="status">Chargement...</p>
 }
 else
 {
-    <h2>@activite.Titre</h2>
+    <div class="entete">
+        <div>
+            <h1>Inscrits à l'activité</h1>
+            <p class="sous">@activite.Titre</p>
+        </div>
 
-    <p>
-        <strong>Date :</strong>
-        @activite.DateHeure.ToString("yyyy-MM-dd HH:mm")
-    </p>
+        <div class="actions-page">
+            <a class="btn secondaire" href="@($"/admin/details-activite/{activite.Id}")">Voir les détails</a>
+            <button class="btn secondaire" type="button" @onclick="Retour">Retour</button>
+        </div>
+    </div>
 
-    <p>
-        <strong>Capacité :</strong>
-        @activite.CapaciteMax
-    </p>
-
-    <p>
-        <strong>Nombre d'inscrits :</strong>
-        @citoyens.Count
-    </p>
+    <section class="resume" aria-label="Résumé de l'activité">
+        <div class="stat">
+            <span class="etiquette">Date</span>
+            <span class="valeur texte">@activite.DateHeure.ToString("yyyy-MM-dd HH:mm")</span>
+        </div>
+        <div class="stat">
+            <span class="etiquette">Capacité</span>
+            <span class="valeur">@activite.CapaciteMax</span>
+        </div>
+        <div class="stat">
+            <span class="etiquette">Nombre d'inscrits</span>
+            <span class="valeur">@citoyens.Count</span>
+        </div>
+    </section>
 
     @if (!citoyens.Any())
     {
-        <p>Aucun citoyen inscrit à cette activité.</p>
+        <section class="carte vide">
+            <p class="etat" role="status">Aucun citoyen inscrit à cette activité.</p>
+        </section>
     }
     else
     {
-        <table border="1" cellpadding="5">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Prénom</th>
-                    <th>Nom</th>
-                    <th>Courriel</th>
-                </tr>
-            </thead>
+        <section class="carte" aria-labelledby="titre-inscrits">
+            <div class="defile" tabindex="0" role="region" aria-labelledby="titre-inscrits">
+                <table>
+                    <caption id="titre-inscrits">Liste des inscrits</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Prénom</th>
+                            <th scope="col">Nom</th>
+                            <th scope="col">Courriel</th>
+                        </tr>
+                    </thead>
 
-            <tbody>
-                @foreach (var citoyen in citoyens)
-                {
-                    <tr>
-                        <td>@citoyen.Id</td>
-                        <td>@citoyen.Prenom</td>
-                        <td>@citoyen.Nom</td>
-                        <td>@citoyen.Courriel</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                    <tbody>
+                        @foreach (var citoyen in citoyens)
+                        {
+                            <tr>
+                                <th scope="row">@citoyen.Id</th>
+                                <td class="nom">@citoyen.Prenom</td>
+                                <td class="nom">@citoyen.Nom</td>
+                                <td><a href="mailto:@citoyen.Courriel">@citoyen.Courriel</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
     }
-
-    <br />
-
-    <button @onclick="Retour">
-        Retour
-    </button>
 }
 
 @code {

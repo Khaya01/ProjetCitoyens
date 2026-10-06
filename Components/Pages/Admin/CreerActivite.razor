@@ -5,78 +5,181 @@
 @using ProjetCitoyens.ViewModels
 @using ProjetCitoyens.Models
 @using ProjetCitoyens.Services
-@inject IActiviteService ActiviteService
 @using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.AspNetCore.Authorization
+
+@inject IActiviteService ActiviteService
+
 @attribute [Authorize]
 
-<PageTitle>Créer une activité</PageTitle>
+<PageTitle>Créer une activité – v3r.net</PageTitle>
 
-<h1>Créer une activité</h1>
-<EditForm Model="@formulaire"
-          OnValidSubmit="@CreerActiviteAsync">
-              <DataAnnotationsValidator />
+<div class="page-creation">
 
-    <div class="form-group">
-        <label for="titre">Titre</label>
-        <InputText id="titre"
-                   class="form-control"
-                   @bind-Value="formulaire.Titre" />
-        <ValidationMessage For="@(() => formulaire.Titre)" />
-    </div>
+    <nav class="fil" aria-label="Fil d’Ariane">
+        <a href="/admin">Tableau de bord</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Créer une activité</span>
+    </nav>
 
-    <div class="form-group">
-        <label for="description">Description</label>
-        <InputTextArea id="description"
-                       class="form-control"
-                       @bind-Value="formulaire.Description" />
-        <ValidationMessage For="@(() => formulaire.Description)" />
-    </div>
+    <header class="entete">
+        <span class="surtitre">GESTION DES ACTIVITÉS</span>
 
-    <div class="form-group">
-        <label for="dateHeure">Date et heure</label>
-        <InputDate id="dateHeure"
-                   class="form-control"
-                   Type="InputDateType.DateTimeLocal"
-                   @bind-Value="formulaire.DateHeure" />
-        <ValidationMessage For="@(() => formulaire.DateHeure)" />
-    </div>
+        <h1>Créer une activité</h1>
 
-    <div class="form-group">
-        <label for="lieu">Lieu</label>
-        <InputText id="lieu"
-                   class="form-control"
-                   @bind-Value="formulaire.Lieu" />
-        <ValidationMessage For="@(() => formulaire.Lieu)" />
-    </div>
+        <p class="introduction">
+            Renseignez les informations de votre nouvelle activité.
+        </p>
+    </header>
 
-    <div class="form-group">
-        <label for="capacite">Capacité maximale</label>
-        <InputNumber id="capacite"
-                     class="form-control"
-                     @bind-Value="formulaire.CapaciteMax" />
-        <ValidationMessage For="@(() => formulaire.CapaciteMax)" />
-    </div>
+    <EditForm Model="@formulaire"
+              OnValidSubmit="@CreerActiviteAsync"
+              class="formulaire">
 
-    <div class="form-group">
-        <label for="image">Référence de l’image (facultatif)</label>
-        <InputText id="image"
-                   class="form-control"
-                   @bind-Value="formulaire.Image" />
-        <ValidationMessage For="@(() => formulaire.Image)" />
-    </div>
+        <DataAnnotationsValidator />
+
+        <fieldset class="carte informations">
+            <legend>
+                <span class="numero" aria-hidden="true">01</span>
+                Informations générales
+            </legend>
+
+            <div class="contenu-section">
+                <p class="description-section">
+                    Donnez un titre clair et décrivez le déroulement de l’activité.
+                </p>
+
+                <div class="grille">
+                    <div class="champ large">
+                        <label for="titre">Titre de l’activité</label>
+
+                        <InputText id="titre"
+                                   class="form-control"
+                                   @bind-Value="formulaire.Titre" />
+
+                        <ValidationMessage For="@(() => formulaire.Titre)" />
+                    </div>
+
+                    <div class="champ large">
+                        <label for="description">Description</label>
+
+                        <InputTextArea id="description"
+                                       class="form-control"
+                                       rows="6"
+                                       @bind-Value="formulaire.Description" />
+
+                        <ValidationMessage For="@(() => formulaire.Description)" />
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="carte organisation">
+            <legend>
+                <span class="numero" aria-hidden="true">02</span>
+                Organisation
+            </legend>
+
+            <div class="contenu-section">
+                <p class="description-section">
+                    Précisez quand et où se déroulera l’activité.
+                </p>
+
+                <div class="grille">
+                    <div class="champ">
+                        <label for="dateHeure">Date et heure</label>
+
+                        <InputDate id="dateHeure"
+                                   class="form-control"
+                                   Type="InputDateType.DateTimeLocal"
+                                   aria-describedby="aide-date"
+                                   @bind-Value="formulaire.DateHeure" />
+
+                        <p id="aide-date" class="aide">
+                            Le début doit être prévu dans plus de 24 heures.
+                        </p>
+
+                        <ValidationMessage For="@(() => formulaire.DateHeure)" />
+                    </div>
+
+                    <div class="champ">
+                        <label for="lieu">Lieu</label>
+
+                        <InputText id="lieu"
+                                   class="form-control"
+                                   @bind-Value="formulaire.Lieu" />
+
+                        <ValidationMessage For="@(() => formulaire.Lieu)" />
+                    </div>
+
+                    <div class="champ large">
+                        <label for="capacite">Capacité maximale</label>
+
+                        <InputNumber id="capacite"
+                                     class="form-control"
+                                     aria-describedby="aide-capacite"
+                                     @bind-Value="formulaire.CapaciteMax" />
+
+                        <p id="aide-capacite" class="aide">
+                            Nombre maximal de personnes pouvant participer.
+                        </p>
+
+                        <ValidationMessage For="@(() => formulaire.CapaciteMax)" />
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="carte visuel">
+            <legend>
+                <span class="numero" aria-hidden="true">03</span>
+                Visuel de l’activité
+            </legend>
+
+            <div class="contenu-section">
+                <p class="description-section">
+                    Ajoutez une référence d’image pour illustrer l’activité.
+                </p>
+
+                <div class="champ">
+                    <label for="image">
+                        Référence de l’image
+                        <span class="facultatif">Facultatif</span>
+                    </label>
+
+                    <InputText id="image"
+                               class="form-control"
+                               @bind-Value="formulaire.Image" />
+
+                    <ValidationMessage For="@(() => formulaire.Image)" />
+                </div>
+            </div>
+        </fieldset>
+
         @if (!string.IsNullOrWhiteSpace(message))
-    {
-        <p>@message</p>
-    }
+        {
+            <div class="message" role="status" aria-live="polite">
+                <p>@message</p>
+            </div>
+        }
 
-    <button type="submit" disabled="@enregistrement">
-        @(enregistrement ? "Création en cours..." : "Créer l’activité")
-    </button>
-</EditForm>
+        <div class="barre-actions">
+            <p class="texte-actions">
+                Vérifiez les informations avant de créer l’activité.
+            </p>
+
+            <button type="submit"
+                    class="bouton-creer"
+                    disabled="@enregistrement">
+                @(enregistrement ? "Création en cours..." : "Créer l’activité")
+            </button>
+        </div>
+
+    </EditForm>
+
+</div>
 
 @code {
-
     private CreerActiviteViewModel formulaire = new();
     private string? message;
     private bool enregistrement;
@@ -103,20 +206,22 @@
                 Location = formulaire.Lieu.Trim(),
                 CapaciteMax = formulaire.CapaciteMax.GetValueOrDefault(),
                 Image = string.IsNullOrWhiteSpace(formulaire.Image)
-                ? null
-                : formulaire.Image.Trim()
+                    ? null
+                    : formulaire.Image.Trim()
             };
 
             Activite activiteCreee =
-    await ActiviteService.CreerAsync(activite);
+                await ActiviteService.CreerAsync(activite);
 
-            message = $"Activité créée avec succès. Identifiant : {activiteCreee.Id}";
+            message =
+                $"Activité créée avec succès. Identifiant : {activiteCreee.Id}";
 
             formulaire = new();
         }
         catch (Exception)
         {
-            message = "Une erreur est survenue pendant la création de l’activité.";
+            message =
+                "Une erreur est survenue pendant la création de l’activité.";
         }
         finally
         {

@@ -1,7 +1,7 @@
 @page "/admin/details-activite/{Id:int}"
-
 @rendermode InteractiveServer
 
+@using System.Globalization
 @using Microsoft.AspNetCore.Authorization
 @using ProjetCitoyens.Models
 
@@ -10,120 +10,241 @@
 
 @attribute [Authorize]
 
-<h1>Détails de l'activité</h1>
+<PageTitle>Détails de l'activité – v3r.net</PageTitle>
 
-@if (activite == null)
-{
-    <p>Chargement...</p>
-}
-else
-{
-    <p>
-        <strong>ID :</strong>
-        @activite.Id
-    </p>
+<div class="details-admin">
+    <nav class="fil" aria-label="Fil d'Ariane">
+        <a href="/admin">Tableau de bord</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Détails de l'activité</span>
+    </nav>
 
-    <p>
-        <strong>Titre :</strong>
-        @activite.Titre
-    </p>
+    @if (chargement)
+    {
+        <p class="etat" role="status">Chargement de l’activité...</p>
+    }
+    else if (activite == null)
+    {
+        <div class="etat">
+            <h1>Activité introuvable</h1>
+            <p>Cette activité n’est plus disponible.</p>
+            <a class="bouton primaire" href="/admin">
+                Retour au tableau de bord
+            </a>
+        </div>
+    }
+    else
+    {
+        <header class="entete">
+            <div class="entete-contenu">
+                <div class="references">
+                    <span class="reference">ACTIVITÉ Nº @activite.Id</span>
+                    <span class="statut">@activite.Statut</span>
+                </div>
 
-    <p>
-        <strong>Description :</strong>
-        @activite.Description
-    </p>
+                <h1>@activite.Titre</h1>
+                <p class="sous">
+                    Consultez les informations et suivez les inscriptions.
+                </p>
+            </div>
 
-    <p>
-        <strong>Date :</strong>
-        @activite.DateHeure.ToString("yyyy-MM-dd HH:mm")
-    </p>
+            <div class="actions-page">
+                <a class="bouton primaire"
+                   href="@($"/admin/modifier-activite/{activite.Id}")">
+                    Modifier l’activité
+                </a>
 
-    <p>
-        <strong>Lieu :</strong>
-        @activite.Location
-    </p>
+                <a class="bouton secondaire"
+                   href="@($"/admin/inscrits-activite/{activite.Id}")">
+                    Voir les inscrits
+                </a>
+            </div>
+        </header>
 
-    <p>
-        <strong>Latitude :</strong>
-        @activite.Latitude
-    </p>
+        <section class="participation" aria-labelledby="titre-participation">
+            <div class="section-entete">
+                <h2 id="titre-participation">Participation</h2>
+                <span class="occupation">@Pourcentage % des places occupées</span>
+            </div>
 
-    <p>
-        <strong>Longitude :</strong>
-        @activite.Longitude
-    </p>
+            <dl class="statistiques">
+                <div class="statistique">
+                    <dt>Capacité maximale</dt>
+                    <dd>@activite.CapaciteMax</dd>
+                </div>
 
-    <p>
-        <strong>Capacité maximale :</strong>
-        @activite.CapaciteMax
-    </p>
+                <div class="statistique">
+                    <dt>Inscriptions confirmées</dt>
+                    <dd>@nombreInscrits</dd>
+                </div>
 
-    <p>
-        <strong>Nombre d'inscrits :</strong>
-        @nombreInscrits
-    </p>
+                <div class="statistique disponible">
+                    <dt>Places restantes</dt>
+                    <dd>@placesRestantes</dd>
+                </div>
+            </dl>
 
-    <p>
-        <strong>Places restantes :</strong>
-        @placesRestantes
-    </p>
+            <div class="jauge"
+                 role="progressbar"
+                 aria-label="Occupation des places"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="@Pourcentage">
+                <span style="@($"width: {Pourcentage}%;")"></span>
+            </div>
+        </section>
 
-    <p>
-        <strong>Statut :</strong>
-        @activite.Statut
-    </p>
+        <div class="grille">
+            <section class="panneau" aria-labelledby="titre-informations">
+                <div class="panneau-entete">
+                    <h2 id="titre-informations">Informations de l’activité</h2>
+                    <p>Les renseignements essentiels pour son organisation.</p>
+                </div>
 
-    <p>
-        <strong>Image :</strong>
-        @activite.Image
-    </p>
+                <dl class="informations">
+                    <div>
+                        <dt>Date</dt>
+                        <dd>
+                            @activite.DateHeure.ToString(
+                                "dddd d MMMM yyyy",
+                                CultureInfo.GetCultureInfo("fr-CA"))
+                        </dd>
+                    </div>
 
-    <br />
+                    <div>
+                        <dt>Heure</dt>
+                        <dd>@activite.DateHeure.ToString("HH:mm")</dd>
+                    </div>
 
-    <a href="@($"/admin/modifier-activite/{activite.Id}")">
-        Modifier
-    </a>
+                    <div class="large">
+                        <dt>Lieu</dt>
+                        <dd>@activite.Location</dd>
+                    </div>
+                </dl>
 
-    <br />
+                <div class="description">
+                    <h3>Description</h3>
+                    <p>@(string.IsNullOrWhiteSpace(activite.Description)
+                        ? "Aucune description renseignée."
+                        : activite.Description)</p>
+                </div>
+            </section>
 
-    <a href="@($"/admin/inscrits-activite/{activite.Id}")">
-        Voir les inscrits
-    </a>
+            <aside class="colonne" aria-label="Visuel et localisation">
+                @if (!string.IsNullOrWhiteSpace(activite.Image))
+                {
+                    <section class="panneau panneau-image"
+                             aria-labelledby="titre-visuel">
+                        <div class="panneau-entete">
+                            <h2 id="titre-visuel">Visuel de l’activité</h2>
+                        </div>
 
-    <br />
+                        <img class="visuel"
+                             src="@activite.Image"
+                             alt="Visuel de l’activité : @activite.Titre" />
+                    </section>
+                }
 
-    <br />
+                <section class="panneau panneau-localisation"
+                         aria-labelledby="titre-localisation">
+                    <div class="panneau-entete">
+                        <h2 id="titre-localisation">Localisation</h2>
+                        <p>@activite.Location</p>
+                    </div>
 
-    <button @onclick="Retour">
-        Retour
-    </button>
-}
+                    @if (AfficherCarte)
+                    {
+                        <iframe class="carte-osm"
+                                src="@UrlCarte"
+                                title="Carte : @activite.Location"
+                                loading="lazy"></iframe>
+
+                        <dl class="coordonnees">
+                            <div>
+                                <dt>Latitude</dt>
+                                <dd>@activite.Latitude</dd>
+                            </div>
+
+                            <div>
+                                <dt>Longitude</dt>
+                                <dd>@activite.Longitude</dd>
+                            </div>
+                        </dl>
+                    }
+                    else
+                    {
+                        <p class="carte-indisponible">
+                            Aucune carte disponible pour ce lieu.
+                        </p>
+                    }
+                </section>
+            </aside>
+        </div>
+
+        <div class="retour-page">
+            <a href="/admin">← Retour au tableau de bord</a>
+        </div>
+    }
+</div>
 
 @code {
     [Parameter]
     public int Id { get; set; }
 
     private Activite? activite;
-
+    private bool chargement = true;
     private int nombreInscrits;
     private int placesRestantes;
 
-    protected override async Task OnInitializedAsync()
+    private int Pourcentage =>
+        activite is { CapaciteMax: > 0 }
+            ? (int)Math.Clamp(
+                nombreInscrits * 100.0 / activite.CapaciteMax,
+                0,
+                100)
+            : 0;
+
+    private bool AfficherCarte =>
+        activite != null
+        && (Convert.ToDouble(activite.Latitude) != 0
+            || Convert.ToDouble(activite.Longitude) != 0);
+
+    private string UrlCarte
     {
-        activite = await ActiviteService.GetByIdAsync(Id);
-
-        if (activite != null)
+        get
         {
-            nombreInscrits = activite.Inscriptions.Count(
-                i => i.Statut == StatutInscription.Confirmee);
+            var lat = Convert.ToDouble(activite!.Latitude);
+            var lon = Convert.ToDouble(activite.Longitude);
+            var culture = CultureInfo.InvariantCulture;
 
-            placesRestantes =
-                ActiviteService.CalculerPlacesRestantes(activite);
+            var bbox = string.Join("%2C",
+                (lon - 0.01).ToString(culture),
+                (lat - 0.006).ToString(culture),
+                (lon + 0.01).ToString(culture),
+                (lat + 0.006).ToString(culture));
+
+            return $"https://www.openstreetmap.org/export/embed.html?bbox={bbox}&layer=mapnik&marker={lat.ToString(culture)}%2C{lon.ToString(culture)}";
         }
     }
 
-    private void Retour()
+    protected override async Task OnParametersSetAsync()
     {
-        Navigation.NavigateTo("/admin");
+        chargement = true;
+
+        try
+        {
+            activite = await ActiviteService.GetByIdAsync(Id);
+
+            nombreInscrits = activite?.Inscriptions.Count(
+                i => i.Statut == StatutInscription.Confirmee) ?? 0;
+
+            placesRestantes = activite != null
+                ? ActiviteService.CalculerPlacesRestantes(activite)
+                : 0;
+        }
+        finally
+        {
+            chargement = false;
+        }
     }
 }
