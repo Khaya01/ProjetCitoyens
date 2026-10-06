@@ -1,33 +1,44 @@
 @page "/admin/login"
+
 @layout AdminAuthLayout
+
 @using Microsoft.AspNetCore.Components.Routing
 
-
-
 <header class="login-header">
+
     <div class="login-header-top">
+
         <NavLink href="/" class="logo-block" Match="NavLinkMatch.All">
-        <img src="/Logo-V3R-carre-2022.svg"
-        class="logo-badge"
-        alt="Logo de la Ville de Trois-Rivières" />            <span class="logo-wordmark">
+            <img src="/Logo-V3R-carre-2022.svg"
+                 class="logo-badge"
+                 alt="Logo de la Ville de Trois-Rivières" />
+
+            <span class="logo-wordmark">
                 v3r<span class="accent">.net</span>
             </span>
         </NavLink>
 
         <div class="admin-flag">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8">
                 <rect x="5" y="10" width="14" height="10" rx="1.5" />
                 <path d="M8 10V7a4 4 0 018 0v3" />
             </svg>
 
             Espace administrateur
         </div>
+
     </div>
+
 </header>
+
 
 <div class="login-shell">
 
     <div class="login-side">
+
         <div class="ring"></div>
         <div class="ring2"></div>
 
@@ -76,7 +87,9 @@
             <path d="M0,30 Q25,5 50,30 T100,30 T150,30 T200,30 T250,30 T300,30 T350,30 T400,30 V60 H0 Z"
                   fill="#0076D5"
                   opacity="0.5" />
+
         </svg>
+
     </div>
 
 
@@ -94,18 +107,29 @@
             </p>
 
 
-            <form>
+            <!-- FORMULAIRE DE CONNEXION -->
+
+            @if (!string.IsNullOrEmpty(Error))
+            {
+                <div class="login-error" role="alert">
+                    Identifiant ou mot de passe invalide.
+                </div>
+            }
+            <form method="post" action="/admin/connexion">
 
                 <div class="field">
 
-                    <label for="courriel">
-                        Adresse courriel
+                    <label for="identifiant">
+                        Identifiant
                         <span class="required">*</span>
                     </label>
 
-                    <input id="courriel"
-                           type="email"
-                           placeholder="prenom.nom@v3r.net" />
+                    <input id="identifiant"
+                           name="Identifiant"
+                           type="text"
+                           placeholder="Votre identifiant"
+                           autocomplete="username"
+                           required />
 
                 </div>
 
@@ -118,11 +142,14 @@
                     </label>
 
                     <input id="mot-de-passe"
+                           name="MotDePasse"
                            type="password"
-                           placeholder="••••••••••" />
+                           placeholder="••••••••••"
+                           autocomplete="current-password"
+                           required />
 
                     <div class="field-hint">
-                        8 caractères minimum, incluant une majuscule et un chiffre.
+                        Entrez votre mot de passe administrateur.
                     </div>
 
                 </div>
@@ -131,20 +158,28 @@
                 <div class="row-between">
 
                     <label class="checkbox-row">
-                        <input type="checkbox" />
+
+                        <input type="checkbox"
+                               name="SeSouvenir"
+                               value="true" />
+
                         Se souvenir de moi
+
                     </label>
+
 
                     <a href="/admin/mot-de-passe-oublie"
                        class="link-forgot">
+
                         Mot de passe oublié ?
+
                     </a>
 
                 </div>
 
 
                 <button class="btn-submit"
-                        type="button">
+                        type="submit">
 
                     <svg viewBox="0 0 24 24"
                          fill="none"
@@ -152,6 +187,7 @@
                          stroke-width="1.8">
 
                         <path d="M15 12H3M11 8l4 4-4 4" />
+
                         <path d="M15 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4" />
 
                     </svg>
@@ -173,6 +209,7 @@
                          stroke-width="1.8">
 
                         <circle cx="12" cy="12" r="9" />
+
                         <path d="M12 8v5M12 16h.01" />
 
                     </svg>
@@ -205,6 +242,7 @@
         </span>
 
         <div>
+
             <a href="/politique-confidentialite">
                 Politique de confidentialité
             </a>
@@ -212,8 +250,14 @@
             <a href="/">
                 Retour au site public
             </a>
+
         </div>
 
     </div>
 
 </footer>
+
+@code {
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+}

@@ -126,6 +126,12 @@ public class ActivityService : IActivityRequestService
         Image = request.ActivityImage,
         //IsActive = true,
         //CreatedAtUtc = DateTime.UtcNow
+        
+        // Valeurs temporaires
+        Location = "À définir",
+        Latitude = 0,
+        Longitude = 0,
+        Statut = StatutActivite.Ouverte
     };
 
     _db.Activites.Add(activity);

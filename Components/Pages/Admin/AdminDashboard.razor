@@ -1,0 +1,139 @@
+@page "/admin"
+
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.JSInterop
+@using ProjetCitoyens.Models
+@inject IActiviteService ActiviteService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+@attribute [Authorize]
+
+<PageTitle>Tableau de bord Admin – v3r.net</PageTitle>
+
+<div class="entete">
+    <div>
+        <h1>Tableau de bord Admin</h1>
+        <p class="sous">Gérez les activités, consultez les inscriptions et suivez les places disponibles.</p>
+    </div>
+    <a class="btn" href="/admin/creer-activite">+ Créer une activité</a>
+</div>
+
+@if (activites == null)
+{
+    <p class="etat" role="status">Chargement...</p>
+}
+else if (!activites.Any())
+{
+    <p class="etat" role="status">Aucune activité trouvée.</p>
+}
+else
+{
+    <section class="carte" aria-labelledby="titre-activites">
+        <div class="defile" tabindex="0" role="region" aria-labelledby="titre-activites">
+            <table>
+                <caption id="titre-activites">Activités</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Titre</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Lieu</th>
+                        <th scope="col" class="num">Capacité</th>
+                        <th scope="col" class="num">Inscrits</th>
+                        <th scope="col" class="num">Places restantes</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var activite in activites)
+                    {
+                        var inscrits = activite.Inscriptions.Count(i =>
+                            i.Statut == StatutInscription.Confirmee);
+                        var pourcentage = activite.CapaciteMax > 0
+                            ? Math.Min(100, inscrits * 100 / activite.CapaciteMax)
+                            : 0;
+
+                        <tr>
+                            <th scope="row">@activite.Id</th>
+                            <td class="titre">@activite.Titre</td>
+                            <td>@activite.DateHeure.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@activite.Location</td>
+                            <td class="num">@activite.CapaciteMax</td>
+                            <td class="num">@inscrits</td>
+                            <td class="num">
+                                <div class="places">
+                                    <span>@ActiviteService.CalculerPlacesRestantes(activite)</span>
+                                    <span class="jauge" aria-hidden="true"><i style="width:@(pourcentage)%"></i></span>
+                                </div>
+                            </td>
+                            <td><span class="badge">@activite.Statut</span></td>
+                            <td>
+                                <div class="actions">
+                                    <a href="@($"/admin/details-activite/{activite.Id}")"
+                                       aria-label="Détails : @activite.Titre">Détails</a>
+
+                                    <a href="@($"/admin/modifier-activite/{activite.Id}")"
+                                       aria-label="Modifier : @activite.Titre">Modifier</a>
+
+                                    <a href="@($"/admin/inscrits-activite/{activite.Id}")"
+                                       aria-label="Inscrits : @activite.Titre">Inscrits</a>
+
+                                    <button class="btn danger" type="button"
+                                            aria-label="Supprimer : @activite.Titre"
+                                            @onclick="() => Supprimer(activite.Id)">
+                                        Supprimer
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <p class="message" role="status"><strong>@message</strong></p>
+}
+
+@code {
+    private List<Activite?>? activites;
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        activites = await ActiviteService.GetAllActiviteAsync();
+    }
+
+    private async Task Supprimer(int id)
+    {
+        message = null;
+
+        var confirmation = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Voulez-vous vraiment supprimer cette activité ?");
+
+        if (!confirmation)
+            return;
+
+        var resultat = await ActiviteService.SupprimerActiviteAsync(id);
+
+        if (resultat)
+        {
+            message = "Activité supprimée.";
+
+            activites = await ActiviteService.GetAllActiviteAsync();
+        }
+        else
+        {
+            message = "Activité introuvable.";
+        }
+    }
+}

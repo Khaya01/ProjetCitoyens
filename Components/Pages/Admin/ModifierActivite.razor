@@ -1,0 +1,225 @@
+@page "/admin/modifier-activite/{Id:int}"
+
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Authorization
+@using ProjetCitoyens.Models
+
+@inject IActiviteService ActiviteService
+@inject NavigationManager Navigation
+
+@attribute [Authorize]
+
+<PageTitle>Modifier une activité – v3r.net</PageTitle>
+
+<div class="page-modification">
+
+    <nav class="fil" aria-label="Fil d'Ariane">
+        <a href="/admin">Dashboard</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Modifier une activité</span>
+    </nav>
+
+    <div class="entete">
+        <h1>Modifier une activité</h1>
+
+        @if (activite != null)
+        {
+            <p class="sous">@activite.Titre</p>
+        }
+    </div>
+
+    @if (activite == null)
+    {
+        @if (string.IsNullOrEmpty(message))
+        {
+            <p class="etat" role="status">Chargement...</p>
+        }
+    }
+    else
+    {
+        <EditForm Model="activite"
+                  OnValidSubmit="Modifier"
+                  class="formulaire">
+
+            <DataAnnotationsValidator />
+
+            <fieldset class="carte">
+                <legend>Informations générales</legend>
+
+                <div class="grille">
+                    <div class="champ large">
+                        <label for="titre">Titre</label>
+
+                        <InputText id="titre"
+                                   @bind-Value="activite.Titre" />
+
+                        <ValidationMessage For="() => activite.Titre" />
+                    </div>
+
+                    <div class="champ large">
+                        <label for="description">Description</label>
+
+                        <InputTextArea id="description"
+                                       rows="5"
+                                       @bind-Value="activite.Description" />
+
+                        <ValidationMessage For="() => activite.Description" />
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="carte">
+                <legend>Date et lieu</legend>
+
+                <div class="grille">
+                    <div class="champ">
+                        <label for="date">Date et heure</label>
+
+                        <InputDate id="date"
+                                   Type="InputDateType.DateTimeLocal"
+                                   @bind-Value="activite.DateHeure" />
+
+                        <ValidationMessage For="() => activite.DateHeure" />
+                    </div>
+
+                    <div class="champ">
+                        <label for="lieu">Lieu</label>
+
+                        <InputText id="lieu"
+                                   @bind-Value="activite.Location" />
+
+                        <ValidationMessage For="() => activite.Location" />
+                    </div>
+
+                    <div class="champ">
+                        <label for="latitude">Latitude</label>
+
+                        <InputNumber id="latitude"
+                                     aria-describedby="aide-coord"
+                                     @bind-Value="activite.Latitude" />
+
+                        <ValidationMessage For="() => activite.Latitude" />
+                    </div>
+
+                    <div class="champ">
+                        <label for="longitude">Longitude</label>
+
+                        <InputNumber id="longitude"
+                                     aria-describedby="aide-coord"
+                                     @bind-Value="activite.Longitude" />
+
+                        <ValidationMessage For="() => activite.Longitude" />
+                    </div>
+
+                    <p id="aide-coord" class="aide large">
+                        La latitude et la longitude servent à positionner
+                        l'activité sur la carte.
+                    </p>
+                </div>
+            </fieldset>
+
+            <fieldset class="carte">
+                <legend>Capacité et statut</legend>
+
+                <div class="grille">
+                    <div class="champ">
+                        <label for="capacite">Capacité maximale</label>
+
+                        <InputNumber id="capacite"
+                                     @bind-Value="activite.CapaciteMax" />
+
+                        <ValidationMessage For="() => activite.CapaciteMax" />
+                    </div>
+
+                    <div class="champ">
+                        <label for="statut">Statut</label>
+
+                        <InputText id="statut"
+                                   @bind-Value="activite.Statut" />
+
+                        <ValidationMessage For="() => activite.Statut" />
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="carte">
+                <legend>Image</legend>
+
+                <div class="grille">
+                    <div class="champ large">
+                        <label for="image">Adresse de l'image (URL)</label>
+
+                        <InputText id="image"
+                                   @bind-Value="activite.Image" />
+
+                        <ValidationMessage For="() => activite.Image" />
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(activite.Image))
+                    {
+                        <div class="large">
+                            <img class="apercu"
+                                 src="@activite.Image"
+                                 alt="Aperçu de l'image de l'activité : @activite.Titre" />
+                        </div>
+                    }
+                </div>
+            </fieldset>
+
+            <div class="barre-actions">
+                <button type="submit" class="btn">
+                    Enregistrer
+                </button>
+
+                <button type="button"
+                        class="btn secondaire"
+                        @onclick="Retour">
+                    Annuler
+                </button>
+            </div>
+
+        </EditForm>
+    }
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <p class="message" role="alert">
+            <strong>@message</strong>
+        </p>
+    }
+
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Activite? activite;
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        activite = await ActiviteService.GetByIdAsync(Id);
+
+        if (activite == null)
+        {
+            message = "Activité introuvable.";
+        }
+    }
+
+    private async Task Modifier()
+    {
+        if (activite == null)
+            return;
+
+        await ActiviteService.ModifierActiviteAsync(activite);
+
+        Navigation.NavigateTo("/admin");
+    }
+
+    private void Retour()
+    {
+        Navigation.NavigateTo("/admin");
+    }
+}

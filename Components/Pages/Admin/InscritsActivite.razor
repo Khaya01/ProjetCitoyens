@@ -1,0 +1,115 @@
+@page "/admin/inscrits-activite/{Id:int}"
+
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Authorization
+@using ProjetCitoyens.Models
+
+@inject IActiviteService ActiviteService
+@inject NavigationManager Navigation
+
+@attribute [Authorize]
+
+<PageTitle>Inscrits à l'activité – v3r.net</PageTitle>
+
+<nav class="fil" aria-label="Fil d'Ariane">
+    <a href="/admin">Dashboard</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Inscrits à l'activité</span>
+</nav>
+
+@if (activite == null)
+{
+    <h1>Inscrits à l'activité</h1>
+    <p class="etat" role="status">Chargement...</p>
+}
+else
+{
+    <div class="entete">
+        <div>
+            <h1>Inscrits à l'activité</h1>
+            <p class="sous">@activite.Titre</p>
+        </div>
+
+        <div class="actions-page">
+            <a class="btn secondaire" href="@($"/admin/details-activite/{activite.Id}")">Voir les détails</a>
+            <button class="btn secondaire" type="button" @onclick="Retour">Retour</button>
+        </div>
+    </div>
+
+    <section class="resume" aria-label="Résumé de l'activité">
+        <div class="stat">
+            <span class="etiquette">Date</span>
+            <span class="valeur texte">@activite.DateHeure.ToString("yyyy-MM-dd HH:mm")</span>
+        </div>
+        <div class="stat">
+            <span class="etiquette">Capacité</span>
+            <span class="valeur">@activite.CapaciteMax</span>
+        </div>
+        <div class="stat">
+            <span class="etiquette">Nombre d'inscrits</span>
+            <span class="valeur">@citoyens.Count</span>
+        </div>
+    </section>
+
+    @if (!citoyens.Any())
+    {
+        <section class="carte vide">
+            <p class="etat" role="status">Aucun citoyen inscrit à cette activité.</p>
+        </section>
+    }
+    else
+    {
+        <section class="carte" aria-labelledby="titre-inscrits">
+            <div class="defile" tabindex="0" role="region" aria-labelledby="titre-inscrits">
+                <table>
+                    <caption id="titre-inscrits">Liste des inscrits</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Prénom</th>
+                            <th scope="col">Nom</th>
+                            <th scope="col">Courriel</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var citoyen in citoyens)
+                        {
+                            <tr>
+                                <th scope="row">@citoyen.Id</th>
+                                <td class="nom">@citoyen.Prenom</td>
+                                <td class="nom">@citoyen.Nom</td>
+                                <td><a href="mailto:@citoyen.Courriel">@citoyen.Courriel</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Activite? activite;
+    private List<Citoyen> citoyens = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        activite = await ActiviteService.GetByIdAsync(Id);
+
+        if (activite != null)
+        {
+            citoyens =
+                await ActiviteService.GetListInscriptionActiviteAsync(Id);
+        }
+    }
+
+    private void Retour()
+    {
+        Navigation.NavigateTo("/admin");
+    }
+}
