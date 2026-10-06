@@ -35,6 +35,18 @@ public sealed class ActivityRequestVerificationTokenService
         return _protector.Protect(json, TokenLifetime);
     }
 
+    public String CreateTokenForTesting(
+        int activiteRequestID,
+        string email)
+        {
+            var payLoad = new ActivityRequestVerificationToken(
+                activiteRequestID,
+                NormalizeEmail(email));
+                
+            return _protector.Protect(JsonSerializer.Serialize(payLoad), TokenLifetime);
+        }
+    
+
     public bool TryValidateToken(
         string token,
         out ActivityRequestVerificationToken? payload)
