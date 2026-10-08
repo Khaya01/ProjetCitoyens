@@ -1,4 +1,5 @@
 @page "/activites/details/{Id:int}"
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
 @using ProjetCitoyens.Models
 @inject IActiviteService ActiviteService
 
@@ -144,7 +145,11 @@ else
 
             if (activite is not null)
             {
-                placesRestantes = ActiviteService.CalculerPlacesRestantes(activite);
+                placesRestantes = await ActiviteService.GetPlacesRestantesAsync(Id);
+            }
+            if(placesRestantes <= 0)
+            {
+                //Navigation.NavigateTo("/", true);
             }
         }
         finally
