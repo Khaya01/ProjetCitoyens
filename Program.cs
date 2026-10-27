@@ -32,6 +32,7 @@ builder.Services.AddScoped<IActiviteService, ActiviteService>();
 //builder.Services.AddScoped<IInscriptionService, InscriptionService>();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddScoped<SQLService>();
 
 var app = builder.Build();
 

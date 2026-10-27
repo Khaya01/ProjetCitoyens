@@ -88,12 +88,6 @@
         </div>
     </div>
 }
-
-    <button class="btn btn-solid"
-            type="submit"
-            disabled="@isSubmitting">
-        Confirmer l'inscription
-    </button>
 </div>
 
                 <!-- @if (Model.Participants.Count < MaximumParticipants)
@@ -168,6 +162,7 @@ Model.ParticipantsAdditionnels.Add(new());
 
     private async Task HandleValidSubmit()
 {
+    //Error managing
     errorMessage = null;
 
     if (string.IsNullOrWhiteSpace(Model.Responsable.Prenom) ||
@@ -179,7 +174,6 @@ Model.ParticipantsAdditionnels.Add(new());
 
         return;
     }
-
     Model.ParticipantsAdditionnels = Model.ParticipantsAdditionnels
         .Where(x =>
             !string.IsNullOrWhiteSpace(x.Prenom) &&
@@ -190,7 +184,13 @@ Model.ParticipantsAdditionnels.Add(new());
     {
         isSubmitting = true;
 
-        await InscriptionService.InscrireAsync(Model);
+        var result = await InscriptionService.InscrireAsync(Model);
+
+        if (!result.Succes)
+        {
+            errorMessage = result.Message;
+            return;
+        }
 
         NavigationManager.NavigateTo("/");
     }
@@ -198,11 +198,11 @@ Model.ParticipantsAdditionnels.Add(new());
     {
         errorMessage = ex.Message;
     }
-    catch
-    {
-        errorMessage =
-            "Une erreur est survenue pendant l'inscription.";
-    }
+    catch (Exception ex)
+{
+    Console.WriteLine(ex);
+    errorMessage = ex.Message;
+}
     finally
     {
         isSubmitting = false;

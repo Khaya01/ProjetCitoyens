@@ -8,8 +8,12 @@ namespace ProjetCitoyens.Services;
 public class InscriptionService : IInscriptionService
 {
     private readonly AppDbContext _db;
-
-    public InscriptionService(AppDbContext db) => _db = db;
+    private readonly SQLService _sqlService;
+    public InscriptionService(AppDbContext db, SQLService sqlService) 
+    {
+        _db = db;
+        _sqlService = sqlService;
+    }
 
     public async Task<(bool Succes, string Message)> InscrireAsync(CreateInscriptionRequest inscriptionRequest, CancellationToken cancellationToken)
     {
@@ -37,19 +41,55 @@ public class InscriptionService : IInscriptionService
 
         if (activite.DateHeure <= DateTime.Now.AddHours(24))
             return (false, "Les inscriptions sont fermées pour cette activité.");
+        //user already subbed
+        var inscriptionExistante =
+            await _sqlService.GetInscriptionByEmailAsync(
+                activite.Id,
+                responsable.Email,
+                cancellationToken);
 
-        bool dejaInscrit = activite.Inscriptions.Any(i =>
-        i.Statut == StatutInscription.Confirmee &&
-        i.IdCitoyenNavigation != null &&
-        i.IdCitoyenNavigation.Courriel.Equals(
-        responsable.Email,
-        StringComparison.OrdinalIgnoreCase));
+        var participantsAAjouter =
+        inscriptionRequest.ParticipantsAdditionnels
+            .Where(p =>
+                !string.IsNullOrWhiteSpace(p.Prenom) &&
+                !string.IsNullOrWhiteSpace(p.Nom))
+            .Where(p =>
+                !_sqlService.ParticipantExisteDeja(
+                    activite,
+                    p.Prenom,
+                    p.Nom))
+            .ToList();
+        if (inscriptionExistante != null)
+        {
+            if (!participantsAAjouter.Any())
+            {
+                return (
+                    false,
+                    "Le responsable et tous les participants sont déjà inscrits."
+                );
+            }
 
-        if (dejaInscrit)
-            return (false, "Ce courriel est déjà inscrit à cette activité.");
+            foreach (var participant in participantsAAjouter)
+            {
+                inscriptionExistante.ParticipantInscriptions.Add(
+                    new ParticipantInscription
+                    {
+                        Prenom = participant.Prenom,
+                        Nom = participant.Nom
+                    });
+            }
 
+            await _db.SaveChangesAsync(cancellationToken);
+
+            return (
+                true,
+                $"{participantsAAjouter.Count} participant(s) ajouté(s) à l'inscription existante."
+            );
+        }
         int nombreParticipants =
-        1 + inscriptionRequest.ParticipantsAdditionnels.Count;
+        inscriptionExistante == null
+            ? 1 + participantsAAjouter.Count
+            : participantsAAjouter.Count;
 
         int placesRestantes =
         activite.CapaciteMax -
