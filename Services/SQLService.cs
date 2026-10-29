@@ -68,4 +68,17 @@ public class SQLService{
             activite.Inscriptions.Count(i =>
                     i.Statut == StatutInscription.Confirmee);
     }
+    public async Task<int> PeutAjouterParticipantAsync(
+        int activiteId,
+        int citoyenId,
+        CancellationToken cancellationToken = default)
+    {
+        var nbParticipants = await _db.ParticipantInscriptions
+            .CountAsync(pi =>
+                pi.IdInscriptionNavigation.IdActivite == activiteId &&
+                pi.IdInscriptionNavigation.IdCitoyen == citoyenId,
+                cancellationToken);
+
+        return Math.Max(0, 4 - (nbParticipants + 1));
+    }
 }
