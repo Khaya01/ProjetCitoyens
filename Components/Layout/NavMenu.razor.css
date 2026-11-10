@@ -9,12 +9,13 @@
 }
 
 /* Bloc du logo */
+/* Bloc du logo */
 .logo-block {
     width: 220px;
+    box-sizing: border-box;
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 14px;
     padding: 0 28px;
     background: var(--navy);
 }
@@ -22,7 +23,9 @@
 .logo-block ::deep a.logo-link {
     display: flex;
     align-items: center;
-    height: 100%;
+    justify-content: center;
+    padding: 4px;
+    background: #fff;
     text-decoration: none;
 }
 
@@ -31,22 +34,11 @@
     outline-offset: 4px;
 }
 
-.logo-block ::deep svg {
-    width: 38px;
-    height: auto;
-    color: #fff;
-}
-
-.logo-wordmark {
-    color: #fff;
-    font-family: 'Alumni Sans', sans-serif;
-    font-weight: 700;
-    font-size: 22px;
-    line-height: 1;
-}
-
-.logo-wordmark .accent {
-    color: var(--lightblue);
+.header-logo {
+    display: block;
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
 }
 
 /* Barre de navigation */

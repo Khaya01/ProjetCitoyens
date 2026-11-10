@@ -284,6 +284,12 @@
     font-weight:300;
 }
 
+.reservation-actions {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
 .map-card{
     padding:0;
     overflow:hidden;
@@ -330,9 +336,10 @@
 
 /* Bouton de réservation, en bas de la colonne, sous le lieu */
 .btn-reserve-bottom{
-    width:100%;
+    width:fit-content;
     justify-content:center;
-    padding:15px;
+    padding-inline: 120px;
+    margin-inline: auto;
     font-size:15px;
     margin-top:auto;
 }

@@ -73,20 +73,26 @@ else
                             </td>
                             <td><span class="badge">@activite.Statut</span></td>
                             <td>
-                                <div class="actions">
-                                    <a href="@($"/admin/details-activite/{activite.Id}")"
-                                       aria-label="Détails : @activite.Titre">Détails</a>
+                               <div class="actions">
+                                    <a class="action-icon"
+                                       href="@($"/admin/details-activite/{activite.Id}")"
+                                       title="Détails et inscrits"
+                                       aria-label="@($"Voir les détails et les inscrits de {activite.Titre}")">
+                                        <span aria-hidden="true">☰</span>
+                                    </a>
+                                    <a class="action-icon"
+                                       href="@($"/admin/modifier-activite/{activite.Id}")"
+                                       title="Gérer l’activité"
+                                       aria-label="@($"Gérer l’activité {activite.Titre}")">
+                                        <span aria-hidden="true">✏️</span>
+                                    </a>
 
-                                    <a href="@($"/admin/modifier-activite/{activite.Id}")"
-                                       aria-label="Modifier : @activite.Titre">Modifier</a>
-
-                                    <a href="@($"/admin/inscrits-activite/{activite.Id}")"
-                                       aria-label="Inscrits : @activite.Titre">Inscrits</a>
-
-                                    <button class="btn danger" type="button"
-                                            aria-label="Supprimer : @activite.Titre"
+                                    <button class="action-icon action-delete"
+                                            type="button"
+                                            title="Supprimer l’activité"
+                                            aria-label="@($"Supprimer l’activité {activite.Titre}")"
                                             @onclick="() => Supprimer(activite.Id)">
-                                        Supprimer
+                                        <span aria-hidden="true">🗑️</span>
                                     </button>
                                 </div>
                             </td>

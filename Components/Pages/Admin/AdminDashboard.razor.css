@@ -182,17 +182,46 @@ tbody tr:hover {
 }
 
 /* Actions */
+/* Actions du tableau */
 .actions {
     display: flex;
-    flex-wrap: wrap;
-    gap: .9rem;
+    flex-wrap: nowrap;
     align-items: center;
+    gap: 8px;
 }
 
-.actions a {
-    font-weight: 500;
-    font-size: .8125rem;
+.actions .action-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
     color: #0076D5;
+    font-size: 22px;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.actions .action-icon:hover {
+    background: #E8F3FB;
+    border-color: #0076D5;
+}
+
+.actions .action-delete:hover {
+    background: #FFF0F4;
+    border-color: #E5004D;
+}
+
+.actions .action-icon:focus-visible {
+    outline: 3px solid #0076D5;
+    outline-offset: 2px;
 }
 
 /* Adaptation aux petits écrans */

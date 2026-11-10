@@ -7,6 +7,8 @@
 
 @using ProjetCitoyens.Services
 @inject IActiviteService ActiviteService
+@rendermode InteractiveServer
+@implements IDisposable
 
 <PageTitle>Accueil</PageTitle>
 
@@ -154,13 +156,18 @@
 
             <p class="activity-information">
                 <strong>Date :</strong>
-                @activite.DateHeure.ToString("dd-MM-yyyy à HH:mm")
+                @activite.DateHeure.ToString( "'Le' d MMMM yyyy 'à' HH'h'mm", System.Globalization.CultureInfo.GetCultureInfo("fr-CA"))
             </p>
-
             <p class="activity-information">
                 <strong>Lieu :</strong>
                 @activite.Location
             </p>
+            <p class="activity-information">
+    <strong>Places restantes :</strong>
+    @(activite.CapaciteMax > 0
+        ? activite.CapaciteMax.ToString()
+        : "0 (complet)")
+</p>
 
         </a>
     }
@@ -176,62 +183,107 @@
 
 </section>
 
-<!-- CALENDRIER DYNAMIQUE -->
-<section class="section">
+<!-- =====================================================
+     ACTIVITÉS PASSÉES (CARROUSEL)
+     - Défilement automatique + boutons précédent / pause / suivant
+       (le bouton pause est exigé par l'accessibilité, WCAG 2.2.2)
+     - Se met en pause quand la souris ou le clavier est dans la zone
+     ===================================================== -->
+@if (activitesPassees.Count > 0)
+{
+    <section class="section past-activities" aria-labelledby="past-activities-title">
 
-    <div class="section-head">
-        <h2>Calendrier des activités</h2>
-       
-    </div>
+        <div class="section-head">
+            <h2 id="past-activities-title">Ils y étaient, et vous ?</h2>
+        </div>
 
-    @if (!chargement && activites.Count > 0)
-    {
-        <div class="events">
+        <p class="past-intro">
+            Revivez nos dernières activités et trouvez votre prochaine sortie.
+        </p>
 
-            @foreach (var activite in activites.Take(3))
+        <!-- Conteneur du carrousel (pause au survol / au focus) -->
+        <div class="past-carousel"
+             role="group"
+             aria-roledescription="carrousel"
+             aria-label="Activités passées"
+             @onmouseenter="PauseTemporaire"
+             @onmouseleave="ReprendreSurvol"
+             @onfocusin="PauseTemporaire"
+             @onfocusout="ReprendreSurvol">
+
+            <!-- Scène : toutes les diapositives sont empilées ici.
+                 aria-live="off" pendant le défilement automatique pour que le
+                 lecteur d'écran n'annonce pas tout en boucle. -->
+            <div class="past-stage" aria-live="@(enLecture ? "off" : "polite")">
+
+                @for (int i = 0; i < activitesPassees.Count; i++)
+                {
+                    var activite = activitesPassees[i];
+
+                    <!-- Une diapositive. La classe de position vient du C# :
+                         est-active (centre), est-precedente (gauche),
+                         est-suivante (droite) ou est-cachee. -->
+                    <div class="past-slide @ClasseDiapositive(i)"
+                         role="group"
+                         aria-roledescription="diapositive"
+                         aria-label="@($"{i + 1} sur {activitesPassees.Count}")"
+                         aria-hidden="@(i != indexCourant ? "true" : null)">
+
+                        <!-- Photo : alt vide car le titre est déjà écrit à côté
+                             (évite un doublon pour le lecteur d'écran) -->
+                        @if (!string.IsNullOrWhiteSpace(activite.Image))
+                        {
+                            <img src="@activite.Image" alt="" loading="lazy" />
+                        }
+
+                        <!-- Voile bleu marine : garde le texte blanc lisible -->
+                        <div class="past-overlay"></div>
+
+                        <!-- Filet contour : élément distinctif des normes graphiques -->
+                        <div class="past-frame"></div>
+
+                        <!-- Texte par-dessus la photo -->
+                        <div class="past-content">
+                            <h3>@activite.Titre</h3>
+                            <div class="past-line"></div>
+                            <time datetime="@activite.DateHeure.ToString("yyyy-MM-dd")">
+                                @activite.DateHeure.ToString(
+                                    "'Le' d MMMM yyyy",
+                                    System.Globalization.CultureInfo.GetCultureInfo("fr-CA"))
+                            </time>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Contrôles (inutiles s'il n'y a qu'une seule activité) -->
+            @if (activitesPassees.Count > 1)
             {
-                <div class="event-row">
+                <div class="past-controls">
 
-                    <div class="event-date">
+                  
 
-                        <div class="d">
-                            @activite.DateHeure.ToString("dd")
-                        </div>
-
-                        <div class="m">
-                            @activite.DateHeure.ToString("MMM")
-                        </div>
-
-                    </div>
-
-                    <div class="event-info">
-
-                        <h4>@activite.Titre</h4>
-
-                        <p>
-                            @activite.DateHeure.ToString("HH:mm")
-                            ·
-                            @activite.Location
-                        </p>
-
-                    </div>
-
-                    <span class="event-tag tag-sport">
-                        @activite.Statut
-                    </span>
-
+                    <!-- Points : un par diapositive -->
+                    <div class="past-dots">
+    @for (int i = 0; i < activitesPassees.Count; i++)
+    {
+        var cible = i;
+        <button type="button"
+                class="past-dot @(i == indexCourant ? "is-on" : "")"
+                @onclick="() => AllerA(cible)"
+                aria-label="@($"Aller à l'activité {cible + 1}")"
+                aria-current="@(i == indexCourant ? "true" : null)">
+        </button>
+    }
+</div>
                 </div>
             }
-
         </div>
-    }
-    else if (!chargement &&
-             string.IsNullOrWhiteSpace(messageErreur))
-    {
-        <p>Aucune activité dans le calendrier.</p>
-    }
 
-</section>
+       
+    </section>
+}
+
 
 <!-- SECTION PROMOTIONNELLE -->
 <div class="promo">
@@ -261,6 +313,7 @@
 
 @code {
     private List<Activite> activites = new();
+    private List<Activite> activitesPassees = new();
     private bool chargement = true;
     private string? messageErreur;
 
@@ -268,6 +321,7 @@
     {
         try
         {
+            var aujourdhui = DateTime.Today;
             activites =
                 await ActiviteService.GetActiviteOuverteAsync()
                 ?? new List<Activite>();
@@ -276,6 +330,13 @@
                 .Where(a => a.DateHeure >= DateTime.Now)
                 .OrderBy(a => a.DateHeure)
                 .ToList();
+
+            activitesPassees = await DbContext.Set<Activite>()
+                .AsNoTracking()
+                .Where(a => a.DateHeure < aujourdhui)
+                .OrderByDescending(a => a.DateHeure)
+                .ThenByDescending(a => a.Id)
+                .ToListAsync();
         }
         catch (Exception ex)
         {
@@ -286,5 +347,80 @@
         {
             chargement = false;
         }
+    }
+
+    // =====================================================
+    // CARROUSEL DES ACTIVITÉS PASSÉES
+    // (la liste "activitesPassees" est déjà remplie par ton
+    //  OnInitializedAsync, donc rien à changer de ce côté)
+    // =====================================================
+
+    // Index de la diapositive affichée au centre
+    private int indexCourant = 0;
+
+    // true = défilement automatique actif (bouton pause)
+    private bool enLecture = true;
+
+    // true = pause temporaire pendant que la souris / le clavier est dans le carrousel
+    private bool pauseSurvol = false;
+
+    // Minuteur du défilement automatique
+    private System.Threading.Timer? minuteur;
+
+    // Délai entre deux diapositives (millisecondes)
+    private const int DelaiDefilement = 4500;
+
+    // S'exécute avant le chargement des données : le minuteur vérifie
+    // donc à chaque tour qu'il y a bien au moins 2 activités.
+    protected override void OnInitialized()
+    {
+        minuteur = new System.Threading.Timer(_ =>
+        {
+            // InvokeAsync : le minuteur tourne sur un autre fil que l'interface
+            InvokeAsync(() =>
+            {
+                if (enLecture && !pauseSurvol && activitesPassees.Count > 1)
+                {
+                    Suivant();
+                    StateHasChanged();
+                }
+            });
+        }, null, DelaiDefilement, DelaiDefilement);
+    }
+
+    // --- Navigation ---------------------------------------------------
+
+    private void Suivant()
+        => indexCourant = (indexCourant + 1) % activitesPassees.Count;
+
+    private void Precedent()
+        => indexCourant = (indexCourant - 1 + activitesPassees.Count) % activitesPassees.Count;
+
+    private void AllerA(int i) => indexCourant = i;
+    private void BasculerLecture() => enLecture = !enLecture;
+
+    private void PauseTemporaire() => pauseSurvol = true;
+    private void ReprendreSurvol() => pauseSurvol = false;
+
+    // Donne à chaque diapositive sa position par rapport à celle du centre.
+    // Le calcul fait "boucler" le carrousel (la dernière est voisine de la première).
+    private string ClasseDiapositive(int i)
+    {
+        int n = activitesPassees.Count;
+        int decalage = ((i - indexCourant + n + n / 2) % n) - n / 2;
+
+        return decalage switch
+        {
+            0  => "est-active",      // au centre, en grand
+            -1 => "est-precedente",  // à gauche, estompée
+            1  => "est-suivante",    // à droite, estompée
+            _  => "est-cachee"       // invisible
+        };
+    }
+
+    // Libère le minuteur quand l'utilisateur quitte la page
+    public void Dispose()
+    {
+        minuteur?.Dispose();
     }
 }

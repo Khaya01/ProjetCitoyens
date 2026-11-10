@@ -54,10 +54,7 @@
                     Modifier l’activité
                 </a>
 
-                <a class="bouton secondaire"
-                   href="@($"/admin/inscrits-activite/{activite.Id}")">
-                    Voir les inscrits
-                </a>
+               
             </div>
         </header>
 
@@ -181,6 +178,55 @@
             </aside>
         </div>
 
+<section id="section-inscrits"
+         class="liste-inscrits"
+         aria-labelledby="titre-inscrits">
+
+    <h2 id="titre-inscrits">
+        Liste des inscrits 
+    </h2>
+
+    @if (citoyens.Count == 0)
+    {
+        <p>Aucun citoyen inscrit à cette activité.</p>
+    }
+    else
+    {
+        <div class="tableau-inscrits"
+             tabindex="0"
+             role="region"
+             aria-labelledby="titre-inscrits">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Prénom</th>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Courriel</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var citoyen in citoyens)
+                    {
+                        <tr>
+                            <th scope="row">@citoyen.Id</th>
+                            <td>@citoyen.Prenom</td>
+                            <td>@citoyen.Nom</td>
+                            <td>
+                                <a href="mailto:@citoyen.Courriel">
+                                    @citoyen.Courriel
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+
         <div class="retour-page">
             <a href="/admin">← Retour au tableau de bord</a>
         </div>
@@ -192,6 +238,7 @@
     public int Id { get; set; }
 
     private Activite? activite;
+    private List<Citoyen> citoyens = new();
     private bool chargement = true;
     private int nombreInscrits;
     private int placesRestantes;
@@ -228,23 +275,31 @@
     }
 
     protected override async Task OnParametersSetAsync()
+{
+    chargement = true;
+    citoyens = new List<Citoyen>();
+
+    try
     {
-        chargement = true;
+        activite = await ActiviteService.GetByIdAsync(Id);
 
-        try
+        if (activite != null)
         {
-            activite = await ActiviteService.GetByIdAsync(Id);
-
-            nombreInscrits = activite?.Inscriptions.Count(
-                i => i.Statut == StatutInscription.Confirmee) ?? 0;
-
-            placesRestantes = activite != null
-                ? ActiviteService.CalculerPlacesRestantes(activite)
-                : 0;
+            citoyens =
+                await ActiviteService.GetListInscriptionActiviteAsync(Id)
+                ?? new List<Citoyen>();
         }
-        finally
-        {
-            chargement = false;
-        }
+
+        nombreInscrits = activite?.Inscriptions.Count(
+            i => i.Statut == StatutInscription.Confirmee) ?? 0;
+
+        placesRestantes = activite != null
+            ? ActiviteService.CalculerPlacesRestantes(activite)
+            : 0;
     }
+    finally
+    {
+        chargement = false;
+    }
+}
 }
