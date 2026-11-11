@@ -15,101 +15,166 @@ public class InscriptionService : IInscriptionService
         _sqlService = sqlService;
     }
 
+    /// <summary>
+    /// Inscrit un responsable et ses participants additionnels à une activité.
+    /// </summary>
     public async Task<(bool Succes, string Message)> InscrireAsync(CreateInscriptionRequest inscriptionRequest, CancellationToken cancellationToken)
     {
+        // 1. RÉCUPÉRER L'ACTIVITÉ
+
         Activite? activite = await _sqlService.GetActiviteWithInscriptionsAsync(inscriptionRequest.ActiviteId, cancellationToken);
-
-        var participantsDemandes = inscriptionRequest.ParticipantsAdditionnels ?? [];
         if (activite is null)
+        {
             return (false, "Activité introuvable.");
-    
+        }
+
+        // 2. VÉRIFIER SI L'ACTIVITÉ ACCEPTE ENCORE DES INSCRIPTIONS
+
         if (activite.Statut != StatutActivite.Ouverte)
+        {
             return (false, "Désolé, l'activité n'est plus ouverte.");
+        }
 
+        // Les inscriptions ferment 24 heures avant l'activité.
         if (activite.DateHeure <= DateTime.Now.AddHours(24))
+        {
             return (false, "Les inscriptions sont fermées pour cette activité.");
-
-        //Citoyen avec l'email qui recevra la confirmation
-        var citoyenResponsable = new Citoyen
-        {
-            Prenom = inscriptionRequest.Responsable.Prenom?.Trim() ?? string.Empty,
-            Nom = inscriptionRequest.Responsable.Nom?.Trim() ?? string.Empty,
-            Courriel = inscriptionRequest.Responsable.Email?.Trim() ?? string.Empty
-        };
-        //Vérifie si erreur dans le responsable
-        if (string.IsNullOrWhiteSpace(citoyenResponsable.Prenom) ||
-            string.IsNullOrWhiteSpace(citoyenResponsable.Nom) ||
-            string.IsNullOrWhiteSpace(citoyenResponsable.Courriel))
-        {
-            return (false, "Tous les champs du responsable sont obligatoires.");
         }
 
-        //Vérifie si erreur dans les participant additionnels
-        var participantsAdditionnelsInvalide =
-            participantsDemandes.Any(p =>
-                string.IsNullOrWhiteSpace(p.Prenom) ||
-                string.IsNullOrWhiteSpace(p.Nom));
+        // 3. NETTOYER ET VALIDER LES INFORMATIONS DU RESPONSABLE
 
-        if (participantsAdditionnelsInvalide)
+        var responsable = inscriptionRequest.Responsable;
+
+        if (responsable is null ||
+            string.IsNullOrWhiteSpace(responsable.Prenom) ||
+            string.IsNullOrWhiteSpace(responsable.Nom) ||
+            string.IsNullOrWhiteSpace(responsable.Email))
         {
-            return (false, "Le prénom et le nom sont obligatoires pour chaque participant.");
-        }
-
-        //Vérifie si le responsable existe déjà
-        var citoyen = await _db.Citoyens
-            .FirstOrDefaultAsync(
-                c => c.Courriel == citoyenResponsable.Courriel,
-                cancellationToken);
-
-        bool citoyenEstNouveau = citoyen is null;
-        //Si exite pas, crée et save la db
-        if (citoyenEstNouveau)
-        {
-            citoyen = citoyenResponsable;
-            _db.Citoyens.Add(citoyen);
-        }
-
-        //Vérifie si le citoyen est déja inscrit
-        Inscription? inscriptionExistante = null;
-        if (!citoyenEstNouveau)
-        {
-            inscriptionExistante =
-                await _sqlService.GetInscriptionByEmailAsync(
-                    activite.Id,
-                    citoyen.Courriel,
-                    cancellationToken);
-        }
-
-        //Vérifie si un participant additionnel est déja inscrit : oui = ignored
-        var participantsAAjouter =
-            participantsDemandes
-                .Where(p =>
-                    !_sqlService.ParticipantExisteDeja(
-                        activite,
-                        p.Prenom,
-                        p.Nom))
-                .ToList();
-
-        //Vérifie qu'il y as assez de places dans l'activité
-        int nombrePlacesNecessaires = participantsAAjouter.Count + (inscriptionExistante is null ? 1 : 0);
-
-        int nombrePlacesRestantes = _sqlService.GetPlacesRestantes(activite);
-
-        if (nombrePlacesRestantes < nombrePlacesNecessaires)
-        {
-            return (false, $"Il ne reste que {nombrePlacesRestantes} place(s), " +
-                    $"mais cette inscription en nécessite {nombrePlacesNecessaires}."
+            return (
+                false,
+                "Tous les champs du responsable sont obligatoires."
             );
         }
 
-        //max de 3 personnes additionnelles par responsable / email
-        if (inscriptionExistante is not null)
-        {   
-            int limiteParticipantAdd = await _sqlService.PeutAjouterParticipantAsync(activite.Id, citoyen.Id, cancellationToken);
-            if(participantsAAjouter.Count > limiteParticipantAdd)
+        string prenomResponsable = responsable.Prenom.Trim();
+        string nomResponsable = responsable.Nom.Trim();
+        string emailResponsable = responsable.Email.Trim();
+
+        // 4. NETTOYER LES PARTICIPANTS ADDITIONNELS
+
+        var participantsDemandes = inscriptionRequest.ParticipantsAdditionnels ?? [];
+    
+        // On conserve uniquement les participants qui ont un prénom ET un nom.
+        var participantsValides = participantsDemandes
+            .Where(p =>
+                !string.IsNullOrWhiteSpace(p.Prenom) &&
+                !string.IsNullOrWhiteSpace(p.Nom))
+            .Select(p => new ParticipantAdditionnelDto
             {
-                return (false, $"Maximum de 4 inscriptions total par Email. Vous pouvez ajouter {limiteParticipantAdd} personne(s) supplémentaire(s) à votre inscription");
+                Prenom = p.Prenom.Trim(),
+                Nom = p.Nom.Trim()
+            })
+            .ToList();
+
+        // 5. LIMITER À 4 PERSONNES AU TOTAL
+        //    1 responsable + maximum 3 participants additionnels
+        if (participantsValides.Count > 3)
+        {
+            return (
+                false,
+                "Un maximum de 4 personnes peut être inscrit avec le même courriel."
+            );
+        }
+
+        // 6. RECHERCHER LE CITOYEN AVEC SON COURRIEL
+
+        var citoyen = await _sqlService.GetCitoyenByEmailAsync(
+            emailResponsable,
+            cancellationToken);
+
+        bool citoyenEstNouveau = citoyen is null;
+
+        // 7. CRÉER LE CITOYEN SI IL N'EXISTE PAS
+
+        if (citoyenEstNouveau)
+        {
+            citoyen = new Citoyen
+            {
+                Prenom = prenomResponsable,
+                Nom = nomResponsable,
+                Courriel = emailResponsable
+            };
+
+            // EF Core commence à suivre le nouveau citoyen.
+            _db.Citoyens.Add(citoyen);
+        }
+
+
+        // À partir d'ici, citoyen ne devrait jamais être null.
+        if (citoyen is null)
+        {
+            return (false, "Impossible de récupérer le citoyen.");
+        }
+
+        // 8. VÉRIFIER SI CE CITOYEN A DÉJÀ UNE INSCRIPTION
+        //    POUR CETTE ACTIVITÉ
+
+        var inscriptionExistante =
+            await _sqlService.GetInscriptionByEmailAsync(
+                activite.Id,
+                emailResponsable,
+                cancellationToken);
+
+        // 9. RETIRER LES PARTICIPANTS DÉJÀ INSCRITS
+
+        var participantsAAjouter = participantsValides
+            .Where(p =>
+                !_sqlService.ParticipantExisteDeja(
+                    activite,
+                    p.Prenom,
+                    p.Nom))
+            .ToList();
+
+        // 10. CALCULER LES PLACES NÉCESSAIRES
+
+        // Si le responsable possède déjà une inscription,
+        // seule l'ajout des participants supplémentaires prend des places.
+        int nombrePlacesNecessaires =
+            participantsAAjouter.Count +
+            (inscriptionExistante is null ? 1 : 0);
+
+        int nombrePlacesRestantes =
+            _sqlService.GetPlacesRestantes(activite);
+
+        if (nombrePlacesRestantes < nombrePlacesNecessaires)
+        {
+            return (
+                false,
+                $"Il ne reste que {nombrePlacesRestantes} place(s), " +
+                $"mais cette inscription en nécessite {nombrePlacesNecessaires}."
+            );
+        }
+
+        // 11. SI UNE INSCRIPTION EXISTE DÉJÀ
+
+        if (inscriptionExistante is not null)
+        {
+            int limiteParticipantAdd =
+                await _sqlService.PeutAjouterParticipantAsync(
+                    activite.Id,
+                    citoyen.Id,
+                    cancellationToken);
+
+            if (participantsAAjouter.Count > limiteParticipantAdd)
+            {
+                return (
+                    false,
+                    $"Maximum de 4 inscriptions total par courriel. " +
+                    $"Vous pouvez ajouter {limiteParticipantAdd} personne(s) supplémentaire(s)."
+                );
             }
+
+            // Ajouter les nouveaux participants à l'inscription existante.
             foreach (var participant in participantsAAjouter)
             {
                 inscriptionExistante.ParticipantInscriptions.Add(
@@ -119,14 +184,20 @@ public class InscriptionService : IInscriptionService
                         Nom = participant.Nom
                     });
             }
+
             await _db.SaveChangesAsync(cancellationToken);
 
-            return (true, $"{participantsAAjouter.Count} participant(s) ajouté(s) à l'inscription existante.");
+            return (
+                true,
+                $"{participantsAAjouter.Count} participant(s) ajouté(s) à l'inscription existante."
+            );
         }
+
+        // 12. CRÉER UNE NOUVELLE INSCRIPTION
 
         var inscription = new Inscription
         {
-            IdActiviteNavigation = activite,
+            IdActivite = activite.Id,
             IdCitoyenNavigation = citoyen,
             DateInscription = DateTime.Now,
             Statut = StatutInscription.EnAttente
@@ -134,28 +205,45 @@ public class InscriptionService : IInscriptionService
 
         _db.Inscriptions.Add(inscription);
 
+        // 13. AJOUTER LES PARTICIPANTS ADDITIONNELS
+
         foreach (var participant in participantsAAjouter)
         {
             inscription.ParticipantInscriptions.Add(
                 new ParticipantInscription
                 {
-                    Prenom = participant.Prenom.Trim(),
-                    Nom = participant.Nom.Trim()
+                    Prenom = participant.Prenom,
+                    Nom = participant.Nom
                 });
         }
 
+        // 14. SAUVEGARDER LES MODIFICATIONS
+
         try
         {
+            // Si toutes les places sont maintenant utilisées,
+            // l'activité devient complète.
             if (nombrePlacesNecessaires == nombrePlacesRestantes)
+            {
+                Console.WriteLine("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!Toutes les places sont maintenant utilisées. L'activité devient complète.");
                 activite.Statut = StatutActivite.Complete;
+            }
 
             await _db.SaveChangesAsync(cancellationToken);
 
             return (true, "Inscription confirmée !");
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex)
         {
-            return (false, "Désolé, l'activité vient d'afficher complet.");
+            Console.WriteLine("===== DB UPDATE EXCEPTION =====");
+            Console.WriteLine(ex.Message);
+            Console.WriteLine(ex.InnerException?.Message);
+            Console.WriteLine(ex.ToString());
+
+            return (
+                false,
+                "Erreur lors de l'inscription dans la base de données."
+            );
         }
     }
 }

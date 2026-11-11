@@ -8,21 +8,35 @@ public class SQLService{
     {
         _db = db ?? throw new ArgumentNullException(nameof(db));
     }
-    public Task<bool> ActivityNameExistsAsync( string activityName, CancellationToken cancellationToken = default)
-    {
-        return _db.Activites.AnyAsync(x => x.Titre == activityName, cancellationToken);
-    }
 
-    public Task<bool> PendingRequestNameExistsAsync(string activityName, CancellationToken cancellationToken = default)
+    // VÉRIFICATIONS D'EXISTENCE
+    public Task<bool> ActivityNameExistsAsync(
+        string activityName,
+        CancellationToken cancellationToken = default)
     {
-        return _db.ActivityRequests.AnyAsync(
-            x => x.ActivityName == activityName &&
-                 x.Status != ActivityRequestStatus.Rejected &&
-                 x.Status != ActivityRequestStatus.Expired,
+        return _db.Activites.AnyAsync(
+            x => x.Titre == activityName,
             cancellationToken);
     }
 
-    public async Task<Activite?> GetActiviteWithInscriptionsAsync(int activiteId, CancellationToken cancellationToken)
+
+    public Task<bool> PendingRequestNameExistsAsync(
+        string activityName,
+        CancellationToken cancellationToken = default)
+    {
+        return _db.ActivityRequests.AnyAsync(
+            x =>
+                x.ActivityName == activityName &&
+                x.Status != ActivityRequestStatus.Rejected &&
+                x.Status != ActivityRequestStatus.Expired,
+            cancellationToken);
+    }
+
+    // RÉCUPÉRATION D'UNE ACTIVITÉ AVEC SES INSCRIPTIONS
+
+    public async Task<Activite?> GetActiviteWithInscriptionsAsync(
+        int activiteId,
+        CancellationToken cancellationToken = default)
     {
         return await _db.Activites
             .Include(a => a.Inscriptions)
@@ -34,51 +48,82 @@ public class SQLService{
                 cancellationToken);
     }
 
-    public async Task<Citoyen?> GetCitoyenByEmailAsync(string email, CancellationToken cancellationToken)
+    // RECHERCHER UN CITOYEN PAR COURRIEL
+    public async Task<Citoyen?> GetCitoyenByEmailAsync(
+        string email,
+        CancellationToken cancellationToken = default)
     {
-        return await _db.Citoyens
-            .FirstOrDefaultAsync(c => 
-            c != null && c.Courriel.ToLower() == email.ToLower(),
-                cancellationToken);
-    }
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return null;
+        }
 
-    public async Task<Inscription?> GetInscriptionByEmailAsync(int activiteId, string email, CancellationToken cancellationToken)
+        string emailNormalise = email.Trim().ToLower();
+
+        return await _db.Citoyens.FirstOrDefaultAsync(
+            c => c.Courriel.ToLower() == emailNormalise,
+            cancellationToken);
+    }
+    
+    // RECHERCHER L'INSCRIPTION D'UN CITOYEN À UNE ACTIVITÉ
+    public async Task<Inscription?> GetInscriptionByEmailAsync(
+        int activiteId,
+        string email,
+        CancellationToken cancellationToken = default)
     {
+        string emailNormalise = email.Trim().ToLower();
+
         return await _db.Inscriptions
             .Include(i => i.ParticipantInscriptions)
             .Include(i => i.IdCitoyenNavigation)
-            .FirstOrDefaultAsync(i =>
-                i.IdActivite == activiteId &&
-                i.Statut == StatutInscription.Confirmee &&
-                i.IdCitoyenNavigation != null &&
-                i.IdCitoyenNavigation.Courriel.ToLower() == email.ToLower(),
-                cancellationToken);
+            .FirstOrDefaultAsync(
+                i =>
+                    i.IdActivite == activiteId &&
+                    i.IdCitoyenNavigation != null &&
+                    i.IdCitoyenNavigation.Courriel.ToLower() ==
+                        emailNormalise, cancellationToken);
     }
-    public bool ParticipantExisteDeja(Activite activite, string prenom, string nom)
+
+    // VÉRIFIER SI UN PARTICIPANT ADDITIONNEL EXISTE DÉJÀ
+    public bool ParticipantExisteDeja(
+        Activite activite,
+        string prenom,
+        string nom)
     {
         return activite.Inscriptions
             .SelectMany(i => i.ParticipantInscriptions)
             .Any(p =>
-                p.Prenom.Equals(prenom, StringComparison.OrdinalIgnoreCase) &&
-                p.Nom.Equals(nom, StringComparison.OrdinalIgnoreCase));
+                string.Equals(p.Prenom, prenom, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(p.Nom, nom, StringComparison.OrdinalIgnoreCase));
     }
+
+    // CALCULER LES PLACES RESTANTES
     public int GetPlacesRestantes(Activite activite)
     {
         return activite.CapaciteMax -
             activite.Inscriptions.Count(i =>
                     i.Statut == StatutInscription.Confirmee);
     }
+
+    // CALCULER COMBIEN DE PARTICIPANTS PEUVENT ENCORE ÊTRE AJOUTÉS
     public async Task<int> PeutAjouterParticipantAsync(
         int activiteId,
         int citoyenId,
         CancellationToken cancellationToken = default)
     {
-        var nbParticipants = await _db.ParticipantInscriptions
-            .CountAsync(pi =>
-                pi.IdInscriptionNavigation.IdActivite == activiteId &&
-                pi.IdInscriptionNavigation.IdCitoyen == citoyenId,
-                cancellationToken);
+        int nbParticipantsAdditionnels =
+            await _db.ParticipantInscriptions
+                .CountAsync(
+                    pi =>
+                        pi.IdInscriptionNavigation.IdActivite == activiteId &&
+                        pi.IdInscriptionNavigation.IdCitoyen == citoyenId,
+                    cancellationToken);
 
-        return Math.Max(0, 4 - (nbParticipants + 1));
+        /*Maximum = 4 personnes :
+         * - 1 responsable, maximum 3 participants additionnels*/
+         
+        return Math.Max(
+            0,
+            3 - nbParticipantsAdditionnels);
     }
 }

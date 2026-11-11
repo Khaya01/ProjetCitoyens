@@ -13,7 +13,7 @@ public partial class Inscription
 
     public DateTime DateInscription { get; set; }
 
-    public string Statut { get; set; } = null!;
+    public StatutInscription Statut { get; set; }
 
     public virtual Activite IdActiviteNavigation { get; set; } = null!;
 
