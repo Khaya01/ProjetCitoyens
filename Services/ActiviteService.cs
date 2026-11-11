@@ -142,6 +142,32 @@ public class ActiviteService : IActiviteService
             .ToList();
     }
 
+    public async Task<int> GetPlacesRestantesAsync(int activiteId)
+{
+    var activite = await _db.Activites
+        .FirstAsync(a => a.Id == activiteId);
+
+    var nbResponsables = await _db.Inscriptions
+    .CountAsync(i => i.IdActivite == activiteId);
+
+    // var nbParticipantsAdditionnels = await _db.ParticipantInscriptions
+    // .CountAsync(pi =>
+    //     _db.Inscriptions.Any(i =>
+    //         i.Id == pi.IdInscription &&
+    //         i.IdActivite == activiteId));
+
+    var nbParticipantsAdditionnels = await _db.ParticipantInscriptions
+    .CountAsync(pi => pi.IdInscriptionNavigation.IdActivite == activiteId);
+
+    var nbParticipantsTotal =
+    nbResponsables + nbParticipantsAdditionnels;
+
+    return Math.Max(
+        0,
+        activite.CapaciteMax
+        - (nbResponsables + nbParticipantsAdditionnels));
+}
+
     // Export pour les admins
     // private async Task<Activite?> ExportDonneesCSVAsync()
     // {

@@ -1,0 +1,216 @@
+@page "/activites/{ActiviteId:int}/inscription"
+@using ProjetCitoyens.DTOs.Inscription
+@using ProjetCitoyens.Services
+@inject IInscriptionService InscriptionService
+@inject NavigationManager NavigationManager
+
+@rendermode InteractiveServer
+
+<PageTitle>Inscription à l'activité</PageTitle>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1>Inscription à l'activité</h1>
+
+            <p class="text-muted">
+                Vous pouvez inscrire un maximum de 4 personnes.
+                Un seul courriel de confirmation sera envoyé à la première
+                personne inscrite.
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="alert alert-danger" role="alert">
+                    @errorMessage
+                </div>
+            }
+
+            <EditForm Model="Model"
+                      OnValidSubmit="HandleValidSubmit"
+                      FormName="inscription-activite">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="form-panel">
+    <h3>Participants</h3>
+
+    <div class="participant-box">
+
+            <h5>Personne @(1)</h5>
+
+            <div class="field-row">
+                <div class="field">
+                    <label>Prénom</label>
+                    <InputText class="form-control"
+                               @bind-Value="Model.Responsable.Prenom" />
+                </div>
+
+                <div class="field">
+                    <label>Nom</label>
+                    <InputText class="form-control"
+                               @bind-Value="Model.Responsable.Nom" />
+                </div>
+            </div>
+            
+                <div class="field">
+                    <label>Adresse courriel *</label>
+                    <InputText type="email"
+                               class="form-control"
+                               @bind-Value="Model.Responsable.Email" />
+
+                    <small>
+                        Cette personne recevra le courriel de confirmation.
+                    </small>
+                </div>
+            
+        </div>
+
+    @for (var i = 0; i < Model.ParticipantsAdditionnels.Count; i++)
+{
+    var participant = Model.ParticipantsAdditionnels[i];
+
+    <div class="participant-box">
+        <h5>Personne @(i + 2)</h5>
+
+        <div class="field-row">
+            <div class="field">
+                <label>Prénom</label>
+                <InputText class="form-control"
+                           @bind-Value="participant.Prenom" />
+            </div>
+
+            <div class="field">
+                <label>Nom</label>
+                <InputText class="form-control"
+                           @bind-Value="participant.Nom" />
+            </div>
+        </div>
+    </div>
+}
+</div>
+
+                <!-- @if (Model.Participants.Count < MaximumParticipants)
+                {
+                    <div class="mb-4">
+                        <p class="mb-2">
+                            Voulez-vous ajouter une autre personne?
+                        </p>
+
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                @onclick="AddParticipant">
+                            Ajouter une personne
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-secondary">
+                        Vous avez atteint la limite de 4 inscriptions par personnes.
+                    </div>
+                } -->
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        disabled="@isSubmitting">
+                    @if (isSubmitting)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2"
+                              aria-hidden="true">
+                        </span>
+
+                        <span>Inscription en cours...</span>
+                    }
+                    else
+                    {
+                        <span>Confirmer l'inscription</span>
+                    }
+                </button>
+
+                <button type="button"
+                        class="btn btn-link"
+                        disabled="@isSubmitting"
+                        @onclick="ReturnToActivity">
+                    Annuler
+                </button>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    [Parameter]
+    public int ActiviteId { get; set; }
+
+    private CreateInscriptionRequest Model { get; set; } = new();
+
+    private bool isSubmitting;
+    private string? errorMessage;
+
+protected override void OnInitialized()
+{
+Model.ActiviteId = ActiviteId;
+
+Model.ParticipantsAdditionnels.Clear();
+
+Model.ParticipantsAdditionnels.Add(new());
+Model.ParticipantsAdditionnels.Add(new());
+Model.ParticipantsAdditionnels.Add(new());
+}
+
+    private async Task HandleValidSubmit()
+{
+    //Error managing
+    errorMessage = null;
+
+    if (string.IsNullOrWhiteSpace(Model.Responsable.Prenom) ||
+        string.IsNullOrWhiteSpace(Model.Responsable.Nom) ||
+        string.IsNullOrWhiteSpace(Model.Responsable.Email))
+    {
+        errorMessage =
+            "La première personne doit avoir un prénom, un nom et un courriel.";
+
+        return;
+    }
+    Model.ParticipantsAdditionnels = Model.ParticipantsAdditionnels
+        .Where(x =>
+            !string.IsNullOrWhiteSpace(x.Prenom) &&
+            !string.IsNullOrWhiteSpace(x.Nom))
+        .ToList();
+
+    try
+    {
+        isSubmitting = true;
+
+        var result = await InscriptionService.InscrireAsync(Model);
+
+        if (!result.Succes)
+        {
+            errorMessage = result.Message;
+            return;
+        }
+
+        NavigationManager.NavigateTo("/");
+    }
+    catch (InvalidOperationException ex)
+    {
+        errorMessage = ex.Message;
+    }
+    catch (Exception ex)
+{
+    Console.WriteLine(ex);
+    errorMessage = ex.Message;
+}
+    finally
+    {
+        isSubmitting = false;
+    }
+}
+
+    private void ReturnToActivity()
+    {
+        NavigationManager.NavigateTo($"/activites/{ActiviteId}");
+    }
+}
