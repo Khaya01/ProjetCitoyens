@@ -13,6 +13,7 @@ public class ActivityService : IActivityRequestService
     private readonly AppDbContext _db;
     private readonly IEmailVerificationService _emailVerificationService;
     private readonly IEmailSendingService _emailService;
+    private readonly SQLService _sqlService;
 
     public ActivityService(
         AppDbContext db,
@@ -31,17 +32,9 @@ public class ActivityService : IActivityRequestService
         var normalizedName = command.ActivityName.Trim();
         var normalizedEmail = command.Email.Trim().ToLowerInvariant();
 
-        var nameExists = await _db.Activites
-            .AnyAsync(
-                x => x.Titre == normalizedName,
-                cancellationToken);
+        var nameExists = await _sqlService.ActivityNameExistsAsync(normalizedName, cancellationToken);
 
-        var pendingNameExists = await _db.ActivityRequest
-            .AnyAsync(
-                x => x.ActivityName == normalizedName &&
-                     x.Status != ActivityRequestStatus.Rejected &&
-                     x.Status != ActivityRequestStatus.Expired,
-                cancellationToken);
+        var pendingNameExists = await _sqlService.PendingRequestNameExistsAsync(normalizedName, cancellationToken);
 
         if (nameExists || pendingNameExists)
         {
@@ -73,7 +66,7 @@ public class ActivityService : IActivityRequestService
             CreatedAtUtc = DateTime.UtcNow
         };
 
-        _db.ActivityRequest.Add(request);
+        _db.ActivityRequests.Add(request);
         await _db.SaveChangesAsync(cancellationToken);
 
         var verificationUrl =
@@ -100,7 +93,7 @@ public class ActivityService : IActivityRequestService
     await using var transaction =
         await _db.Database.BeginTransactionAsync(cancellationToken);
 
-    var request = await _db.ActivityRequest
+    var request = await _db.ActivityRequests
         .SingleOrDefaultAsync(
             x => x.Id == requestId,
             cancellationToken);
@@ -157,7 +150,7 @@ public async Task RejectAsync(
     string reason,
     CancellationToken cancellationToken = default)
 {
-    var request = await _db.ActivityRequest
+    var request = await _db.ActivityRequests
         .SingleOrDefaultAsync(
             x => x.Id == requestId,
             cancellationToken);
@@ -227,7 +220,7 @@ if (!_emailVerificationService.TryValidateToken(
     };
 }
 
-var request = await _db.ActivityRequest
+    var request = await _db.ActivityRequests
     .SingleOrDefaultAsync(
         x => x.Id == payload!.ActivityRequestId,
         cancellationToken);
@@ -241,8 +234,7 @@ var request = await _db.ActivityRequest
         };
     }
 
-    if (request.Status ==
-        ActivityRequestStatus.AwaitingAdminApproval)
+    if (request.Status == ActivityRequestStatus.AwaitingAdminApproval)
     {
         return new VerifyEmailResult
         {
@@ -254,8 +246,7 @@ var request = await _db.ActivityRequest
         };
     }
 
-    if (request.Status !=
-        ActivityRequestStatus.AwaitingEmailVerification)
+    if (request.Status != ActivityRequestStatus.AwaitingEmailVerification)
     {
         return new VerifyEmailResult
         {
@@ -267,8 +258,7 @@ var request = await _db.ActivityRequest
     request.EmailVerified = true;
     request.EmailVerifiedAtUtc = DateTime.UtcNow;
 
-    request.Status =
-        ActivityRequestStatus.AwaitingAdminApproval;
+    request.Status = ActivityRequestStatus.AwaitingAdminApproval;
 
     await _db.SaveChangesAsync(cancellationToken);
 
