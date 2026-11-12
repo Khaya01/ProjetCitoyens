@@ -3,27 +3,101 @@
 @using ProjetCitoyens.Services
 @inject IInscriptionService InscriptionService
 @inject NavigationManager NavigationManager
+@using ProjetCitoyens.Models
+@using System.Globalization
+@inject IActiviteService ActiviteService
 
 @rendermode InteractiveServer
 
-<PageTitle>Inscription à l'activité</PageTitle>
+<PageTitle>Inscription à l’activité — v3r.net</PageTitle>
 
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <h1>Inscription à l'activité</h1>
+<nav class="breadcrumb" aria-label="Fil d’Ariane">
+    <a href="/">Accueil</a> &nbsp;›&nbsp;
+    <a href="@($"/activites/details/{ActiviteId}")">
+        @(activite?.Titre ?? "Détails de l’activité")
+    </a> &nbsp;›&nbsp;
+    <b aria-current="page">Inscription</b>
+</nav>
 
-            <p class="text-muted">
-                Vous pouvez inscrire un maximum de 4 personnes.
-                Un seul courriel de confirmation sera envoyé à la première
-                personne inscrite.
+<div class="page-outer">
+    <header class="page-head">
+        <div class="eyebrow-rule" aria-hidden="true"></div>
+        <h1>Confirmez votre inscription</h1>
+        <p>
+            Vous pouvez inscrire jusqu’à 4 personnes.
+            Le courriel de confirmation sera envoyé à la première personne inscrite.
+        </p>
+    </header>
+
+    <div class="grid2">
+        <aside class="summary" aria-labelledby="titre-resume">
+            <div class="ring" aria-hidden="true"></div>
+            <span class="tag">Activité</span>
+            <h2 id="titre-resume">@(activite?.Titre ?? "Résumé de l’activité")</h2>
+        
+            @if (activite is not null)
+            {
+                @if (!string.IsNullOrWhiteSpace(activite.Description))
+                {
+                    <p class="summary-description">@activite.Description</p>
+                }
+        
+                <div class="srow">
+                    <div class="ic" aria-hidden="true">◷</div>
+                    <div>
+                        <strong>Horaire</strong>
+                        <span>@activite.DateHeure.ToString(
+                            "dddd d MMMM yyyy 'à' HH'h'mm",
+                            CultureInfo.GetCultureInfo("fr-CA"))</span>
+                    </div>
+                </div>
+        
+                <div class="srow">
+                    <div class="ic" aria-hidden="true">⌖</div>
+                    <div>
+                        <strong>Lieu</strong>
+                        <span>@activite.Location</span>
+        
+                        @if (activite.Latitude != 0 && activite.Longitude != 0)
+                        {
+                            <a class="summary-map-link"
+                               href="@($"/activites/details/{ActiviteId}#carte-activite")"
+                               target="_blank"
+                               rel="noopener">
+                                Voir le lieu sur la carte (nouvel onglet)
+                            </a>
+                        }
+                    </div>
+                </div>
+        
+                <div class="srow">
+                    <div class="ic" aria-hidden="true">▤</div>
+                    <div>
+                        <strong>Places disponibles</strong>
+                        <span>@ActiviteService.CalculerPlacesRestantes(activite)</span>
+                    </div>
+                </div>
+            }
+        
+            <section class="summary-note" aria-labelledby="titre-avant-confirmation">
+                <h3 id="titre-avant-confirmation">Avant de confirmer</h3>
+                <p>
+                    Vous pouvez inscrire jusqu’à 4 personnes. Le courriel de confirmation
+                    sera envoyé à la première personne inscrite.
+                </p>
+            </section>
+        </aside>
+
+        <section class="form-panel" aria-labelledby="titre-formulaire">
+            <h3 id="titre-formulaire">Vos informations</h3>
+            <p class="sub">
+                Les champs marqués d’un astérisque (*) sont obligatoires.
+                Remplissez les blocs suivants seulement si vous inscrivez d’autres personnes.
             </p>
 
             @if (!string.IsNullOrWhiteSpace(errorMessage))
             {
-                <div class="alert alert-danger" role="alert">
-                    @errorMessage
-                </div>
+                <div class="alert alert-danger" role="alert">@errorMessage</div>
             }
 
             <EditForm Model="Model"
@@ -32,134 +106,127 @@
                 <DataAnnotationsValidator />
                 <ValidationSummary />
 
-                <div class="form-panel">
-    <h3>Participants</h3>
+                <fieldset class="participant-box">
+                    <legend>Personne 1</legend>
 
-    <div class="participant-box">
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="responsable-prenom">
+                                Prénom <span class="required">*</span>
+                            </label>
+                            <InputText id="responsable-prenom"
+                                       placeholder="Ex. : Camille"
+                                       @bind-Value="Model.Responsable.Prenom" />
+                        </div>
 
-            <h5>Personne @(1)</h5>
-
-            <div class="field-row">
-                <div class="field">
-                    <label>Prénom</label>
-                    <InputText class="form-control"
-                               @bind-Value="Model.Responsable.Prenom" />
-                </div>
-
-                <div class="field">
-                    <label>Nom</label>
-                    <InputText class="form-control"
-                               @bind-Value="Model.Responsable.Nom" />
-                </div>
-            </div>
-            
-                <div class="field">
-                    <label>Adresse courriel *</label>
-                    <InputText type="email"
-                               class="form-control"
-                               @bind-Value="Model.Responsable.Email" />
-
-                    <small>
-                        Cette personne recevra le courriel de confirmation.
-                    </small>
-                </div>
-            
-        </div>
-
-    @for (var i = 0; i < Model.ParticipantsAdditionnels.Count; i++)
-{
-    var participant = Model.ParticipantsAdditionnels[i];
-
-    <div class="participant-box">
-        <h5>Personne @(i + 2)</h5>
-
-        <div class="field-row">
-            <div class="field">
-                <label>Prénom</label>
-                <InputText class="form-control"
-                           @bind-Value="participant.Prenom" />
-            </div>
-
-            <div class="field">
-                <label>Nom</label>
-                <InputText class="form-control"
-                           @bind-Value="participant.Nom" />
-            </div>
-        </div>
-    </div>
-}
-</div>
-
-                <!-- @if (Model.Participants.Count < MaximumParticipants)
-                {
-                    <div class="mb-4">
-                        <p class="mb-2">
-                            Voulez-vous ajouter une autre personne?
-                        </p>
-
-                        <button type="button"
-                                class="btn btn-outline-primary"
-                                @onclick="AddParticipant">
-                            Ajouter une personne
-                        </button>
+                        <div class="field">
+                            <label for="responsable-nom">
+                                Nom <span class="required">*</span>
+                            </label>
+                            <InputText id="responsable-nom"
+                                       placeholder="Ex. : Tremblay"
+                                       @bind-Value="Model.Responsable.Nom" />
+                        </div>
                     </div>
+
+                    <div class="field">
+                        <label for="responsable-email">
+                            Adresse courriel <span class="required">*</span>
+                        </label>
+                        <InputText id="responsable-email"
+                                   type="email"
+                                   placeholder="prenom.nom@courriel.com"
+                                   aria-describedby="aide-courriel"
+                                   @bind-Value="Model.Responsable.Email" />
+                        <div id="aide-courriel" class="field-hint">
+                            Cette personne recevra le courriel de confirmation.
+                        </div>
+                    </div>
+                </fieldset>
+
+                @for (var i = 0; i < Model.ParticipantsAdditionnels.Count; i++)
+                {
+                    var participant = Model.ParticipantsAdditionnels[i];
+                    var numero = i + 2;
+                    var prenomId = $"participant-{numero}-prenom";
+                    var nomId = $"participant-{numero}-nom";
+
+                    <fieldset class="participant-box" @key="participant">
+                        <legend>Personne @numero <span>(facultatif)</span></legend>
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="@prenomId">Prénom</label>
+                                <InputText id="@prenomId"
+                                           @bind-Value="participant.Prenom" />
+                            </div>
+
+                            <div class="field">
+                                <label for="@nomId">Nom</label>
+                                <InputText id="@nomId"
+                                           @bind-Value="participant.Nom" />
+                            </div>
+                        </div>
+                    </fieldset>
                 }
-                else
-                {
-                    <div class="alert alert-secondary">
-                        Vous avez atteint la limite de 4 inscriptions par personnes.
-                    </div>
-                } -->
 
-                <button type="submit"
-                        class="btn btn-primary"
-                        disabled="@isSubmitting">
-                    @if (isSubmitting)
-                    {
-                        <span class="spinner-border spinner-border-sm me-2"
-                              aria-hidden="true">
-                        </span>
-
-                        <span>Inscription en cours...</span>
-                    }
-                    else
-                    {
-                        <span>Confirmer l'inscription</span>
-                    }
-                </button>
-
-                <button type="button"
-                        class="btn btn-link"
-                        disabled="@isSubmitting"
-                        @onclick="ReturnToActivity">
-                    Annuler
-                </button>
+                <div class="btn-row">
+                    
+                    <button type="submit"
+                            class="btn btn-solid"
+                            disabled="@isSubmitting">
+                        @if (isSubmitting)
+                        {
+                            <span class="spinner-border spinner-border-sm"
+                                  aria-hidden="true"></span>
+                            <span>Inscription en cours…</span>
+                        }
+                        else
+                        {
+                            <span aria-hidden="true">✓</span>
+                            <span>Confirmer mon inscription</span>
+                        }
+                    </button>
+                </div>
             </EditForm>
-        </div>
+
+            <div class="a11y-note">
+                <span class="ic" aria-hidden="true">ⓘ</span>
+                <p>Besoin d’aide pour vous inscrire ? Communiquez avec le 311.</p>
+            </div>
+        </section>
     </div>
 </div>
-
 @code {
 
     [Parameter]
     public int ActiviteId { get; set; }
-
+    private Activite? activite;
     private CreateInscriptionRequest Model { get; set; } = new();
 
     private bool isSubmitting;
     private string? errorMessage;
 
-protected override void OnInitialized()
+
+
+protected override async Task OnInitializedAsync()
 {
-Model.ActiviteId = ActiviteId;
+    Model.ActiviteId = ActiviteId;
 
-Model.ParticipantsAdditionnels.Clear();
+    Model.ParticipantsAdditionnels.Clear();
+    Model.ParticipantsAdditionnels.Add(new());
+    Model.ParticipantsAdditionnels.Add(new());
+    Model.ParticipantsAdditionnels.Add(new());
 
-Model.ParticipantsAdditionnels.Add(new());
-Model.ParticipantsAdditionnels.Add(new());
-Model.ParticipantsAdditionnels.Add(new());
+    try
+    {
+        activite = await ActiviteService.GetByIdAsync(ActiviteId);
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine(ex);
+    }
 }
-
     private async Task HandleValidSubmit()
 {
     //Error managing
