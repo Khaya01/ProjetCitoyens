@@ -57,6 +57,7 @@ else
                         var pourcentage = activite.CapaciteMax > 0
                             ? Math.Min(100, inscrits * 100 / activite.CapaciteMax)
                             : 0;
+                        var statutAffiche = ObtenirStatutAffiche(activite);
 
                         <tr>
                             <th scope="row">@activite.Id</th>
@@ -71,7 +72,11 @@ else
                                     <span class="jauge" aria-hidden="true"><i style="width:@(pourcentage)%"></i></span>
                                 </div>
                             </td>
-                            <td><span class="badge">@activite.Statut</span></td>
+                            <td>
+                                <span class="badge @ObtenirClasseStatut(statutAffiche)">
+                                    @statutAffiche
+                                </span>
+                            </td>
                             <td>
                                <div class="actions">
                                     <a class="action-icon"
@@ -142,4 +147,21 @@ else
             message = "Activité introuvable.";
         }
     }
+
+    private static string ObtenirStatutAffiche(Activite activite)
+    {
+        var statut = activite.Statut.ToString();
+        var estAnnulee = statut is "Annulée" or "Annulee";
+        var estPassee = activite.DateHeure.Date < DateTime.Today;
+    
+        return estPassee && !estAnnulee ? "Passée" : statut;
+    }
+
+    private static string ObtenirClasseStatut(string statut) => statut switch
+    {
+        "Complète" or "Complete" or "Annulée" or "Annulee" => "badge-rouge",
+        "Passée" or "Passee" => "badge-jaune",
+        "Ouverte" => "badge-vert",
+        _ => ""
+    };
 }

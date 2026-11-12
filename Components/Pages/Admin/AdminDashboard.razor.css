@@ -159,6 +159,24 @@ tbody tr:hover {
     border: 1px solid #68B545;
 }
 
+.badge.badge-rouge {
+    background: #FDE8E8;
+    color: #8B1A1A;
+    border-color: #E39090;
+}
+
+.badge.badge-jaune {
+    background: #FFF3C4;
+    color: #684D00;
+    border-color: #D8AB27;
+}
+
+.badge.badge-vert {
+    background: #E4F3DB;
+    color: #1E492D;
+    border-color: #68B545;
+}
+
 .places {
     display: flex;
     align-items: center;
