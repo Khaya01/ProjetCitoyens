@@ -3,16 +3,25 @@ using Microsoft.EntityFrameworkCore;
 using ProjetCitoyens.Data;
 using ProjetCitoyens.Models;
 using ProjetCitoyens.DTOs.Inscription;
+using ProjetCitoyens.Services.Email;
 namespace ProjetCitoyens.Services;
 
 public class InscriptionService : IInscriptionService
 {
     private readonly AppDbContext _db;
     private readonly SQLService _sqlService;
-    public InscriptionService(AppDbContext db, SQLService sqlService) 
+    private readonly IEmailSendingService _emailSender;
+    private readonly IInscriptionVerificationTokenService _inscriptionTokenService;
+    public InscriptionService(
+    AppDbContext db,
+    SQLService sqlService,
+    IEmailSendingService emailSender,
+    IInscriptionVerificationTokenService inscriptionTokenService)
     {
         _db = db;
         _sqlService = sqlService;
+        _emailSender = emailSender;
+        _inscriptionTokenService = inscriptionTokenService;
     }
 
     /// <summary>
@@ -228,10 +237,20 @@ public class InscriptionService : IInscriptionService
                 Console.WriteLine("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!Toutes les places sont maintenant utilisées. L'activité devient complète.");
                 activite.Statut = StatutActivite.Complete;
             }
-
+            
             await _db.SaveChangesAsync(cancellationToken);
-
-            return (true, "Inscription confirmée !");
+            var verificationUrl = _inscriptionTokenService.CreateVerificationUrl(
+                inscription.Id,
+                emailResponsable
+            );
+            await _emailSender.SendInscriptionVerificationAsync(
+                emailResponsable,
+                prenomResponsable,
+                activite.Titre,
+                verificationUrl,
+                cancellationToken
+            );
+            return (true, "Un courriel de confirmation as été envoyé au responsable !");
         }
         catch (DbUpdateException ex)
         {

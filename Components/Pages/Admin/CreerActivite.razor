@@ -210,11 +210,9 @@
                     : formulaire.Image.Trim()
             };
 
-            Activite activiteCreee =
-                await ActiviteService.CreerAsync(activite);
+            Activite activiteCreee = await ActiviteService.CreerAsync(activite);
 
-            message =
-                $"Activité créée avec succès. Identifiant : {activiteCreee.Id}";
+            message = $"Activité créée avec succès. Identifiant : {activiteCreee.Id}";
 
             formulaire = new();
         }

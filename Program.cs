@@ -30,14 +30,14 @@ builder.Services
 
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
-
-builder.Services.AddScoped<
-    IActivityRequestVerificationTokenService,
-    ActivityRequestVerificationTokenService>();
-
 builder.Services.AddScoped<IEmailSendingService, EmailSendingService>();
-builder.Services.AddScoped<IActivityRequestService, ActivityService>();
+builder.Services.AddScoped<IInscriptionVerificationTokenService, InscriptionVerificationTokenService>();
+builder.Services.AddDataProtection();
+
+builder.Services.AddScoped<IActivityRequestVerificationTokenService, ActivityRequestVerificationTokenService>();
+
 builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
+builder.Services.AddScoped<IActivityRequestService, ActivityService>();
 builder.Services.AddScoped<ContactFormVM>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 

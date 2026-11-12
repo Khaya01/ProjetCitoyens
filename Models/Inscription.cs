@@ -20,4 +20,5 @@ public partial class Inscription
     public virtual Citoyen IdCitoyenNavigation { get; set; } = null!;
 
     public virtual ICollection<ParticipantInscription> ParticipantInscriptions { get; set; } = new List<ParticipantInscription>();
+    //public DateTime? EmailVerifiedAtUtc { get; set; }
 }

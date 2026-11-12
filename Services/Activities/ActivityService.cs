@@ -72,7 +72,7 @@ public class ActivityService : IActivityRequestService
         var verificationUrl =
             _emailVerificationService.CreateVerificationUrl(request.Id, request.Email);
 
-        await _emailService.SendEmailVerificationAsync(
+        await _emailService.SendActivityCreationVerificationAsync(
             request.Email,
             request.UserFirstName,
             verificationUrl,

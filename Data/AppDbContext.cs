@@ -128,7 +128,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.IdActivite).HasColumnName("ID_Activite");
             entity.Property(e => e.IdCitoyen).HasColumnName("ID_Citoyen");
             entity.Property(e => e.Statut).HasMaxLength(50).HasConversion<string>();
-
+            //entity.Property(e => e.EmailVerifiedAtUtc).HasColumnType("datetime");
             entity.HasOne(d => d.IdActiviteNavigation).WithMany(p => p.Inscriptions)
                 .HasForeignKey(d => d.IdActivite)
                 .HasConstraintName("fk_activite");
