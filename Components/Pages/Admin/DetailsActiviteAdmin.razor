@@ -8,7 +8,8 @@
 @inject IActiviteService ActiviteService
 @inject NavigationManager Navigation
 
-@attribute [Authorize]
+@using ProjetCitoyens.Security
+@attribute [Authorize(Policy = Policies.PeutGererActivites)]
 
 <PageTitle>Détails de l'activité – v3r.net</PageTitle>
 

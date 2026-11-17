@@ -10,7 +10,9 @@
 
 @inject IActiviteService ActiviteService
 
-@attribute [Authorize]
+@using ProjetCitoyens.Security
+
+@attribute [Authorize(Policy = Policies.PeutGererActivites)]
 
 <PageTitle>Créer une activité – v3r.net</PageTitle>
 

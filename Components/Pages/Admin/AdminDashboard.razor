@@ -3,13 +3,15 @@
 @rendermode InteractiveServer
 
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.JSInterop
 @using ProjetCitoyens.Models
+@using ProjetCitoyens.Security  
 @inject IActiviteService ActiviteService
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-@attribute [Authorize]
+@attribute [Authorize(Policy = Policies.PeutGererActivites)]
 
 <PageTitle>Tableau de bord Admin – v3r.net</PageTitle>
 
@@ -18,8 +20,21 @@
         <h1>Tableau de bord Admin</h1>
         <p class="sous">Gérez les activités, consultez les inscriptions et suivez les places disponibles.</p>
     </div>
-    <a class="btn" href="/admin/creer-activite">+ Créer une activité</a>
-    <a class="btn" href="/DemandeActivite">Activité en attente</a>
+    <AuthorizeView Roles="Gestionnaire,SuperAdmin">
+    <Authorized>
+        <a class="btn" href="/admin/creer-activite">
+            + Créer une activité
+        </a>
+    </Authorized>
+</AuthorizeView>
+
+<AuthorizeView Roles="Moderateur,Gestionnaire,SuperAdmin">
+    <Authorized>
+        <a class="btn" href="/admin/demandes">
+            Activités en attente
+        </a>
+    </Authorized>
+</AuthorizeView>
 </div>
 
 @if (activites == null)
@@ -79,27 +94,43 @@ else
                                 </span>
                             </td>
                             <td>
-                               <div class="actions">
-                                    <a class="action-icon"
-                                       href="@($"/admin/details-activite/{activite.Id}")"
-                                       title="Détails et inscrits"
-                                       aria-label="@($"Voir les détails et les inscrits de {activite.Titre}")">
-                                        <span aria-hidden="true">☰</span>
-                                    </a>
-                                    <a class="action-icon"
-                                       href="@($"/admin/modifier-activite/{activite.Id}")"
-                                       title="Gérer l’activité"
-                                       aria-label="@($"Gérer l’activité {activite.Titre}")">
-                                        <span aria-hidden="true">✏️</span>
-                                    </a>
+                                <div class="actions">
 
-                                    <button class="action-icon action-delete"
-                                            type="button"
-                                            title="Supprimer l’activité"
-                                            aria-label="@($"Supprimer l’activité {activite.Titre}")"
-                                            @onclick="() => Supprimer(activite.Id)">
-                                        <span aria-hidden="true">🗑️</span>
-                                    </button>
+                                    <AuthorizeView Roles="Gestionnaire,SuperAdmin">
+                                        <Authorized>
+                                            <a class="action-icon"
+                                            href="@($"/admin/details-activite/{activite.Id}")"
+                                            title="Détails et inscrits">
+                                                <span aria-hidden="true">☰</span>
+                                            </a>
+                                        </Authorized>
+                                    </AuthorizeView>
+
+                                    @* Gestionnaire et SuperAdmin peuvent modifier *@
+                                    <AuthorizeView Roles="Gestionnaire,SuperAdmin">
+                                        <Authorized>
+                                            <a class="action-icon"
+                                            href="@($"/admin/modifier-activite/{activite.Id}")"
+                                            title="Modifier l'activité">
+
+                                                <span aria-hidden="true">✏️</span>
+                                            </a>
+                                        </Authorized>
+                                    </AuthorizeView>
+
+                                    @* Seul le SuperAdmin peut supprimer *@
+                                    <AuthorizeView Roles="SuperAdmin">
+                                        <Authorized>
+                                            <button class="action-icon action-delete"
+                                                    type="button"
+                                                    title="Supprimer l'activité"
+                                                    @onclick="() => Supprimer(activite.Id)">
+
+                                                <span aria-hidden="true">🗑️</span>
+                                            </button>
+                                        </Authorized>
+                                    </AuthorizeView>
+
                                 </div>
                             </td>
                         </tr>
@@ -116,6 +147,7 @@ else
 }
 
 @code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
     private List<Activite?>? activites;
     private string? message;
 
@@ -127,6 +159,14 @@ else
     private async Task Supprimer(int id)
     {
         message = null;
+
+        // Revalidation côté serveur : seul le SuperAdmin peut supprimer
+        var user = (await AuthState).User;
+        if (!user.IsInRole(Roles.SuperAdmin))
+        {
+            message = "Action réservée au Super Admin.";
+            return;
+        }
 
         var confirmation = await JS.InvokeAsync<bool>(
             "confirm",

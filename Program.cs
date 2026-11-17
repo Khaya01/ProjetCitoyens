@@ -12,6 +12,7 @@ using ProjetCitoyens.Services.Activities;
 using ProjetCitoyens.Services.Email;
 using ProjetCitoyens.Services.Email.Tokens;
 using ProjetCitoyens.Services.Auth;
+using ProjetCitoyens.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +21,7 @@ builder.Services
     .AddCookie(options =>
     {
         options.LoginPath = "/admin/login";
-        options.AccessDeniedPath = "/admin/login";
+        options.AccessDeniedPath = "/admin/acces-refuse";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
         options.Cookie.HttpOnly = true;
@@ -28,7 +29,17 @@ builder.Services
         options.Cookie.SameSite = SameSiteMode.Lax;
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(Policies.PeutApprouver, p =>
+        p.RequireRole(Roles.Moderateur, Roles.Gestionnaire, Roles.SuperAdmin));
+
+    options.AddPolicy(Policies.PeutGererActivites, p =>
+        p.RequireRole(Roles.Gestionnaire, Roles.SuperAdmin));
+
+    options.AddPolicy(Policies.PeutSupprimer, p =>
+        p.RequireRole(Roles.SuperAdmin));
+});
 builder.Services.AddCascadingAuthenticationState();
 
 builder.Services.AddScoped<
@@ -38,6 +49,7 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<IEmailSendingService, EmailSendingService>();
 builder.Services.AddScoped<IActivityRequestService, ActivityService>();
 builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
+builder.Services.AddScoped<IActivityApprovalService, ActivityApprovalService>();
 builder.Services.AddScoped<ContactFormVM>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
@@ -87,10 +99,9 @@ app.MapPost("/admin/connexion", async (
     var identifiant = form["Identifiant"].ToString();
     var motDePasse = form["MotDePasse"].ToString();
 
-    var resultat = await authService.LoginAsync(
-        identifiant,
-        motDePasse);
+    var resultat = await authService.LoginAsync(identifiant, motDePasse);
 
+    // Échec : on retourne à la page de connexion avec le message d'erreur
     if (!resultat.Success || resultat.Utilisateur is null)
     {
         return Results.Redirect("/admin/login?error=1");
@@ -116,12 +127,12 @@ app.MapPost("/admin/connexion", async (
     await httpContext.SignInAsync(
         CookieAuthenticationDefaults.AuthenticationScheme,
         principal,
-        new AuthenticationProperties
-        {
-            IsPersistent = seSouvenir
-        });
+        new AuthenticationProperties { IsPersistent = seSouvenir });
 
-    return Results.Redirect("/admin");
+    // Succès : un Moderateur va directement aux demandes, les autres au tableau de bord
+    return utilisateur.Role == Roles.Moderateur
+        ? Results.Redirect("/admin/demandes")
+        : Results.Redirect("/admin");
 }).DisableAntiforgery();
 
 
@@ -143,25 +154,27 @@ app.MapRazorComponents<App>()
 
 
 // ===============================
-// ADMIN PAR DÉFAUT
+// ADMIN 
 // ===============================
 
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
     var mdpInitial = builder.Configuration["AdminInitial:MotDePasse"];
 
     if (!await db.Utilisateurs.AnyAsync() && !string.IsNullOrWhiteSpace(mdpInitial))
     {
-        db.Utilisateurs.Add(new Utilisateur
-        {
-            Identifiant = "admin@v3r.net",
-            MotDePasseHash = BCrypt.Net.BCrypt.HashPassword(mdpInitial),
-            Role = "Gestionnaire"
-        });
+        var hash = BCrypt.Net.BCrypt.HashPassword(mdpInitial);
+
+        db.Utilisateurs.AddRange(
+            new Utilisateur { Identifiant = "super@v3r.net",      MotDePasseHash = hash, Role = Roles.SuperAdmin },
+            new Utilisateur { Identifiant = "gestion@v3r.net",    MotDePasseHash = hash, Role = Roles.Gestionnaire },
+            new Utilisateur { Identifiant = "moderateur@v3r.net", MotDePasseHash = hash, Role = Roles.Moderateur });
+
         await db.SaveChangesAsync();
     }
 }
+
+
 
 app.Run();
