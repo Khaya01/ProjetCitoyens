@@ -11,7 +11,7 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-@attribute [Authorize(Policy = Policies.PeutGererActivites)]
+@attribute [Authorize(Policy = Policies.PeutApprouver)]
 
 <PageTitle>Tableau de bord Admin – v3r.net</PageTitle>
 
@@ -96,7 +96,7 @@ else
                             <td>
                                 <div class="actions">
 
-                                    <AuthorizeView Roles="Gestionnaire,SuperAdmin">
+                                    <AuthorizeView Roles="Moderateur,Gestionnaire,SuperAdmin">
                                         <Authorized>
                                             <a class="action-icon"
                                             href="@($"/admin/details-activite/{activite.Id}")"
