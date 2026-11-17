@@ -3,98 +3,151 @@
 @rendermode InteractiveServer
 
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.JSInterop
 @using ProjetCitoyens.Models
+@using ProjetCitoyens.Security  
 @inject IActiviteService ActiviteService
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-@attribute [Authorize]
+@attribute [Authorize(Policy = Policies.PeutGererActivites)]
 
-<h1>Tableau de bord Admin</h1>
+<PageTitle>Tableau de bord Admin – v3r.net</PageTitle>
 
-<p>
-    <a href="/admin/creer-activite">Créer une activité</a>
-</p>
+<div class="entete">
+    <div>
+        <h1>Tableau de bord Admin</h1>
+        <p class="sous">Gérez les activités, consultez les inscriptions et suivez les places disponibles.</p>
+    </div>
+    <AuthorizeView Roles="Gestionnaire,SuperAdmin">
+    <Authorized>
+        <a class="btn" href="/admin/creer-activite">
+            + Créer une activité
+        </a>
+    </Authorized>
+</AuthorizeView>
+
+<AuthorizeView Roles="Moderateur,Gestionnaire,SuperAdmin">
+    <Authorized>
+        <a class="btn" href="/admin/demandes">
+            Activités en attente
+        </a>
+    </Authorized>
+</AuthorizeView>
+</div>
 
 @if (activites == null)
 {
-    <p>Chargement...</p>
+    <p class="etat" role="status">Chargement...</p>
 }
 else if (!activites.Any())
 {
-    <p>Aucune activité trouvée.</p>
+    <p class="etat" role="status">Aucune activité trouvée.</p>
 }
 else
 {
-    <table border="1" cellpadding="5">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Titre</th>
-                <th>Date</th>
-                <th>Lieu</th>
-                <th>Capacité</th>
-                <th>Inscrits</th>
-                <th>Places restantes</th>
-                <th>Statut</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+    <section class="carte" aria-labelledby="titre-activites">
+        <div class="defile" tabindex="0" role="region" aria-labelledby="titre-activites">
+            <table>
+                <caption id="titre-activites">Activités</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Titre</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Lieu</th>
+                        <th scope="col" class="num">Capacité</th>
+                        <th scope="col" class="num">Inscrits</th>
+                        <th scope="col" class="num">Places restantes</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
 
-        <tbody>
-            @foreach (var activite in activites)
-            {
-                <tr>
-                    <td>@activite.Id</td>
-                    <td>@activite.Titre</td>
-                    <td>@activite.DateHeure.ToString("yyyy-MM-dd HH:mm")</td>
-                    <td>@activite.Location</td>
-                    <td>@activite.CapaciteMax</td>
-                    <td>
-                        @activite.Inscriptions.Count(i =>
-                            i.Statut == StatutInscription.Confirmee)
-                    </td>
-                    <td>
-                        @ActiviteService.CalculerPlacesRestantes(activite)
-                    </td>
-                    <td>@activite.Statut</td>
+                <tbody>
+                    @foreach (var activite in activites)
+                    {
+                        var inscrits = activite.Inscriptions.Count(i =>
+                            i.Statut == StatutInscription.Confirmee);
+                        var pourcentage = activite.CapaciteMax > 0
+                            ? Math.Min(100, inscrits * 100 / activite.CapaciteMax)
+                            : 0;
+                        var statutAffiche = ObtenirStatutAffiche(activite);
 
-                    <td>
-                        <a href="@($"/admin/details-activite/{activite.Id}")">
-                            Détails
-                        </a>
+                        <tr>
+                            <th scope="row">@activite.Id</th>
+                            <td class="titre">@activite.Titre</td>
+                            <td>@activite.DateHeure.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@activite.Location</td>
+                            <td class="num">@activite.CapaciteMax</td>
+                            <td class="num">@inscrits</td>
+                            <td class="num">
+                                <div class="places">
+                                    <span>@ActiviteService.CalculerPlacesRestantes(activite)</span>
+                                    <span class="jauge" aria-hidden="true"><i style="width:@(pourcentage)%"></i></span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge @ObtenirClasseStatut(statutAffiche)">
+                                    @statutAffiche
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions">
 
-                        |
+                                    <AuthorizeView Roles="Gestionnaire,SuperAdmin">
+                                        <Authorized>
+                                            <a class="action-icon"
+                                            href="@($"/admin/details-activite/{activite.Id}")"
+                                            title="Détails et inscrits">
+                                                <span aria-hidden="true">☰</span>
+                                            </a>
+                                        </Authorized>
+                                    </AuthorizeView>
 
-                        <a href="@($"/admin/modifier-activite/{activite.Id}")">
-                            Modifier
-                        </a>
+                                    @* Gestionnaire et SuperAdmin peuvent modifier *@
+                                    <AuthorizeView Roles="Gestionnaire,SuperAdmin">
+                                        <Authorized>
+                                            <a class="action-icon"
+                                            href="@($"/admin/modifier-activite/{activite.Id}")"
+                                            title="Modifier l'activité">
 
-                        |
+                                                <span aria-hidden="true">✏️</span>
+                                            </a>
+                                        </Authorized>
+                                    </AuthorizeView>
 
-                        <a href="@($"/admin/inscrits-activite/{activite.Id}")">
-                            Inscrits
-                        </a>
+                                    @* Seul le SuperAdmin peut supprimer *@
+                                    <AuthorizeView Roles="SuperAdmin">
+                                        <Authorized>
+                                            <button class="action-icon action-delete"
+                                                    type="button"
+                                                    title="Supprimer l'activité"
+                                                    @onclick="() => Supprimer(activite.Id)">
 
-                        |
+                                                <span aria-hidden="true">🗑️</span>
+                                            </button>
+                                        </Authorized>
+                                    </AuthorizeView>
 
-                        <button @onclick="() => Supprimer(activite.Id)">
-                            Supprimer
-                        </button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
 }
 
 @if (!string.IsNullOrEmpty(message))
 {
-    <p><strong>@message</strong></p>
+    <p class="message" role="status"><strong>@message</strong></p>
 }
 
 @code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
     private List<Activite?>? activites;
     private string? message;
 
@@ -106,6 +159,14 @@ else
     private async Task Supprimer(int id)
     {
         message = null;
+
+        // Revalidation côté serveur : seul le SuperAdmin peut supprimer
+        var user = (await AuthState).User;
+        if (!user.IsInRole(Roles.SuperAdmin))
+        {
+            message = "Action réservée au Super Admin.";
+            return;
+        }
 
         var confirmation = await JS.InvokeAsync<bool>(
             "confirm",
@@ -127,4 +188,21 @@ else
             message = "Activité introuvable.";
         }
     }
+
+    private static string ObtenirStatutAffiche(Activite activite)
+    {
+        var statut = activite.Statut.ToString();
+        var estAnnulee = statut is "Annulée" or "Annulee";
+        var estPassee = activite.DateHeure.Date < DateTime.Today;
+    
+        return estPassee && !estAnnulee ? "Passée" : statut;
+    }
+
+    private static string ObtenirClasseStatut(string statut) => statut switch
+    {
+        "Complète" or "Complete" or "Annulée" or "Annulee" => "badge-rouge",
+        "Passée" or "Passee" => "badge-jaune",
+        "Ouverte" => "badge-vert",
+        _ => ""
+    };
 }

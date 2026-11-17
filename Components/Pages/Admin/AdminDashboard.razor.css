@@ -1,0 +1,250 @@
+
+/* En-tête */
+.entete {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+h1 {
+    font-family: 'Alumni Sans', 'Arial Narrow', Impact, sans-serif;
+    font-weight: 800;
+    font-size: 3rem;
+    line-height: 1;
+    margin: 0;
+    color: #0B2341;
+}
+
+.sous {
+    margin: .4rem 0 0;
+    font-size: .9375rem;
+    color: #0B2341;
+}
+
+/* Boutons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font: 600 .875rem 'Poppins', Arial, sans-serif;
+    padding: .7rem 1.25rem;
+    border-radius: 3px;
+    border: 2px solid #0076D5;
+    background: #0076D5;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #0B2341;
+    border-color: #0B2341;
+}
+
+.btn.danger {
+    background: #fff;
+    color: #B80040;
+    border-color: #E5004D;
+    padding: .4rem .75rem;
+    font-size: .8125rem;
+}
+
+.btn.danger:hover {
+    background: #E5004D;
+    color: #fff;
+}
+
+.btn:focus-visible,
+a:focus-visible,
+.defile:focus-visible {
+    outline: 3px solid #0076D5;
+    outline-offset: 2px;
+}
+
+/* États et messages */
+.etat,
+.message {
+    font-size: .9375rem;
+    color: #0B2341;
+}
+
+.message {
+    margin-top: 1rem;
+    padding: .75rem 1rem;
+    background: #fff;
+    border-left: 4px solid #0076D5;
+}
+
+/* Carte et défilement */
+.carte {
+    background: #fff;
+    border: 1px solid #D5DCE4;
+    border-top: 4px solid #0076D5;
+    box-shadow: 0 1px 3px rgba(11, 35, 65, .08);
+}
+
+.defile {
+    overflow-x: auto;
+}
+
+/* Tableau */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: .875rem;
+    min-width: 960px;
+    color: #0B2341;
+}
+
+caption {
+    text-align: left;
+    padding: 1rem 1.25rem;
+    font-family: 'Alumni Sans', 'Arial Narrow', Impact, sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+}
+
+th {
+    background: #0B2341;
+    color: #fff;
+    text-align: left;
+    font-weight: 600;
+    padding: .8rem 1rem;
+    white-space: nowrap;
+}
+
+tbody th {
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+}
+
+td,
+tbody th {
+    padding: .8rem 1rem;
+    border-bottom: 1px solid #D5DCE4;
+    vertical-align: middle;
+}
+
+tbody tr:nth-child(even) {
+    background: #F8FAFC;
+}
+
+tbody tr:hover {
+    background: #E8F3FB;
+}
+
+.num {
+    text-align: right;
+}
+
+.titre {
+    font-weight: 500;
+}
+
+/* Badges et places disponibles */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: .2rem .65rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    background: #E4F3DB;
+    color: #1E492D;
+    border: 1px solid #68B545;
+}
+
+.badge.badge-rouge {
+    background: #FDE8E8;
+    color: #8B1A1A;
+    border-color: #E39090;
+}
+
+.badge.badge-jaune {
+    background: #FFF3C4;
+    color: #684D00;
+    border-color: #D8AB27;
+}
+
+.badge.badge-vert {
+    background: #E4F3DB;
+    color: #1E492D;
+    border-color: #68B545;
+}
+
+.places {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    justify-content: flex-end;
+}
+
+.jauge {
+    width: 56px;
+    height: 6px;
+    background: #D5DCE4;
+    border-radius: 3px;
+    overflow: hidden;
+    display: inline-block;
+}
+
+.jauge i {
+    display: block;
+    height: 100%;
+    background: #0076D5;
+}
+
+/* Actions */
+/* Actions du tableau */
+.actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.actions .action-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: #0076D5;
+    font-size: 22px;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.actions .action-icon:hover {
+    background: #E8F3FB;
+    border-color: #0076D5;
+}
+
+.actions .action-delete:hover {
+    background: #FFF0F4;
+    border-color: #E5004D;
+}
+
+.actions .action-icon:focus-visible {
+    outline: 3px solid #0076D5;
+    outline-offset: 2px;
+}
+
+/* Adaptation aux petits écrans */
+@media (max-width: 760px) {
+    h1 {
+        font-size: 2.5rem;
+    }
+}

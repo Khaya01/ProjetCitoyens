@@ -28,3 +28,10 @@ h1,h2,h3,h4{
   margin:0;
 }
 a{color:inherit;}
+
+/* Agrandissement de l'interface sur ordinateur */
+@media (min-width: 1024px) {
+    body {
+        zoom: 1.40;
+    }
+}

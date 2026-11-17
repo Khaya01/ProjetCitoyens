@@ -244,9 +244,13 @@
 }
 
 .btn-row{
-    display:flex;
-    gap:14px;
-    margin-top:24px;
+    width:fit-content;
+    justify-content:center;
+    padding-inline: 150px;
+    margin-bottom: 2.5rem;
+    margin-inline: auto;
+    font-size:15px;
+    margin-top:auto;
 }
 
 .btn{

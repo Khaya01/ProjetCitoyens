@@ -1,0 +1,354 @@
+/* Conteneur principal */
+.page-creation {
+    --bleu: #0076D5;
+    --marine: #0B2341;
+    --texte-secondaire: #4A5B70;
+    --bordure: #D5DCE4;
+
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 36px 28px 56px;
+    color: var(--marine);
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+.page-creation,
+.page-creation ::deep * {
+    box-sizing: border-box;
+}
+
+/* Fil d’Ariane */
+.fil {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+    color: var(--texte-secondaire);
+    font-size: .8125rem;
+    line-height: 1.6;
+}
+
+.fil a {
+    color: var(--marine);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.fil a:hover {
+    color: var(--bleu);
+}
+
+/* En-tête */
+.entete {
+    margin-bottom: 32px;
+    padding: 8px 0 8px 24px;
+    border-left: 5px solid var(--bleu);
+}
+
+.surtitre {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--texte-secondaire);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    line-height: 1.6;
+}
+
+h1 {
+    margin: 0;
+    color: var(--marine);
+    font-family: 'Alumni Sans', 'Arial Narrow', Impact, sans-serif;
+    font-size: clamp(2.75rem, 5vw, 3.75rem);
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+.introduction {
+    margin: 12px 0 0;
+    color: var(--texte-secondaire);
+    font-size: .9375rem;
+    line-height: 1.7;
+}
+
+/* Formulaire rendu par EditForm */
+.page-creation ::deep .formulaire {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    width: 100%;
+    margin: 0;
+}
+
+/* Sections */
+.carte {
+    min-width: 0;
+    margin: 0;
+    padding: 28px;
+    border: 1px solid var(--bordure);
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(11, 35, 65, .04);
+}
+
+.carte legend {
+    float: left;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    margin: 0;
+    padding: 0 0 22px;
+    border-bottom: 1px solid #E8EDF3;
+    color: var(--marine);
+    font-family: 'Alumni Sans', 'Arial Narrow', Impact, sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.numero {
+    display: inline-flex;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #B9DDF6;
+    border-radius: 3px;
+    background: #E8F3FB;
+    color: var(--marine);
+    font-family: 'Alumni Sans', 'Arial Narrow', Impact, sans-serif;
+    font-size: 1.625rem;
+    font-weight: 800;
+}
+
+.contenu-section {
+    clear: both;
+    padding-top: 22px;
+}
+
+.description-section {
+    margin: 0 0 24px;
+    color: var(--texte-secondaire);
+    font-size: .875rem;
+    line-height: 1.7;
+}
+
+/* Grille des champs */
+.grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.large {
+    grid-column: 1 / -1;
+}
+
+/* Champs et libellés */
+.champ {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
+}
+
+label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: var(--marine);
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.facultatif {
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: #EDF2F7;
+    color: var(--texte-secondaire);
+    font-size: .6875rem;
+    font-weight: 500;
+}
+
+.aide {
+    margin: 0;
+    color: var(--texte-secondaire);
+    font-size: .8125rem;
+    line-height: 1.6;
+}
+
+/* Composants de saisie Blazor */
+.champ ::deep .form-control {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid #8A9BB0;
+    border-radius: 3px;
+    background: #fff;
+    color: var(--marine);
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: .9375rem;
+    font-weight: 400;
+    line-height: 1.5;
+    transition: border-color .15s ease;
+}
+
+.champ ::deep textarea.form-control {
+    min-height: 170px;
+    resize: vertical;
+    line-height: 1.8;
+}
+
+.champ ::deep .form-control:hover {
+    border-color: var(--marine);
+}
+
+.champ ::deep .form-control:focus {
+    border-color: var(--bleu);
+    outline: 3px solid var(--bleu);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* Validation */
+.champ ::deep .form-control.invalid {
+    border: 2px solid #E5004D;
+}
+
+.champ ::deep .validation-message {
+    color: #B80040;
+    font-size: .8125rem;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+.champ ::deep .validation-message::before {
+    content: "⚠ ";
+}
+
+/* Message de résultat */
+.message {
+    padding: 18px 22px;
+    border: 1px solid var(--bordure);
+    border-left: 4px solid var(--bleu);
+    border-radius: 3px;
+    background: #F2F7FC;
+}
+
+.message p {
+    margin: 0;
+    color: var(--marine);
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* Zone d’actions */
+.barre-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px 28px;
+    border: 1px solid var(--bordure);
+    border-radius: 4px;
+    background: #fff;
+}
+
+.texte-actions {
+    flex: 1 1 260px;
+    margin: 0;
+    color: var(--texte-secondaire);
+    font-size: .8125rem;
+    line-height: 1.7;
+}
+
+/* Bouton principal */
+.bouton-creer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 190px;
+    min-height: 48px;
+    padding: 12px 24px;
+    border: 2px solid var(--marine);
+    border-radius: 3px;
+    background: var(--marine);
+    color: #fff;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: .9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.bouton-creer:hover:not(:disabled) {
+    border-color: var(--bleu);
+    background: var(--bleu);
+}
+
+.bouton-creer:disabled {
+    border-color: #D5DCE4;
+    background: #E8EDF3;
+    color: #4A5B70;
+    cursor: wait;
+}
+
+.bouton-creer:focus-visible,
+.fil a:focus-visible {
+    outline: 3px solid var(--bleu);
+    outline-offset: 4px;
+}
+
+/* Adaptation aux petits écrans */
+@media (max-width: 700px) {
+    .page-creation {
+        padding: 24px 16px 36px;
+    }
+
+    .entete {
+        padding-left: 18px;
+    }
+
+    .carte {
+        padding: 22px;
+    }
+
+    .carte legend {
+        gap: 12px;
+        font-size: 1.75rem;
+    }
+
+    .grille {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .barre-actions {
+        padding: 22px;
+    }
+
+    .bouton-creer {
+        width: 100%;
+    }
+}
+
+/* Préférence de mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+    .bouton-creer,
+    .champ ::deep .form-control {
+        transition: none;
+    }
+}
