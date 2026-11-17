@@ -18,6 +18,8 @@ public partial class Inscription
     public virtual Activite IdActiviteNavigation { get; set; } = null!;
 
     public virtual Citoyen IdCitoyenNavigation { get; set; } = null!;
+    
+    public bool IsVerified { get; set; } = false;
 
     public virtual ICollection<ParticipantInscription> ParticipantInscriptions { get; set; } = new List<ParticipantInscription>();
     //public DateTime? EmailVerifiedAtUtc { get; set; }

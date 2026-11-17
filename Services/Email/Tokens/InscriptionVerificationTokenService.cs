@@ -12,7 +12,6 @@ public class InscriptionVerificationTokenService
     private readonly byte[] _secretKey;
 
     private const int ExpirationHours = 24;
-
     public InscriptionVerificationTokenService(
         IConfiguration configuration)
     {
@@ -29,7 +28,7 @@ public class InscriptionVerificationTokenService
             );
         }
 
-        _secretKey = Encoding.UTF8.GetBytes(secret);
+        _secretKey = Convert.FromBase64String(secret);
 
         if (_secretKey.Length < 32)
         {

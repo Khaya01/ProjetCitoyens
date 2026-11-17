@@ -4,6 +4,7 @@ using ProjetCitoyens.Data;
 using ProjetCitoyens.Models;
 using ProjetCitoyens.DTOs.Inscription;
 using ProjetCitoyens.Services.Email;
+using ProjetCitoyens.Services.Email.Tokens;
 namespace ProjetCitoyens.Services;
 
 public class InscriptionService : IInscriptionService
@@ -265,4 +266,32 @@ public class InscriptionService : IInscriptionService
             );
         }
     }
+
+    public async Task<bool> VerifyInscription(string token)
+{
+    if (!_inscriptionTokenService.TryValidateToken(token, out var payload))
+        return false;
+
+    var inscription = await _db.Inscriptions
+        .FirstOrDefaultAsync(i =>
+            i.Id == payload!.InscriptionId);
+
+    if (inscription == null)
+        return false;
+
+    if (inscription.IsVerified)
+        return false;
+
+    if (!string.Equals(
+        inscription.Responsable.Email,
+        payload.Email,
+        StringComparison.OrdinalIgnoreCase))
+        return false;
+
+    inscription.IsVerified = true;
+
+    await _db.SaveChangesAsync();
+
+    return true;
+}
 }
