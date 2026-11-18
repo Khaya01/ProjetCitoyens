@@ -116,6 +116,10 @@ public async Task SendInscriptionVerificationAsync(
 {
     var subject = "Confirmation de votre inscription à une activité";
 
+    var safeName = System.Net.WebUtility.HtmlEncode(firstName);
+    var safeActivity = System.Net.WebUtility.HtmlEncode(activityName);
+    var safeUrl = System.Net.WebUtility.HtmlEncode(verificationUrl);
+
     var body = $"""
         Bonjour {firstName},
 
@@ -124,7 +128,7 @@ public async Task SendInscriptionVerificationAsync(
         Votre demande d'inscription a bien été reçue.
 
         Pour confirmer votre adresse courriel et valider votre inscription,
-        veuillez cliquer sur le lien suivant :
+        veuillez utiliser le lien suivant :
 
         {verificationUrl}
 
@@ -136,66 +140,108 @@ public async Task SendInscriptionVerificationAsync(
         L'équipe Projet Citoyens
         """;
 
+    var htmlBody = $"""
+        <!DOCTYPE html>
+        <html>
+        <body style="font-family: Arial, sans-serif; color: #333;">
+            <div style="max-width: 600px; margin: auto; padding: 20px;">
+                <h2>Projet Citoyens</h2>
+
+                <p>Bonjour {safeName},</p>
+
+                <p>Merci de vous être inscrit à <strong>{safeActivity}</strong> !</p>
+
+                <p>Votre demande d'inscription a bien été reçue.</p>
+
+                <p>Pour confirmer votre adresse courriel et valider votre inscription :</p>
+
+                <p>
+                    <a href="{safeUrl}"
+                       style="display: inline-block; padding: 12px 20px;
+                              background-color: #0d6efd; color: white;
+                              text-decoration: none; border-radius: 5px;">
+                        Confirmer mon inscription
+                    </a>
+                </p>
+
+                <p>Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :</p>
+
+                <p><a href="{safeUrl}">{safeUrl}</a></p>
+
+                <p>Si vous n'êtes pas à l'origine de cette inscription,
+                vous pouvez ignorer ce message.</p>
+
+                <p>Merci de votre participation.<br/>
+                L'équipe Projet Citoyens</p>
+            </div>
+        </body>
+        </html>
+        """;
+
     await SendEmailAsync(
         email,
         subject,
         body,
-        cancellationToken);
+        cancellationToken,
+        htmlBody);
 }
 
 
 
 
-    private async Task SendEmailAsync(
-        string email,
-        string subject,
-        string body,
-        CancellationToken cancellationToken)
+    
+private async Task SendEmailAsync(
+    string email,
+    string subject,
+    string body,
+    CancellationToken cancellationToken,    
+    string? htmlBody = null)
+{
+    var message = new MimeMessage();
+
+    message.From.Add(new MailboxAddress(
+        _configuration["Email:FromName"],
+        _configuration["Email:FromEmail"]
+    ));
+
+    message.To.Add(MailboxAddress.Parse(email));
+    message.Subject = subject;
+
+    var bodyBuilder = new BodyBuilder
     {
-        var message = new MimeMessage();
+        TextBody = body,
+        HtmlBody = htmlBody ?? System.Net.WebUtility.HtmlEncode(body)
+        .Replace("\n", "<br>")
+    };
 
-        message.From.Add(new MailboxAddress(
-            _configuration["Email:FromName"],
-            _configuration["Email:FromEmail"]
-        ));
+    message.Body = bodyBuilder.ToMessageBody();
 
-        message.To.Add(MailboxAddress.Parse(email));
+    using var smtp = new SmtpClient();
 
-        message.Subject = subject;
+    var host = _configuration["Email:Host"];
+    var port = _configuration.GetValue<int>("Email:Port");
+    var username = _configuration["Email:Username"];
+    var password = _configuration["Email:Password"];
 
-        message.Body = new TextPart("plain")
-        {
-            Text = body
-        };
+    await smtp.ConnectAsync(
+        host,
+        port,
+        SecureSocketOptions.Auto,
+        cancellationToken
+    );
 
-        using var smtp = new SmtpClient();
+    await smtp.AuthenticateAsync(
+        username,
+        password,
+        cancellationToken
+    );
 
-        var host = _configuration["Email:Host"];
-        var port = _configuration.GetValue<int>("Email:Port");
-        var username = _configuration["Email:Username"];
-        var password = _configuration["Email:Password"];
+    await smtp.SendAsync(message, cancellationToken);
 
-        await smtp.ConnectAsync(
-            host,
-            port,
-            SecureSocketOptions.Auto,
-            cancellationToken
-        );
-        Console.WriteLine($"SMTP Host: {host}");
-Console.WriteLine($"SMTP Port: {port}");
-Console.WriteLine($"SMTP Username loaded: {!string.IsNullOrWhiteSpace(username)}");
-Console.WriteLine($"SMTP Password loaded: {!string.IsNullOrWhiteSpace(password)}");
-        await smtp.AuthenticateAsync(
-            username,
-            password,
-            cancellationToken
-        );
+    await smtp.DisconnectAsync(
+        true,
+        cancellationToken
+    );
+}
 
-        await smtp.SendAsync(message, cancellationToken);
-
-        await smtp.DisconnectAsync(
-            true,
-            cancellationToken
-        );
-    }
 }

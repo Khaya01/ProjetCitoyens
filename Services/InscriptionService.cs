@@ -269,28 +269,61 @@ public class InscriptionService : IInscriptionService
 
     public async Task<bool> VerifyInscription(string token)
 {
+    // 1. Validate token signature and expiration
     if (!_inscriptionTokenService.TryValidateToken(token, out var payload))
+    {
+        Console.WriteLine("[VERIFY] Token invalid, expired, or signature mismatch.");
         return false;
+    }
 
+    Console.WriteLine($"[VERIFY] Token valid. Inscription ID: {payload!.InscriptionId}");
+    Console.WriteLine($"[VERIFY] Token email: {payload.Email}");
+
+    // 2. Load inscription AND its citizen
     var inscription = await _db.Inscriptions
-        .FirstOrDefaultAsync(i =>
-            i.Id == payload!.InscriptionId);
+        .Include(i => i.IdCitoyenNavigation)
+        .FirstOrDefaultAsync(i => i.Id == payload.InscriptionId);
 
     if (inscription == null)
+    {
+        Console.WriteLine("[VERIFY] Inscription not found.");
         return false;
+    }
 
-    if (inscription.IsVerified)
+    Console.WriteLine($"[VERIFY] Inscription found. Status: {inscription.Statut}");
+
+    // 3. Check current status
+    if (inscription.Statut != StatutInscription.EnAttente)
+    {
+        Console.WriteLine("[VERIFY] Inscription is not pending.");
         return false;
+    }
 
+    // 4. Check citizen navigation
+    if (inscription.IdCitoyenNavigation == null)
+    {
+        Console.WriteLine("[VERIFY] Citizen navigation is null.");
+        return false;
+    }
+
+    // 5. Compare emails
     if (!string.Equals(
-        inscription.Responsable.Email,
+        inscription.IdCitoyenNavigation.Courriel,
         payload.Email,
         StringComparison.OrdinalIgnoreCase))
+    {
+        Console.WriteLine("[VERIFY] Email mismatch.");
+        Console.WriteLine($"[VERIFY] Database email: {inscription.IdCitoyenNavigation.Courriel}");
+        Console.WriteLine($"[VERIFY] Token email: {payload.Email}");
         return false;
+    }
 
-    inscription.IsVerified = true;
+    // 6. Confirm inscription
+    inscription.Statut = StatutInscription.Confirmee;
 
     await _db.SaveChangesAsync();
+
+    Console.WriteLine("[VERIFY] Inscription successfully confirmed.");
 
     return true;
 }

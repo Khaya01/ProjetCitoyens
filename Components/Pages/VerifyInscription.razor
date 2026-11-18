@@ -1,9 +1,8 @@
 @page "/verify-inscription"
+@rendermode InteractiveServer
 @using ProjetCitoyens.Services
 @using ProjetCitoyens.Services.Email.Tokens
-@inject IInscriptionVerificationTokenService TokenService
 @inject IInscriptionService InscriptionService
-@inject NavigationManager Navigation
 
 <PageTitle>Vérification de votre inscription</PageTitle>
 
@@ -11,11 +10,21 @@
     <div class="card shadow-sm mx-auto" style="max-width: 550px;">
         <div class="card-body text-center p-5">
 
-            @if (_loading)
+           @if (_loading)
 {
     <p>Chargement...</p>
 }
-else if (!_success && !_failed)
+else if (_success)
+{
+    <h3 class="text-success">Inscription confirmée !</h3>
+    <p>Votre adresse courriel a été vérifiée et votre inscription est maintenant confirmée.</p>
+}
+else if (_failed)
+{
+    <h3 class="text-danger">Échec de la vérification</h3>
+    <p>@_errorMessage</p>
+}
+else
 {
     <h3>Confirmez votre adresse courriel</h3>
 
@@ -35,23 +44,51 @@ else if (!_success && !_failed)
     private bool _failed;
     private bool _loading = true;
     private bool _success;
-    
     private string _errorMessage = "";
+
     [SupplyParameterFromQuery(Name = "token")]
     public string? Token { get; set; }
-private async Task ConfirmEmail()
-{
-    _loading = true;
 
-    _success = await InscriptionService.VerifyInscription(Token!);
-
-    if (!_success)
+    protected override void OnParametersSet()
     {
-        _failed = true;
-        _errorMessage =
-            "Ce lien est invalide, expiré ou déjà utilisé.";
+        _failed = string.IsNullOrWhiteSpace(Token);
+        _loading = false;
+
+        if (_failed)
+            _errorMessage = "Le lien de vérification est invalide.";
     }
 
-    _loading = false;
+    private async Task ConfirmEmail()
+    {
+        if (string.IsNullOrWhiteSpace(Token))
+        {
+            _failed = true;
+            _errorMessage = "Le lien de vérification est invalide.";
+            return;
+        }
+
+        _loading = true;
+        _failed = false;
+
+        try
+        {
+            _success = await InscriptionService.VerifyInscription(Token);
+
+            if (!_success)
+            {
+                _failed = true;
+                _errorMessage = "Ce lien est invalide, expiré ou déjà utilisé.";
+            }
+        }
+        catch (Exception)
+        {
+            _failed = true;
+            _errorMessage = "Une erreur est survenue lors de la vérification.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
 }
 }
