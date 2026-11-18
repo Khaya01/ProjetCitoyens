@@ -1,0 +1,116 @@
+@page "/admin/demandes"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authorization
+@using ProjetCitoyens.Models
+@using ProjetCitoyens.Security
+@using ProjetCitoyens.Services.Activities
+
+@inject IActivityApprovalService Approval
+
+@attribute [Authorize(Policy = Policies.PeutApprouver)]
+
+<PageTitle>Demandes d'activités – v3r.net</PageTitle>
+
+<nav class="fil" aria-label="Fil d'Ariane">
+    <a href="/admin">Dashboard</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Demandes d'activités</span>
+</nav>
+
+<h1>Demandes d'activités en attente</h1>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <p class="message" role="status"><strong>@message</strong></p>
+}
+
+@if (demandes == null)
+{
+    <p role="status">Chargement...</p>
+}
+else if (!demandes.Any())
+{
+    <p role="status">Aucune demande en attente.</p>
+}
+else
+{
+    <table>
+        <caption>Demandes à traiter</caption>
+        <thead>
+            <tr>
+                <th scope="col">Activité</th>
+                <th scope="col">Demandeur</th>
+                <th scope="col">Date</th>
+                <th scope="col">Places</th>
+                <th scope="col">Lieu</th>
+                <th scope="col">Description</th>
+                <th scope="col">Décision</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in demandes)
+            {
+                <tr>
+                    <th scope="row">@d.ActivityName</th>
+                    <td>@d.UserFirstName @d.UserName<br /><a href="mailto:@d.Email">@d.Email</a></td>
+                    <td>@d.ActivityDate.ToString("yyyy-MM-dd")</td>
+                    <td>@d.ActivityPlaces</td>
+                    <td>@d.Location</td>
+                    <td>@d.ActivityDescription</td>
+                    <td>
+                        <label for="@($"raison-{d.Id}")">Raison du refus (facultatif)</label>
+                        <input id="@($"raison-{d.Id}")" type="text"
+                               @onchange="e => raisons[d.Id] = e.Value?.ToString() ?? string.Empty" />
+
+                        <button type="button" @onclick="() => Approuver(d.Id)">Approuver</button>
+                        <button type="button" @onclick="() => Refuser(d.Id)">Refuser</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+    private List<ActivityRequest>? demandes;
+    private readonly Dictionary<int, string> raisons = new();
+    private string? message;
+
+    protected override async Task OnInitializedAsync() =>
+        demandes = await Approval.GetPendingAsync();
+
+    // Revalidation côté serveur : même si le bouton est affiché, on revérifie le rôle
+    private async Task<string?> ObtenirReviseurAsync()
+    {
+        var user = (await AuthState).User;
+        bool autorise = user.IsInRole(Roles.Moderateur)
+                     || user.IsInRole(Roles.Gestionnaire)
+                     || user.IsInRole(Roles.SuperAdmin);
+        return autorise ? user.Identity?.Name : null;
+    }
+
+    private async Task Approuver(int id)
+    {
+        var reviseur = await ObtenirReviseurAsync();
+        if (reviseur is null) { message = "Action non autorisée."; return; }
+
+        var (_, msg) = await Approval.ApproveAsync(id, reviseur);
+        message = msg;
+        demandes = await Approval.GetPendingAsync();
+    }
+
+    private async Task Refuser(int id)
+    {
+        var reviseur = await ObtenirReviseurAsync();
+        if (reviseur is null) { message = "Action non autorisée."; return; }
+
+        raisons.TryGetValue(id, out var raison);
+        var (_, msg) = await Approval.RejectAsync(id, reviseur, raison);
+        message = msg;
+        demandes = await Approval.GetPendingAsync();
+    }
+}
