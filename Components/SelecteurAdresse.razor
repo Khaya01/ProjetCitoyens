@@ -8,11 +8,15 @@
     <div class="recherche-ligne">
         @* form="hors-formulaire" detaches this input from the parent <EditForm>,
            so pressing Enter searches instead of submitting the whole activity form. *@
-        <input id="recherche-adresse" type="search" class="form-control"
-               form="hors-formulaire" autocomplete="off"
-               placeholder="Ex. : 1425 Place de l'Hôtel-de-Ville"
-               @bind="_terme" @bind:event="oninput" @onkeydown="OnKeyDown"
-               aria-describedby="aide-recherche" />
+        <input id="recherche-adresse"
+       type="search"
+       class="form-control"
+       autocomplete="off"
+       placeholder="Ex. : 1425 Place de l'Hôtel-de-Ville"
+       @bind="_terme"
+       @bind:event="oninput"
+       @bind:after="AdresseModifiee"
+       aria-describedby="aide-recherche" />
         <button type="button" class="btn" @onclick="RechercherAsync" disabled="@_enCours">
             @(_enCours ? "Recherche..." : "Rechercher")
         </button>
@@ -31,7 +35,11 @@
             @foreach (var r in _resultats)
             {
                 var choix = r;
-                <li><button type="button" @onclick="() => ChoisirAsync(choix)">@r.NomAffiche</button></li>
+                <li>
+                    <button type="button" @onclick="() => ChoisirAsync(choix)">
+                        @r.NomAffiche
+                    </button>
+                </li>
             }
         </ul>
     }
@@ -48,6 +56,8 @@
     [Parameter] public double? Longitude { get; set; }
     // Parent receives the chosen result and stores Location + coordinates itself.
     [Parameter] public EventCallback<GeoResultat> OnChoisi { get; set; }
+
+    [Parameter] public EventCallback OnSelectionInvalidee { get; set; }
 
     private string _terme = "";
     private string? _dernierParam;
@@ -94,5 +104,12 @@
         _terme = r.NomAffiche;
         _resultats.Clear();
         await OnChoisi.InvokeAsync(r);
+    }
+
+    private async Task AdresseModifiee()
+    {
+        _resultats.Clear();
+        _erreur = null;
+        await OnSelectionInvalidee.InvokeAsync();
     }
 }

@@ -103,10 +103,12 @@
                     </div>
 
                     <div class="champ large">
-                        <SelecteurAdresse Adresse="@formulaire.Lieu"
+                        <SelecteurAdresse
+                            Adresse="@formulaire.Lieu"
                             Latitude="@formulaire.Latitude"
                             Longitude="@formulaire.Longitude"
-                            OnChoisi="LieuChoisi" />
+                            OnChoisi="LieuChoisi"
+                            OnSelectionInvalidee="SelectionInvalidee" />
                         <ValidationMessage For="@(() => formulaire.Lieu)" />
                     </div>
 
@@ -238,5 +240,11 @@
         formulaire.Lieu = r.NomAffiche;      // the view model uses "Lieu", not "Location"
         formulaire.Latitude = r.Latitude;
         formulaire.Longitude = r.Longitude;
+    }
+
+    private void SelectionInvalidee()
+    {
+        formulaire.Latitude = null;
+        formulaire.Longitude = null;
     }
 }
