@@ -358,3 +358,10 @@
     .detail-body{ padding:24px 22px; }
     .detail-side{ padding:24px 22px; }
 }
+
+.carte-leaflet { width: 100%; border-radius: 8px; isolation: isolate; } /* isolate: keeps Leaflet's z-index below your header dropdown */
+.recherche-ligne { display: flex; gap: .5rem; }
+.recherche-ligne .form-control { flex: 1; }
+.resultats-adresse { list-style: none; margin: .5rem 0; padding: 0; border: 1px solid #ccc; border-radius: 6px; }
+.resultats-adresse button { width: 100%; text-align: left; padding: .6rem .8rem; background: none; border: 0; cursor: pointer; }
+.resultats-adresse button:hover, .resultats-adresse button:focus-visible { background: #eef4fb; }

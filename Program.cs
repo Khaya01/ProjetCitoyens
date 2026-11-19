@@ -56,6 +56,13 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddScoped<SQLService>();
 
+// Nominatim requires an identifying User-Agent, or it may block the requests.
+builder.Services.AddHttpClient<IGeocodingService, NominatimGeocodingService>(c =>
+{
+    c.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("ProjetCitoyensTR/1.0 (ton.courriel@cegeptr.qc.ca)");
+});
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

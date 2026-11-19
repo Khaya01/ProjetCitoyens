@@ -102,13 +102,11 @@
                         <ValidationMessage For="@(() => formulaire.DateHeure)" />
                     </div>
 
-                    <div class="champ">
-                        <label for="lieu">Lieu</label>
-
-                        <InputText id="lieu"
-                                   class="form-control"
-                                   @bind-Value="formulaire.Lieu" />
-
+                    <div class="champ large">
+                        <SelecteurAdresse Adresse="@formulaire.Lieu"
+                            Latitude="@formulaire.Latitude"
+                            Longitude="@formulaire.Longitude"
+                            OnChoisi="LieuChoisi" />
                         <ValidationMessage For="@(() => formulaire.Lieu)" />
                     </div>
 
@@ -190,7 +188,14 @@
 
         if (formulaire.DateHeure <= DateTime.Now.AddHours(24))
         {
-            message = "L’activité doit commencer dans plus de 24 heures.";
+            message = "L'activité doit commencer dans plus de 24 heures.";
+            return;
+        }
+
+        // The pin comes only from the address search, so we check it was done
+        if (formulaire.Latitude is null || formulaire.Longitude is null)
+        {
+            message = "Veuillez rechercher l'adresse et sélectionner un résultat dans la liste.";
             return;
         }
 
@@ -204,6 +209,8 @@
                 Description = formulaire.Description.Trim(),
                 DateHeure = formulaire.DateHeure.GetValueOrDefault(),
                 Location = formulaire.Lieu.Trim(),
+                Latitude = formulaire.Latitude,
+                Longitude = formulaire.Longitude,
                 CapaciteMax = formulaire.CapaciteMax.GetValueOrDefault(),
                 Image = string.IsNullOrWhiteSpace(formulaire.Image)
                     ? null
@@ -213,17 +220,23 @@
             Activite activiteCreee = await ActiviteService.CreerAsync(activite);
 
             message = $"Activité créée avec succès. Identifiant : {activiteCreee.Id}";
-
             formulaire = new();
         }
         catch (Exception)
         {
-            message =
-                "Une erreur est survenue pendant la création de l’activité.";
+            message = "Une erreur est survenue pendant la création de l'activité.";
         }
         finally
         {
             enregistrement = false;
         }
+    }
+
+    // Store the chosen address and its coordinates in the form model
+    private void LieuChoisi(GeoResultat r)
+    {
+        formulaire.Lieu = r.NomAffiche;      // the view model uses "Lieu", not "Location"
+        formulaire.Latitude = r.Latitude;
+        formulaire.Longitude = r.Longitude;
     }
 }

@@ -17,9 +17,8 @@ public partial class ActivityRequest
 
     public DateTime ActivityDate { get; set; }
     public int ActivityPlaces { get; set; }
-    public string ActivityImage { get; set; }
-    public string ActivityDescription { get; set; }
-
+    public string? ActivityImage { get; set; }               
+    public string ActivityDescription { get; set; } = null!;
     public string? Location { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }

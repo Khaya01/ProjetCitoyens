@@ -1,0 +1,34 @@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<div id="@_id" class="carte-leaflet" style="height:@(Hauteur)px"
+     role="region" aria-label="@($"Carte : {Libelle}")"></div>
+
+@code {
+    [Parameter, EditorRequired] public double Latitude { get; set; }
+    [Parameter, EditorRequired] public double Longitude { get; set; }
+    [Parameter] public string? Libelle { get; set; }
+    [Parameter] public int Hauteur { get; set; } = 260;
+
+    // Unique id so several maps can exist on one page
+    private readonly string _id = $"carte-{Guid.NewGuid():N}";
+    private double? _derniereLat, _derniereLon;
+
+    // JS can only run after the <div> exists in the DOM, hence OnAfterRender.
+    // We redraw only on first render or when the coordinates changed.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender || Latitude != _derniereLat || Longitude != _derniereLon)
+        {
+            _derniereLat = Latitude;
+            _derniereLon = Longitude;
+            await JS.InvokeVoidAsync("carteLeaflet.afficher", _id, Latitude, Longitude, Libelle);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await JS.InvokeVoidAsync("carteLeaflet.detruire", _id); }
+        catch (JSDisconnectedException) { /* circuit already closed, nothing to clean */ }
+    }
+}

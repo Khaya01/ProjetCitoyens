@@ -1,0 +1,98 @@
+@inject IGeocodingService Geocoding
+@using ProjetCitoyens.Services
+@using Microsoft.AspNetCore.Components.Web
+
+<div class="selecteur-adresse">
+    <label for="recherche-adresse">Adresse du lieu</label>
+
+    <div class="recherche-ligne">
+        @* form="hors-formulaire" detaches this input from the parent <EditForm>,
+           so pressing Enter searches instead of submitting the whole activity form. *@
+        <input id="recherche-adresse" type="search" class="form-control"
+               form="hors-formulaire" autocomplete="off"
+               placeholder="Ex. : 1425 Place de l'Hôtel-de-Ville"
+               @bind="_terme" @bind:event="oninput" @onkeydown="OnKeyDown"
+               aria-describedby="aide-recherche" />
+        <button type="button" class="btn" @onclick="RechercherAsync" disabled="@_enCours">
+            @(_enCours ? "Recherche..." : "Rechercher")
+        </button>
+    </div>
+    <p id="aide-recherche" class="aide">
+        Écrivez l'adresse ou le nom du lieu, puis choisissez le bon résultat dans la liste.
+    </p>
+
+    <div role="status" aria-live="polite">
+        @if (!string.IsNullOrEmpty(_erreur)) { <p class="text-danger">@_erreur</p> }
+    </div>
+
+    @if (_resultats.Count > 0)
+    {
+        <ul class="resultats-adresse">
+            @foreach (var r in _resultats)
+            {
+                var choix = r;
+                <li><button type="button" @onclick="() => ChoisirAsync(choix)">@r.NomAffiche</button></li>
+            }
+        </ul>
+    }
+
+    @if (Latitude is double lat && Longitude is double lon)
+    {
+        <CarteLeaflet Latitude="lat" Longitude="lon" Libelle="@Adresse" />
+    }
+</div>
+
+@code {
+    [Parameter] public string? Adresse { get; set; }
+    [Parameter] public double? Latitude { get; set; }
+    [Parameter] public double? Longitude { get; set; }
+    // Parent receives the chosen result and stores Location + coordinates itself.
+    [Parameter] public EventCallback<GeoResultat> OnChoisi { get; set; }
+
+    private string _terme = "";
+    private string? _dernierParam;
+    private string? _erreur;
+    private bool _enCours;
+    private List<GeoResultat> _resultats = new();
+
+    // Keep the text box in sync when the parent changes Adresse (edit page load, form reset).
+    protected override void OnParametersSet()
+    {
+        if (Adresse != _dernierParam)
+        {
+            _terme = Adresse ?? "";
+            _dernierParam = Adresse;
+        }
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await RechercherAsync();
+    }
+
+    private async Task RechercherAsync()
+    {
+        _erreur = null;
+        _resultats.Clear();
+        if (string.IsNullOrWhiteSpace(_terme)) { _erreur = "Veuillez saisir une adresse."; return; }
+
+        _enCours = true;
+        try
+        {
+            _resultats = await Geocoding.RechercherAsync(_terme);
+            if (_resultats.Count == 0) _erreur = "Aucun résultat. Essayez d'ajouter le numéro civique ou la ville.";
+        }
+        catch (HttpRequestException)
+        {
+            _erreur = "Le service de cartographie est indisponible. Réessayez dans un instant.";
+        }
+        finally { _enCours = false; }
+    }
+
+    private async Task ChoisirAsync(GeoResultat r)
+    {
+        _terme = r.NomAffiche;
+        _resultats.Clear();
+        await OnChoisi.InvokeAsync(r);
+    }
+}
