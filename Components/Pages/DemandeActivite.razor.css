@@ -452,3 +452,109 @@
         transition: none !important;
     }
 }
+
+/* ===== EN UN COUP D'ŒIL ===== */
+.apercu {
+    margin: 32px 0 28px;
+}
+
+.apercu-titre,
+.inclus-titre {
+    font-family: 'Alumni Sans', sans-serif;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.apercu-titre {
+    margin: 0 0 16px;
+    font-size: 1.75rem;
+}
+
+.inclus-titre {
+    margin: 0 0 12px;
+    font-size: 1.375rem;
+}
+
+.apercu-grille {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.apercu-tuile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 18px 12px;
+    border-radius: 4px;
+    background: #F4F5F3;
+    text-align: center;
+}
+
+.apercu-icone {
+    color: var(--blue);
+    margin-bottom: 4px;
+}
+
+.apercu-tuile strong {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.2;
+}
+
+.apercu-tuile span {
+    font-family: 'Poppins', sans-serif;
+    font-size: .8125rem;
+    font-weight: 300;
+    color: var(--muted);
+}
+
+/* ===== INCLUS (PASTILLES) ===== */
+.inclus {
+    margin-bottom: 28px;
+}
+
+.inclus-liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.inclus-pastille {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 20px;
+    background: rgba(46, 160, 90, .12);
+    color: var(--navy);
+    font-family: 'Poppins', sans-serif;
+    font-size: .875rem;
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+.inclus-pastille svg {
+    flex-shrink: 0;
+    color: #2EA05A;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 780px) {
+    .apercu-grille {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .apercu-titre {
+        font-size: 1.5rem;
+    }
+}

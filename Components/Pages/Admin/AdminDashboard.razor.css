@@ -230,3 +230,17 @@ tbody tr:hover {
         font-size: 2.5rem;
     }
 }
+.badge.badge-ouverte {
+    background-color: #E5F4E9;
+    color: #1E492D;
+}
+
+.badge.badge-passee {
+    background-color: #FFF1BF;
+    color: #664D03;
+}
+
+.badge.badge-complet {
+    background-color: #FDE7EC;
+    color: #9D163D;
+}

@@ -251,6 +251,18 @@
     transition:transform .15s ease, box-shadow .15s ease;
 }
 
+.activity-card .activity-mobile-date {
+    display: none;
+}
+
+.activity-card {
+    justify-content: flex-start;
+    align-content: start;
+}
+
+.activity-card .activity-description {
+    margin-top: 0;
+}
 .activity-card-link:hover,
 .activity-card-link:focus-visible{
     transform:translateY(-3px);
@@ -864,7 +876,12 @@
 /* Image et date mobile masquées sur ordinateur */
 .activity-card-image,
 .activity-mobile-date {
-    display: none;
+ display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 6px;
+    margin-bottom: 14px;
 }
 
 /* Cartes sur téléphone */
@@ -908,11 +925,10 @@
     }
 
     .activity-card-image img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     }
 
     /* Si aucune image n'est enregistrée */
@@ -982,5 +998,90 @@
     width: 24px;
     height: 24px;
     color: var(--blue);
+}
+
+.activity-card-image .activity-image-placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+}
+
+/* ===== IMAGE DES TUILES : cadrage centré, tous écrans ===== */
+.activity-card-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+}
+
+.activity-card-image .activity-image-placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+}
+
+/* ===== IMAGE DES TUILES : ordinateur (781 px et plus) ===== */
+@media (min-width: 781px) {
+
+    /* Image de bord à bord en haut de la tuile
+       (les marges négatives annulent le padding de 22 px) */
+    .card.activity-card .activity-card-image {
+        display: block;
+        width: calc(100% + 44px);
+        margin: -22px -22px 16px;
+        aspect-ratio: 16 / 9;
+        border-radius: 0;
+        overflow: hidden;
+        background: rgba(255, 255, 255, .15);
+        box-shadow: none;
+    }
+
+    .card.activity-card .activity-image-placeholder {
+        font-family: 'Poppins', sans-serif;
+        font-size: 13px;
+        color: #fff;
+    }
+
+    /* L'image occupe la place de l'icône : plus besoin de pousser le titre */
+    .card.activity-card h3 {
+        margin-top: 0;
+    }
+}
+
+.home-demande-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 16px;
+    padding: 12px 20px;
+    border-radius: 4px;
+    background: var(--blue, #0076D5);
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.home-demande-btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.home-demande-btn:hover {
+    background: var(--navy, #0C2440);
+    color: #fff;
+}
+
+.home-demande-btn:focus-visible {
+    outline: 2px solid var(--navy, #0C2440);
+    outline-offset: 3px;
 }
 
