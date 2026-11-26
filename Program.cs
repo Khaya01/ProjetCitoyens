@@ -40,7 +40,9 @@ builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>(
 builder.Services.AddScoped<IActivityRequestService, ActivityService>();
 builder.Services.AddScoped<ContactFormVM>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ActivityReminderService>();
 
+builder.Services.AddHostedService<ActivityReminderWorker>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("DefaultConnection"),

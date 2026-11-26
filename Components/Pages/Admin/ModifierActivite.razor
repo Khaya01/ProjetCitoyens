@@ -17,7 +17,7 @@
 
     <nav class="fil" aria-label="Fil d'Ariane">
         <a href="/admin">Dashboard</a>
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true">&nbsp;&nbsp;</span>
         <span aria-current="page">Modifier une activité</span>
     </nav>
 
@@ -30,6 +30,7 @@
         }
     </div>
 
+
     @if (activite == null)
     {
         @if (string.IsNullOrEmpty(message))
@@ -39,11 +40,23 @@
     }
     else
     {
+
+         
+            var maintenantAuQuebec = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
+                DateTimeOffset.UtcNow, "America/Toronto").DateTime;
+
+            var placesRestantes = ActiviteService.CalculerPlacesRestantes(activite);
+
+            var statutTexte = activite.DateHeure <= maintenantAuQuebec
+                ? "Passée"
+                : placesRestantes <= 0 ? "Complet" : "Ouverte";
+    
         <EditForm Model="activite"
                   OnValidSubmit="Modifier"
                   class="formulaire">
 
             <DataAnnotationsValidator />
+
 
             <fieldset class="carte">
                 <legend>Informations générales</legend>
@@ -119,12 +132,14 @@
                     </div>
 
                     <div class="champ">
-                        <label for="statut">Statut</label>
+                        <label for="statut">Statut </label>
 
-                        <InputText id="statut"
-                                   @bind-Value="activite.Statut" />
+                        <input id="statut"
+                               type="text"
+                               value="@statutTexte"
+                               disabled />
 
-                        <ValidationMessage For="() => activite.Statut" />
+                        <small>Le statut dépend de la date et des places restantes.</small>
                     </div>
                 </div>
             </fieldset>
@@ -223,7 +238,7 @@ private async Task Modifier()
         return;
 
     activite.Location = resultat.NomAffiche;
-    activite.Latitude = resultat.Latitude;
-    activite.Longitude = resultat.Longitude;
+    activite.Latitude = (decimal?)resultat.Latitude;
+    activite.Longitude = (decimal?)resultat.Longitude;
 }   
 }

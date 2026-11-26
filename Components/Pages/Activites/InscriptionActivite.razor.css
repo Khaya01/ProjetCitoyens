@@ -424,6 +424,10 @@
     text-underline-offset: 3px;
 }
 
+.summary {
+    --vert-accent: #6FCF97;
+}
+
 .summary-map-link:focus-visible {
     outline: 2px solid var(--lightblue);
     outline-offset: 4px;
@@ -462,4 +466,218 @@
     .form-panel{ padding:26px 22px; }
     .field-row{ grid-template-columns:1fr; gap:0; }
     .btn-row{ flex-direction:column; }
+}
+
+
+.page-outer {
+    border-top: 16px solid #F4F5F3;
+    font-family: 'Poppins', sans-serif;
+}
+
+.page-head h1,
+.form-panel .form-title {
+    font-family: 'Alumni Sans', sans-serif;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.form-panel .form-title {
+    margin: 0 0 6px;
+    font-size: 22px;
+}
+
+.summary .srow {
+    border-top: 1px solid rgba(255, 255, 255, .14);
+}
+
+.btn-row .btn-solid {
+    flex: 1 1 auto;
+}
+
+.btn-row .btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+.a11y-note p {
+    margin: 0;
+}
+
+.summary {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.summary .tag {
+    align-self: flex-start;
+}
+
+.summary #titre-resume {
+    max-width: 22ch;
+    margin: 0 0 22px;
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    line-height: 1.02;
+    overflow-wrap: anywhere;
+}
+
+.summary-about {
+    position: relative;
+    margin-bottom: 22px;
+}
+
+.summary-about h3 {
+    margin: 0 0 7px;
+    color: #fff;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.summary-about p {
+    margin: 0;
+    color: #D3E0EE;
+    font-size: .875rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.summary .srow {
+    align-items: center;
+    gap: 14px;
+}
+
+.summary .srow .ic {
+    border: 1px solid rgba(111, 207, 151, .3);
+    background: rgba(111, 207, 151, .15);
+}
+
+.summary .srow .ic svg {
+    color: var(--vert-accent, #6FCF97);
+}
+
+.summary-invitation {
+    margin-top: auto;
+    padding-top: 24px;
+}
+
+.summary-invitation p {
+    margin: 0;
+    padding: 14px 16px;
+    border-left: 3px solid var(--lightblue, #78C6E0);
+    background: rgba(120, 198, 224, .09);
+    color: #E2EDF7;
+    font-size: .875rem;
+    line-height: 1.6;
+}
+
+.field ::deep .validation-message {
+    margin-top: 6px;
+    color: var(--red, #B3003B);
+    font-size: .8125rem;
+    font-weight: 500;
+}
+
+.field ::deep input.invalid {
+    border-color: var(--red, #B3003B);
+}
+
+.form-panel .add-participant {
+    margin-bottom: 16px;
+    padding: 9px 14px;
+    font-size: .8125rem;
+}
+
+.form-panel .btn-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.form-panel .btn-row .btn-solid {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 100%;
+    padding: 11px 18px;
+    font-size: .875rem;
+}
+
+.summary-steps,
+.summary-bring {
+    position: relative;
+    z-index: 2;
+    margin-top: 8px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, .14);
+}
+
+.summary-steps h3,
+.summary-bring h3 {
+    margin: 0 0 16px;
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.steps-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.steps-list li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    color: #D3E0EE;
+    font-size: .8125rem;
+    line-height: 1.4;
+}
+
+.step-ic {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(111, 207, 151, .3);
+    background: rgba(111, 207, 151, .15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-ic svg {
+    color: #6FCF97;
+}
+
+.bring-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bring-list li {
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .1);
+    color: #E2EDF7;
+    font-size: .8125rem;
+    line-height: 1.3;
+}
+
+@media (max-width: 480px) {
+    .steps-list {
+        grid-template-columns: 1fr;
+    }
+
+    .steps-list li {
+        flex-direction: row;
+        text-align: left;
+    }
 }

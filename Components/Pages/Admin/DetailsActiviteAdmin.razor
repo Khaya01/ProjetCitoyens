@@ -291,7 +291,7 @@
         }
 
         nombreInscrits = activite?.Inscriptions.Count(
-            i => i.Statut == StatutInscription.Confirmee) ?? 0;
+            i => i.Statut == StatutInscription.Confirmee.ToString()) ?? 0;
 
         placesRestantes = activite != null
             ? ActiviteService.CalculerPlacesRestantes(activite)

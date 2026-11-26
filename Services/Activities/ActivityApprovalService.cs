@@ -19,7 +19,7 @@ public class ActivityApprovalService : IActivityApprovalService
     // Demandes dont le courriel est vérifié et qui attendent une décision
     public Task<List<ActivityRequest>> GetPendingAsync() =>
         _db.ActivityRequests
-            .Where(r => r.Status == ActivityRequestStatus.AwaitingAdminApproval)
+            .Where(r => r.Status == ActivityRequestStatus.AwaitingAdminApproval.ToString())
             .OrderBy(r => r.CreatedAtUtc)
             .ToListAsync();
 
@@ -30,7 +30,7 @@ public class ActivityApprovalService : IActivityApprovalService
             return (false, "Demande introuvable.");
 
         // Protège contre un double traitement (deux modérateurs en même temps)
-        if (request.Status != ActivityRequestStatus.AwaitingAdminApproval)
+        if (request.Status != ActivityRequestStatus.AwaitingAdminApproval.ToString())
             return (false, "Cette demande a déjà été traitée.");
 
         if (await _db.Activites.AnyAsync(a => a.Titre == request.ActivityName))
@@ -52,7 +52,7 @@ public class ActivityApprovalService : IActivityApprovalService
         _db.Activites.Add(activite);
 
         // Traçabilité exigée par la matrice RBAC : qui, quand
-        request.Status = ActivityRequestStatus.Approved;
+        request.Status = ActivityRequestStatus.Approved.ToString();
         request.ReviewedByUserId = reviewer;
         request.ReviewedAtUtc = DateTime.UtcNow;
 
@@ -67,10 +67,10 @@ public class ActivityApprovalService : IActivityApprovalService
         if (request is null)
             return (false, "Demande introuvable.");
 
-        if (request.Status != ActivityRequestStatus.AwaitingAdminApproval)
+        if (request.Status != ActivityRequestStatus.AwaitingAdminApproval.ToString())
             return (false, "Cette demande a déjà été traitée.");
 
-        request.Status = ActivityRequestStatus.Rejected;
+        request.Status = ActivityRequestStatus.Rejected.ToString();
         request.RejectionReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
         request.ReviewedByUserId = reviewer;
         request.ReviewedAtUtc = DateTime.UtcNow;

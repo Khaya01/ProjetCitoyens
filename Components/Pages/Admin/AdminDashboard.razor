@@ -11,7 +11,7 @@
 
 @attribute [Authorize]
 
-<PageTitle>Tableau de bord Admin – v3r.net</PageTitle>
+<PageTitle>Tableau de bord Admin - v3r.net</PageTitle>
 
 <div class="entete">
     <div>
@@ -50,13 +50,28 @@ else
                 </thead>
 
                 <tbody>
+                @{
+                    var maintenantAuQuebec = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
+                        DateTimeOffset.UtcNow, "America/Toronto").DateTime;
+                }
                     @foreach (var activite in activites)
                     {
                         var inscrits = activite.Inscriptions.Count(i =>
-                            i.Statut == StatutInscription.Confirmee);
+                            i.Statut == StatutInscription.Confirmee.ToString());
                         var pourcentage = activite.CapaciteMax > 0
                             ? Math.Min(100, inscrits * 100 / activite.CapaciteMax)
                             : 0;
+
+
+                        var placesRestantes = ActiviteService.CalculerPlacesRestantes(activite);
+                        var estPassee = activite.DateHeure <= maintenantAuQuebec;
+
+                        var (statutTexte, statutClasse) = (estPassee, placesRestantes <= 0) switch
+                        {
+                            (true, _) => ("Passée", "badge-passee"),
+                            (false, true) => ("Complet", "badge-complet"),
+                            _ => ("Ouverte", "badge-ouverte")
+                        };
 
                         <tr>
                             <th scope="row">@activite.Id</th>
@@ -67,36 +82,38 @@ else
                             <td class="num">@inscrits</td>
                             <td class="num">
                                 <div class="places">
-                                    <span>@ActiviteService.CalculerPlacesRestantes(activite)</span>
+                                    <span>@placesRestantes</span>
                                     <span class="jauge" aria-hidden="true"><i style="width:@(pourcentage)%"></i></span>
                                 </div>
                             </td>
-                            <td><span class="badge">@activite.Statut</span></td>
                             <td>
-                               <div class="actions">
-                                    <a class="action-icon"
-                                       href="@($"/admin/details-activite/{activite.Id}")"
-                                       title="Détails et inscrits"
-                                       aria-label="@($"Voir les détails et les inscrits de {activite.Titre}")">
-                                        <span aria-hidden="true">☰</span>
-                                    </a>
-                                    <a class="action-icon"
-                                       href="@($"/admin/modifier-activite/{activite.Id}")"
-                                       title="Gérer l’activité"
-                                       aria-label="@($"Gérer l’activité {activite.Titre}")">
-                                        <span aria-hidden="true">✏️</span>
-                                    </a>
-
-                                    <button class="action-icon action-delete"
-                                            type="button"
-                                            title="Supprimer l’activité"
-                                            aria-label="@($"Supprimer l’activité {activite.Titre}")"
-                                            @onclick="() => Supprimer(activite.Id)">
-                                        <span aria-hidden="true">🗑️</span>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+            <span class="badge @statutClasse">@statutTexte</span>
+        </td>
+        <td>
+            <div class="actions">
+                <a class="action-icon"
+                   href="@($"/admin/details-activite/{activite.Id}")"
+                   title="Détails et inscrits"
+                   aria-label="@($"Voir les détails et les inscrits de {activite.Titre}")">
+                    <span aria-hidden="true">☰</span>
+                </a>
+                <a class="action-icon"
+                   href="@($"/admin/modifier-activite/{activite.Id}")"
+                   title="Gérer l’activité"
+                   aria-label="@($"Gérer l’activité {activite.Titre}")">
+                    <span aria-hidden="true">✏️</span>
+                </a>
+        
+                <button class="action-icon action-delete"
+                        type="button"
+                        title="Supprimer l’activité"
+                        aria-label="@($"Supprimer l’activité {activite.Titre}")"
+                        @onclick="() => Supprimer(activite.Id)">
+                    <span aria-hidden="true">🗑️</span>
+                </button>
+            </div>
+        </td>
+        </tr>
                     }
                 </tbody>
             </table>

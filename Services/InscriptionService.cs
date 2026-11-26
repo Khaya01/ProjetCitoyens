@@ -210,7 +210,7 @@ public class InscriptionService : IInscriptionService
             IdActivite = activite.Id,
             IdCitoyenNavigation = citoyen,
             DateInscription = DateTime.Now,
-            Statut = StatutInscription.EnAttente
+            Statut = StatutInscription.EnAttente.ToString()
         };
 
         _db.Inscriptions.Add(inscription);
@@ -293,7 +293,7 @@ public class InscriptionService : IInscriptionService
     Console.WriteLine($"[VERIFY] Inscription found. Status: {inscription.Statut}");
 
     // 3. Check current status
-    if (inscription.Statut != StatutInscription.EnAttente)
+    if (inscription.Statut != StatutInscription.EnAttente.ToString())
     {
         Console.WriteLine("[VERIFY] Inscription is not pending.");
         return false;
@@ -319,7 +319,7 @@ public class InscriptionService : IInscriptionService
     }
 
     // 6. Confirm inscription
-    inscription.Statut = StatutInscription.Confirmee;
+    inscription.Statut = StatutInscription.Confirmee.ToString();
 
     await _db.SaveChangesAsync();
 

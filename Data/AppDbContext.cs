@@ -1,17 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
-using Pomelo.EntityFrameworkCore.MySql.Scaffolding.Internal;
 using ProjetCitoyens.Models;
 
 namespace ProjetCitoyens.Data;
 
 public partial class AppDbContext : DbContext
 {
-    public AppDbContext()
-    {
-    }
-
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)
     {
@@ -24,7 +19,8 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<Citoyen> Citoyens { get; set; }
 
     public virtual DbSet<DocumentActivite> DocumentActivites { get; set; }
-    
+
+    public virtual DbSet<Efmigrationshistory> Efmigrationshistories { get; set; }
 
     public virtual DbSet<Inscription> Inscriptions { get; set; }
 
@@ -47,6 +43,9 @@ public partial class AppDbContext : DbContext
             entity.ToTable("activite");
 
             entity.Property(e => e.Id).HasColumnName("ID");
+            entity.Property(e => e.Categorie)
+                .HasMaxLength(50)
+                .HasDefaultValueSql("'Autre'");
             entity.Property(e => e.DateHeure).HasColumnType("datetime");
             entity.Property(e => e.Description).HasColumnType("text");
             entity.Property(e => e.Image).HasMaxLength(255);
@@ -113,6 +112,16 @@ public partial class AppDbContext : DbContext
                 .HasConstraintName("fk_doc_activite");
         });
 
+        modelBuilder.Entity<Efmigrationshistory>(entity =>
+        {
+            entity.HasKey(e => e.MigrationId).HasName("PRIMARY");
+
+            entity.ToTable("__efmigrationshistory");
+
+            entity.Property(e => e.MigrationId).HasMaxLength(150);
+            entity.Property(e => e.ProductVersion).HasMaxLength(32);
+        });
+
         modelBuilder.Entity<Inscription>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");
@@ -127,8 +136,8 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.DateInscription).HasColumnType("datetime");
             entity.Property(e => e.IdActivite).HasColumnName("ID_Activite");
             entity.Property(e => e.IdCitoyen).HasColumnName("ID_Citoyen");
-            entity.Property(e => e.Statut).HasMaxLength(50).HasConversion<string>();
-            //entity.Property(e => e.EmailVerifiedAtUtc).HasColumnType("datetime");
+            entity.Property(e => e.Statut).HasMaxLength(50);
+
             entity.HasOne(d => d.IdActiviteNavigation).WithMany(p => p.Inscriptions)
                 .HasForeignKey(d => d.IdActivite)
                 .HasConstraintName("fk_activite");

@@ -107,6 +107,92 @@ public async Task SendActivityReminderAsync(
         cancellationToken);
 }
 
+
+public async Task SendActivityReminderAsync(
+    string email,
+    string firstName,
+    string activityName,
+    DateTime activityDate,
+    string activityLocation,
+    IEnumerable<string> participants,
+    CancellationToken cancellationToken)
+{
+    var subject = $"Rappel : {activityName} commence dans 24 heures";
+
+    var safeName = System.Net.WebUtility.HtmlEncode(firstName);
+    var safeActivity = System.Net.WebUtility.HtmlEncode(activityName);
+    var safeLocation = System.Net.WebUtility.HtmlEncode(activityLocation);
+
+    var participantList = participants.ToList();
+
+    string participantText = participantList.Count > 0
+        ? string.Join("\n", participantList.Select(p => "- " + p))
+        : "Aucun participant supplémentaire.";
+
+    string participantHtml = participantList.Count > 0
+        ? "<ul>" + string.Join("",
+            participantList.Select(p =>
+                $"<li>{System.Net.WebUtility.HtmlEncode(p)}</li>"))
+            + "</ul>"
+        : "<p>Aucun participant supplémentaire.</p>";
+
+    var body = $"""
+        Bonjour {firstName},
+
+        Petit rappel : votre activité "{activityName}" commence dans 24 heures !
+
+        Date : {activityDate:dd/MM/yyyy à HH:mm}
+        Lieu : {activityLocation}
+
+        Participants supplémentaires :
+        {participantText}
+
+        Nous avons hâte de vous retrouver !
+
+        L'équipe Projet Citoyens
+        """;
+
+    var htmlBody = $"""
+        <!DOCTYPE html>
+        <html>
+        <body style="font-family: Arial, sans-serif; color: #333;">
+            <div style="max-width: 600px; margin: auto; padding: 20px;">
+                <h2>Projet Citoyens</h2>
+
+                <p>Bonjour {safeName},</p>
+
+                <p>
+                    Petit rappel : votre activité
+                    <strong>{safeActivity}</strong>
+                    commence dans 24 heures !
+                </p>
+
+                <p>
+                    <strong>Date :</strong>
+                    {activityDate:dd/MM/yyyy à HH:mm}<br/>
+                    <strong>Lieu :</strong> {safeLocation}
+                </p>
+
+                <h3>Participants supplémentaires</h3>
+                {participantHtml}
+
+                <p>Nous avons hâte de vous retrouver !</p>
+
+                <p>L'équipe Projet Citoyens</p>
+            </div>
+        </body>
+        </html>
+        """;
+
+    await SendEmailAsync(
+        email,
+        subject,
+        body,
+        cancellationToken,
+        htmlBody);
+}
+
+
 public async Task SendInscriptionVerificationAsync(
     string email,
     string firstName,

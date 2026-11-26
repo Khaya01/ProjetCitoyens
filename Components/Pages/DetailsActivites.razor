@@ -17,7 +17,7 @@ else if (activite is null)
 else
 {
     <div class="breadcrumb">
-        <a href="/">Accueil</a> &nbsp;›&nbsp;
+        <a href="/">Accueil</a> &nbsp;&nbsp;
         <b>@activite.Titre</b>
     </div>
 
@@ -63,22 +63,68 @@ else
 
                     <div class="section-divider"></div>
 
-                    <h2>Ce qui est inclus</h2>
-                    <ul class="criteria-list">
-                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" /></svg>Encadrement sur place</li>
-                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" /></svg>Accès aux installations sur le lieu de l'activité</li>
-                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" /></svg>Accès universel — installations adaptées</li>
-                    </ul>
+                    @if (faitsRapides.Count > 0)
+{
+    <section class="apercu" aria-labelledby="titre-apercu">
+        <h2 id="titre-apercu" class="apercu-titre">En un coup d’œil</h2>
+
+        <ul class="apercu-grille">
+            @foreach (var fait in faitsRapides)
+            {
+                <li class="apercu-tuile">
+                    <svg class="apercu-icone" width="24" height="24" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                        @IconePaths(fait.Icone)
+                    </svg>
+                    <strong>@fait.Valeur</strong>
+                    <span>@fait.Libelle</span>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@if (inclusions.Count > 0)
+{
+    <section class="inclus" aria-labelledby="titre-inclus">
+        <h3 id="titre-inclus" class="inclus-titre">Inclus</h3>
+
+        <ul class="inclus-liste">
+            @foreach (var inclusion in inclusions)
+            {
+                <li class="inclus-pastille">
+                    <svg width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                        @IconePaths(inclusion.Icone)
+                    </svg>
+                    <span>@inclusion.Texte</span>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+                     <div class="reservation-actions"> 
+                    <a href="@($"/activites/{Id}/inscription")" class="btn btn-solid btn-reserve-bottom">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+                        Inscription
+                    </a> 
+                </div>
                 </div>
             </div>
 
+            
             <div class="detail-side">
                 <div class="side-card">
                     <h3>Informations pratiques</h3>
 
                     <div class="side-row">
                         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg></div>
-                        <div class="txt"><strong>Horaire</strong><span>@activite.DateHeure.ToString("dddd, HH:mm")</span></div>
+                        <div class="txt"><strong>Horaire</strong><span> @activite.DateHeure.ToString("dd MMMM yyyy")</span></div>
                     </div>
 
                     <div class="side-row">
@@ -104,7 +150,7 @@ else
                     </div>
                 </div>
                 <div class="reservation-actions"> 
-                    <a href="/activites/inscription" class="btn btn-solid btn-reserve-bottom" >
+                    <a href="@($"/activites/{Id}/inscription")" class="btn btn-solid btn-reserve-bottom">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
                         Inscription
                     </a> 
@@ -128,10 +174,6 @@ else
                     </div>
                 }
 
-                <a href="/activites/@Id/inscription" class="btn btn-solid btn-reserve-bottom">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
-                    Inscription
-                </a>
             </div>
 
         </div>
@@ -167,6 +209,72 @@ else
         }
     }
 
+
+private record FaitRapide(string Valeur, string Libelle, string Icone);
+private record Inclusion(string Texte, string Icone);
+
+// À remplacer plus tard par les données de l'activité
+// (ex. : activite.Inclusions, activite.DistanceKm, etc.)
+private readonly List<FaitRapide> faitsRapides = new()
+{
+    new("Limitée",  "Nombre de place", "place"),
+    new("En ligne",  "Mode d'inscription",   "modeInscription"),
+    new("Tous",   "Niveaux",  "niveau"),
+    new("Gratuit","Tarif",    "tarif")
+};
+
+private readonly List<Inclusion> inclusions = new()
+{
+    new("Encadrement sur place", "encadrement"),
+    new("Installations",         "installations"),
+    new("Accès universel",       "acces"),
+    new("Eau et collation",      "eau"),
+    new("Stationnement",         "stationnement")
+};
+
+// Dessin de chaque icône (trait fin, même style que le reste du site)
+private static MarkupString IconePaths(string? type) => new(type switch
+{
+    "place" =>
+        "<circle cx='9' cy='8' r='3'/>" +
+        "<path d='M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/>" +
+        "<path d='M16 5a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2'/>",
+
+    "modeInscription" =>
+        "<rect x='5' y='4' width='14' height='17' rx='2'/>" +
+        "<path d='M9 8h6M9 11h6m-6 5 2 2 4-4'/>",
+
+    "niveau" or "encadrement" =>
+        "<circle cx='9' cy='7' r='4'/><path d='M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/>" +
+        "<path d='M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9'/>",
+
+    "tarif" =>
+        "<path d='M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2Z'/>",
+
+    "installations" =>
+        "<path d='M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16'/>" +
+        "<path d='M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1'/>",
+
+    "acces" =>
+        "<circle cx='10' cy='5' r='1.5'/><path d='M10 8v6h5l3 5'/>" +
+        "<path d='M8 11H6.5M7 14.5A5 5 0 1 0 15 19'/>",
+
+    "eau" =>
+        "<path d='M10 2h4v3l1.5 2.5V20a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V7.5L10 5V2Z'/>",
+
+    "stationnement" =>
+        "<rect x='4' y='4' width='16' height='16' rx='3'/><path d='M9 16V8h4a2.5 2.5 0 0 1 0 5H9'/>",
+
+    "premiers-soins" =>
+        "<rect x='3' y='7' width='18' height='13' rx='2'/>" +
+        "<path d='M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5'/>",
+
+    // Icône par défaut : une coche
+    _ => "<path d='m5 12 4 4L19 6'/>"
+});
+
+
+
     // Vert si des places sont disponibles, rouge (framboise du guide) si complet
     private bool EstOuvert => placesRestantes > 0;
 
@@ -183,7 +291,7 @@ private string MapEmbedUrl
     {
         var lat = activite!.Latitude!.Value;
         var lon = activite.Longitude!.Value;
-        var delta = 0.01;
+        decimal delta = 0.01m;
 
         var bbox = $"{(lon - delta).ToString(System.Globalization.CultureInfo.InvariantCulture)}," +
                    $"{(lat - delta).ToString(System.Globalization.CultureInfo.InvariantCulture)}," +
