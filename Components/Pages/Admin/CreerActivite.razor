@@ -59,6 +59,21 @@
 
                         <ValidationMessage For="@(() => formulaire.Titre)" />
                     </div>
+                    <div class="champ">
+                        <label for="categorie">Catégorie</label>
+
+                        <InputSelect id="categorie"
+                                    class="form-control"
+                                    @bind-Value="formulaire.Categorie">
+
+                            @foreach (var categorie in CategorieActivite.Toutes)
+                            {
+                                <option value="@categorie">@categorie</option>
+                            }
+                        </InputSelect>
+
+                        <ValidationMessage For="@(() => formulaire.Categorie)" />
+                    </div>
 
                     <div class="champ large">
                         <label for="description">Description</label>
@@ -201,6 +216,7 @@
             Activite activite = new()
             {
                 Titre = formulaire.Titre.Trim(),
+                Categorie = formulaire.Categorie,
                 Description = formulaire.Description.Trim(),
                 DateHeure = formulaire.DateHeure.GetValueOrDefault(),
                 Location = formulaire.Lieu.Trim(),

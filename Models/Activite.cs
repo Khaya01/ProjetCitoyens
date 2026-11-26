@@ -9,6 +9,8 @@ public partial class Activite
 
     public string Titre { get; set; } = null!;
 
+    public string Categorie { get; set; } = "Autre";
+
     public string Description { get; set; } = null!;
 
     public DateTime DateHeure { get; set; }

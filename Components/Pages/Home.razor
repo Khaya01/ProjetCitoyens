@@ -13,7 +13,7 @@
 <PageTitle>Accueil</PageTitle>
 
 <div class="breadcrumb">
-    <strong>Accueil</strong> &nbsp;›&nbsp; Activités
+    <strong>Accueil</strong> &nbsp;›&nbsp; 
 </div>
 
 <!-- SECTION PRINCIPALE -->
@@ -67,6 +67,11 @@
 
     <div class="section-head">
         <h2>Activités à venir</h2>
+    </div>
+     <div class="activity-note">
+        <h4>
+            CLIQUEZ SUR UNE ACTIVITÉ POUR LA CONSULTER
+        </h4>
     </div>
 
     @if (chargement)
@@ -174,12 +179,14 @@
 
 </div>
     }
-
-    <div class="activity-note">
-        <h4>
-            CLIQUEZ SUR UNE ACTIVITÉ POUR LA CONSULTER
-        </h4>
+    <div class="all-activities-action">
+    <a href="/activites" class="all-activities-link">
+        Voir toutes les activités
+        <span aria-hidden="true">→</span>
+    </a>
     </div>
+
+   
 
 </section>
 

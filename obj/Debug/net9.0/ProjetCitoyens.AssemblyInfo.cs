@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProjetCitoyens")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+27a972ffb799d3c3f0f109e6b4d98bd2b7527531")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d0c7161e630616108945219f14b3742629baf4f1")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProjetCitoyens")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProjetCitoyens")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

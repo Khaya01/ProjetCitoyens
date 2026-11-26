@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ProjetCitoyens.Models;
 
 namespace ProjetCitoyens.ViewModels;
 
@@ -7,6 +8,9 @@ public class CreerActiviteViewModel
     [Required(ErrorMessage = "Le titre est obligatoire .")]
     [StringLength(100, ErrorMessage = "Le titre ne peut pas dépasser 100 caractères.")]
     public string Titre { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "La catégorie est obligatoire.")]
+    public string Categorie { get; set; } = CategorieActivite.Autre;
 
     [Required(ErrorMessage = "La description est obligatoire.")]
     public string Description { get; set; } = string.Empty;

@@ -984,3 +984,49 @@
     color: var(--blue);
 }
 
+
+
+
+
+
+.all-activities-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 30px;
+}
+
+.all-activities-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 22px;
+    color: #fff;
+    background: var(--blue);
+    border: 2px solid var(--blue);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background-color .2s, color .2s;
+}
+
+.all-activities-link:hover {
+    color: var(--blue);
+    background: #fff;
+}
+
+.all-activities-link:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .all-activities-action {
+        justify-content: stretch;
+    }
+
+    .all-activities-link {
+        width: 100%;
+        justify-content: center;
+    }
+}
+

@@ -47,6 +47,7 @@ public partial class AppDbContext : DbContext
             entity.ToTable("activite");
 
             entity.Property(e => e.Id).HasColumnName("ID");
+            entity.Property(e => e.Categorie).HasMaxLength(50);
             entity.Property(e => e.DateHeure).HasColumnType("datetime");
             entity.Property(e => e.Description).HasColumnType("text");
             entity.Property(e => e.Image).HasMaxLength(255);

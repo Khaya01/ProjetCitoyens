@@ -56,6 +56,19 @@
 
                         <ValidationMessage For="() => activite.Titre" />
                     </div>
+                 <div class="champ large">
+                        <label for="categorie">Catégorie</label>
+
+                        <InputSelect id="categorie"
+                                    @bind-Value="activite.Categorie">
+                            @foreach (var categorie in CategorieActivite.Toutes)
+                            {
+                                <option value="@categorie">@categorie</option>
+                            }
+                        </InputSelect>
+
+                        <ValidationMessage For="() => activite.Categorie" />
+                    </div>
 
                     <div class="champ large">
                         <label for="description">Description</label>

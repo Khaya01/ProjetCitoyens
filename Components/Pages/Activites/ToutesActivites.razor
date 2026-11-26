@@ -1,0 +1,299 @@
+@page "/activites"
+@rendermode InteractiveServer
+
+@using ProjetCitoyens.Models
+@using System.Globalization
+@inject IActiviteService ActiviteService
+
+<PageTitle>Toutes les activités – v3r.net</PageTitle>
+
+<div class="catalogue-page">
+
+    <nav class="breadcrumb" aria-label="Fil d’Ariane">
+        <a href="/">Accueil</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Toutes les activités</span>
+    </nav>
+
+    <header class="catalogue-header">
+        <p class="surtitre">LOISIRS ET ÉVÉNEMENTS</p>
+        <h1>Toutes les activités</h1>
+        <p>
+            Recherchez une activité et filtrez les résultats selon vos préférences.
+        </p>
+    </header>
+
+    <section class="filtres" aria-label="Recherche et filtres">
+
+        <div class="champ-recherche">
+            <label for="recherche">Rechercher</label>
+            <input id="recherche"
+                   type="search"
+                   placeholder="Titre, description ou lieu..."
+                   @bind="recherche"
+                   @bind:event="oninput" />
+        </div>
+
+        <div class="champ-filtre">
+            <label for="categorie">Catégorie</label>
+            <select id="categorie" @bind="categorieSelectionnee">
+                <option value="">Toutes les catégories</option>
+
+                @foreach (var categorie in CategorieActivite.Toutes)
+                {
+                    <option value="@categorie">@categorie</option>
+                }
+            </select>
+        </div>
+
+        <div class="champ-filtre">
+            <label for="periode">Période</label>
+            <select id="periode" @bind="periodeSelectionnee">
+                <option value="">Toutes les périodes</option>
+                <option value="avenir">À venir</option>
+                <option value="passees">Passées</option>
+            </select>
+        </div>
+
+        <div class="champ-filtre">
+            <label for="statut">Statut</label>
+            <select id="statut" @bind="statutSelectionne">
+                <option value="">Tous les statuts</option>
+                <option value="@StatutActivite.Ouverte">Ouverte</option>
+                <option value="@StatutActivite.Complete">Complète</option>
+                <option value="@StatutActivite.Annulee">Annulée</option>
+                <option value="@StatutActivite.Passee">Passée</option>
+            </select>
+        </div>
+
+        <div class="champ-filtre">
+            <label for="dateDebut">Du</label>
+            <input id="dateDebut"
+                   type="date"
+                   @bind="dateDebut" />
+        </div>
+
+        <div class="champ-filtre">
+            <label for="dateFin">Au</label>
+            <input id="dateFin"
+                   type="date"
+                   @bind="dateFin" />
+        </div>
+
+        <div class="champ-filtre">
+            <label for="tri">Trier par</label>
+            <select id="tri" @bind="triSelectionne">
+                <option value="date-asc">Date : plus proche</option>
+                <option value="date-desc">Date : plus éloignée</option>
+                <option value="titre-asc">Titre : A à Z</option>
+                <option value="titre-desc">Titre : Z à A</option>
+            </select>
+        </div>
+
+        <button type="button"
+                class="bouton-reinitialiser"
+                @onclick="ReinitialiserFiltres">
+            Réinitialiser
+        </button>
+    </section>
+
+    @if (chargement)
+    {
+        <p class="etat">Chargement des activités...</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(messageErreur))
+    {
+        <p class="etat erreur">@messageErreur</p>
+    }
+    else
+    {
+        var resultats = ActivitesFiltrees.ToList();
+
+        <p class="nombre-resultats" aria-live="polite">
+            @resultats.Count résultat(s)
+        </p>
+
+        @if (resultats.Count == 0)
+        {
+            <div class="aucun-resultat">
+                <h2>Aucune activité trouvée</h2>
+                <p>Modifiez ou réinitialisez vos critères de recherche.</p>
+            </div>
+        }
+        else
+        {
+            <div class="grille-activites">
+                @foreach (var activite in resultats)
+                {
+                    <a class="carte-activite"
+                       href="@($"/activites/details/{activite.Id}")">
+
+                        <div class="carte-image">
+                            @if (!string.IsNullOrWhiteSpace(activite.Image))
+                            {
+                                <img src="@activite.Image"
+                                     alt=""
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <span>Image à venir</span>
+                            }
+                        </div>
+
+                        <div class="carte-contenu">
+                            <div class="badges">
+                                <span class="badge-categorie">
+                                    @activite.Categorie
+                                </span>
+
+                                <span class="badge-statut">
+                                    @ObtenirStatut(activite)
+                                </span>
+                            </div>
+
+                            <h2>@activite.Titre</h2>
+
+                            <p class="description">
+                                @activite.Description
+                            </p>
+
+                            <dl class="informations">
+                                <div>
+                                    <dt>Date</dt>
+                                    <dd>
+                                        @activite.DateHeure.ToString(
+                                            "d MMMM yyyy 'à' HH:mm",
+                                            CultureInfo.GetCultureInfo("fr-CA"))
+                                    </dd>
+                                </div>
+
+                                <div>
+                                    <dt>Lieu</dt>
+                                    <dd>@activite.Location</dd>
+                                </div>
+                            </dl>
+
+                            <span class="voir-details">
+                                Voir les détails →
+                            </span>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private List<Activite> activites = new();
+
+    private string recherche = string.Empty;
+    private string categorieSelectionnee = string.Empty;
+    private string periodeSelectionnee = string.Empty;
+    private string statutSelectionne = string.Empty;
+    private string triSelectionne = "date-asc";
+
+    private DateTime? dateDebut;
+    private DateTime? dateFin;
+
+    private bool chargement = true;
+    private string? messageErreur;
+
+    private IEnumerable<Activite> ActivitesFiltrees
+    {
+        get
+        {
+            IEnumerable<Activite> resultat = activites;
+
+            if (!string.IsNullOrWhiteSpace(recherche))
+            {
+                var texte = recherche.Trim();
+
+                resultat = resultat.Where(a =>
+                    a.Titre.Contains(texte, StringComparison.OrdinalIgnoreCase) ||
+                    a.Description.Contains(texte, StringComparison.OrdinalIgnoreCase) ||
+                    a.Location.Contains(texte, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrWhiteSpace(categorieSelectionnee))
+            {
+                resultat = resultat.Where(a =>
+                    a.Categorie == categorieSelectionnee);
+            }
+
+            resultat = periodeSelectionnee switch
+            {
+                "avenir" => resultat.Where(a => a.DateHeure >= DateTime.Now),
+                "passees" => resultat.Where(a => a.DateHeure < DateTime.Now),
+                _ => resultat
+            };
+
+            if (!string.IsNullOrWhiteSpace(statutSelectionne))
+            {
+                resultat = resultat.Where(a =>
+                    ObtenirStatut(a) == statutSelectionne);
+            }
+
+            if (dateDebut.HasValue)
+            {
+                resultat = resultat.Where(a =>
+                    a.DateHeure.Date >= dateDebut.Value.Date);
+            }
+
+            if (dateFin.HasValue)
+            {
+                resultat = resultat.Where(a =>
+                    a.DateHeure.Date <= dateFin.Value.Date);
+            }
+
+            return triSelectionne switch
+            {
+                "date-desc" => resultat.OrderByDescending(a => a.DateHeure),
+                "titre-asc" => resultat.OrderBy(a => a.Titre),
+                "titre-desc" => resultat.OrderByDescending(a => a.Titre),
+                _ => resultat.OrderBy(a => a.DateHeure)
+            };
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var resultat = await ActiviteService.GetAllActiviteAsync();
+            activites = resultat.OfType<Activite>().ToList();
+        }
+        catch (Exception ex)
+        {
+            messageErreur =
+                $"Impossible de charger les activités : {ex.Message}";
+        }
+        finally
+        {
+            chargement = false;
+        }
+    }
+
+    private string ObtenirStatut(Activite activite)
+    {
+        if (activite.Statut == StatutActivite.Annulee)
+            return StatutActivite.Annulee;
+
+        if (activite.DateHeure < DateTime.Now)
+            return StatutActivite.Passee;
+
+        return activite.Statut;
+    }
+
+    private void ReinitialiserFiltres()
+    {
+        recherche = string.Empty;
+        categorieSelectionnee = string.Empty;
+        periodeSelectionnee = string.Empty;
+        statutSelectionne = string.Empty;
+        triSelectionne = "date-asc";
+        dateDebut = null;
+        dateFin = null;
+    }
+}
