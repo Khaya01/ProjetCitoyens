@@ -1,34 +1,71 @@
+
+@using Microsoft.JSInterop
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 
-<div id="@_id" class="carte-leaflet" style="height:@(Hauteur)px"
-     role="region" aria-label="@($"Carte : {Libelle}")"></div>
+<div id="@_id"
+     class="carte-leaflet"
+     style="height:@(Hauteur)px"
+     role="region"
+     aria-label="@($"Carte : {Libelle}")">
+</div>
 
 @code {
-    [Parameter, EditorRequired] public double Latitude { get; set; }
-    [Parameter, EditorRequired] public double Longitude { get; set; }
-    [Parameter] public string? Libelle { get; set; }
-    [Parameter] public int Hauteur { get; set; } = 260;
+    [Parameter, EditorRequired]
+    public double Latitude { get; set; }
 
-    // Unique id so several maps can exist on one page
+    [Parameter, EditorRequired]
+    public double Longitude { get; set; }
+
+    [Parameter]
+    public string? Libelle { get; set; }
+
+    [Parameter]
+    public int Hauteur { get; set; } = 260;
+
     private readonly string _id = $"carte-{Guid.NewGuid():N}";
-    private double? _derniereLat, _derniereLon;
 
-    // JS can only run after the <div> exists in the DOM, hence OnAfterRender.
-    // We redraw only on first render or when the coordinates changed.
+    private double? _derniereLat;
+    private double? _derniereLon;
+    private string? _dernierLibelle;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender || Latitude != _derniereLat || Longitude != _derniereLon)
+        bool positionModifiee =
+            Latitude != _derniereLat ||
+            Longitude != _derniereLon;
+
+        bool libelleModifie =
+            Libelle != _dernierLibelle;
+
+        if (firstRender || positionModifiee || libelleModifie)
         {
             _derniereLat = Latitude;
             _derniereLon = Longitude;
-            await JS.InvokeVoidAsync("carteLeaflet.afficher", _id, Latitude, Longitude, Libelle);
+            _dernierLibelle = Libelle;
+
+            await JS.InvokeVoidAsync(
+                "carteLeaflet.afficher",
+                _id,
+                Latitude,
+                Longitude,
+                Libelle
+            );
         }
     }
 
     public async ValueTask DisposeAsync()
     {
-        try { await JS.InvokeVoidAsync("carteLeaflet.detruire", _id); }
-        catch (JSDisconnectedException) { /* circuit already closed, nothing to clean */ }
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "carteLeaflet.detruire",
+                _id
+            );
+        }
+        catch (JSDisconnectedException)
+        {
+            // Le circuit Blazor est déjà fermé.
+        }
     }
 }
