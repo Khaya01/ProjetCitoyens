@@ -334,9 +334,10 @@
                 ?? new List<Activite>();
 
             activites = activites
-                .Where(a => a.DateHeure >= DateTime.Now)
-                .OrderBy(a => a.DateHeure)
-                .ToList();
+            .Where(a => a.DateHeure >= DateTime.Now)
+            .OrderBy(a => a.DateHeure)
+            .Take(4)
+            .ToList();
 
             activitesPassees = await DbContext.Set<Activite>()
                 .AsNoTracking()
