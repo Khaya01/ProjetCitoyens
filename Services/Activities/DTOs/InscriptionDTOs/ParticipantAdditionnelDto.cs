@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ProjetCitoyens.DTOs.Inscription;
+namespace ProjetCitoyens.Services.Activities.DTOs.InscriptionDTOs;
 
 public class ParticipantAdditionnelDto
 {

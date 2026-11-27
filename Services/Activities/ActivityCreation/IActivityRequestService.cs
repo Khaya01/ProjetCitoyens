@@ -1,6 +1,7 @@
-namespace ProjetCitoyens.Services.Activities;
+namespace ProjetCitoyens.Services.Activities.ActivityCreation;
 using Microsoft.EntityFrameworkCore;
-using ProjetCitoyens.DTOs;
+using ProjetCitoyens.Services.Activities.DTOs;
+using ProjetCitoyens.Services.Activities.DTOs.Activity;
 
 public interface IActivityRequestService
 {

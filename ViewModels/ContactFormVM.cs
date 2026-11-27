@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components.Forms;
 using System.ComponentModel.DataAnnotations;
 using ProjetCitoyens.Services;
 using ProjetCitoyens.Services.Activities;
-
+using ProjetCitoyens.Services.Activities.ActivityCreation;
 namespace ProjetCitoyens.ViewModels;
 
 public class ContactFormVM

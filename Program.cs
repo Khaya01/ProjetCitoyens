@@ -9,9 +9,12 @@ using ProjetCitoyens.Models;
 using ProjetCitoyens.Data;
 using ProjetCitoyens.ViewModels;
 using ProjetCitoyens.Services.Activities;
+using ProjetCitoyens.Services.Activities.ActivityCreation;
+using ProjetCitoyens.Services.Activities.DTOs.Activity;
 using ProjetCitoyens.Services.Email;
 using ProjetCitoyens.Services.Email.Tokens;
 using ProjetCitoyens.Services.Auth;
+using ProjetCitoyens.Services.Activities.ServicesInscription;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,7 +40,7 @@ builder.Services.AddDataProtection();
 builder.Services.AddScoped<IActivityRequestVerificationTokenService, ActivityRequestVerificationTokenService>();
 
 builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
-builder.Services.AddScoped<IActivityRequestService, ActivityService>();
+builder.Services.AddScoped<IActivityRequestService, ActivityRequestService>();
 builder.Services.AddScoped<ContactFormVM>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ActivityReminderService>();

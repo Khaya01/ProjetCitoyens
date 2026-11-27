@@ -1,6 +1,7 @@
-namespace ProjetCitoyens.DTOs.Inscription;
+namespace ProjetCitoyens.Services.Activities.ServicesInscription;
 
 using System.Collections.Generic;
+using ProjetCitoyens.Services.Activities.DTOs.InscriptionDTOs;
 public class CreateInscriptionRequest
 {
     public int ActiviteId { get; set; }

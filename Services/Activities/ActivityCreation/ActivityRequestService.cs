@@ -1,21 +1,18 @@
-using Microsoft.EntityFrameworkCore;
-using ProjetCitoyens.Services;
-using ProjetCitoyens.Services.Activities;
 using ProjetCitoyens.Models;
 using ProjetCitoyens.Data;
-using ProjetCitoyens.DTOs;
 using ProjetCitoyens.Services.Email;
-
-namespace ProjetCitoyens.Services.Activities;
-
-public class ActivityService : IActivityRequestService
+using Microsoft.EntityFrameworkCore;
+using ProjetCitoyens.Services.Activities.DTOs;
+using ProjetCitoyens.Services.Activities.DTOs.Activity;
+namespace ProjetCitoyens.Services.Activities.ActivityCreation;
+public class ActivityRequestService : IActivityRequestService
 {
     private readonly AppDbContext _db;
     private readonly IEmailVerificationService _emailVerificationService;
     private readonly IEmailSendingService _emailService;
     private readonly SQLService _sqlService;
 
-    public ActivityService(
+    public ActivityRequestService(
         AppDbContext db,
         IEmailVerificationService verificationService,
         IEmailSendingService emailService)
@@ -23,6 +20,7 @@ public class ActivityService : IActivityRequestService
         _db = db;
         _emailVerificationService = verificationService;
         _emailService = emailService;
+        _sqlService = new SQLService(db);
     }
 
     public async Task<SubmitActivityRequestResult> SubmitAsync(
@@ -60,6 +58,7 @@ public class ActivityService : IActivityRequestService
             ActivityDate = command.ActivityDate,
             ActivityPlaces = command.ActivityPlaces,
             ActivityDescription = command.ActivityDescription.Trim(),
+            
             ActivityImage = command.ActivityImage.Trim(),
 
             Status = ActivityRequestStatus.AwaitingEmailVerification.ToString(),

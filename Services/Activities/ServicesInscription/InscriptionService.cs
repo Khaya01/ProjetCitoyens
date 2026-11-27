@@ -2,10 +2,11 @@
 using Microsoft.EntityFrameworkCore;
 using ProjetCitoyens.Data;
 using ProjetCitoyens.Models;
-using ProjetCitoyens.DTOs.Inscription;
+using ProjetCitoyens.Services.Activities.DTOs.InscriptionDTOs;
 using ProjetCitoyens.Services.Email;
 using ProjetCitoyens.Services.Email.Tokens;
-namespace ProjetCitoyens.Services;
+
+namespace ProjetCitoyens.Services.Activities.ServicesInscription;
 
 public class InscriptionService : IInscriptionService
 {

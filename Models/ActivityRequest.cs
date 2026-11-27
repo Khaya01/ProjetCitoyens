@@ -42,4 +42,6 @@ public partial class ActivityRequest
     public decimal? Latitude { get; set; }
 
     public decimal? Longitude { get; set; }
+
+    public virtual ICollection<ActivityRequestDocument> ActivityRequestDocuments { get; set; } = new List<ActivityRequestDocument>();
 }

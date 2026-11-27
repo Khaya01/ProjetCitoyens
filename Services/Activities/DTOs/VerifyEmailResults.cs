@@ -1,4 +1,4 @@
-namespace ProjetCitoyens.DTOs;
+namespace ProjetCitoyens.Services.Activities.DTOs;
 
 public sealed class VerifyEmailResult
 {

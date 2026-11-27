@@ -1,5 +1,4 @@
-namespace ProjetCitoyens.DTOs;
-
+namespace ProjetCitoyens.Services.Activities.DTOs.Activity;
 public sealed class SubmitActivityRequestResult
 {
     public bool Success { get; init; }
