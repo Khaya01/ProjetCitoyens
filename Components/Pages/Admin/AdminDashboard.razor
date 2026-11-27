@@ -69,7 +69,7 @@ else
                     @foreach (var activite in activites)
                     {
                         var inscrits = activite.Inscriptions.Count(i =>
-                            i.Statut == StatutInscription.Confirmee);
+                            i.Statut == StatutInscription.Confirmee.ToString());
                         var pourcentage = activite.CapaciteMax > 0
                             ? Math.Min(100, inscrits * 100 / activite.CapaciteMax)
                             : 0;
