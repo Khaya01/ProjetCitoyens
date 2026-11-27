@@ -231,21 +231,59 @@
 
                     <div class="form-field field-full">
                         <label for="activityImage" class="form-label">
-                            Image associée
+                            Image principale de l'activité
                             <span class="required-marker">*</span>
                         </label>
 
-                        <InputText id="activityImage"
-                                   @bind-Value="VM.ActivityImage"
-                                   class="form-control"
-                                   maxlength="500"
-                                   placeholder="https://exemple.ca/images/activite.jpg" />
+                        <InputFile id="activityImage"
+                                OnChange="HandleMainImageSelected"
+                                accept=".jpg,.jpeg,.png,.webp"
+                                class="form-control" />
 
                         <div class="form-help">
-                            Pour le moment, entrez l'adresse URL d'une image.
+                            Sélectionnez l'image qui représentera l'activité.
+                            Formats acceptés : JPG, JPEG, PNG et WEBP. Maximum 5 Mo.
                         </div>
 
-                        <ValidationMessage For="@(() => VM.ActivityImage)" style="color: red;"/>
+                        @if (VM.ActivityImageFile is not null)
+                        {
+                            <div class="form-help">
+                                Image sélectionnée : @VM.ActivityImageFile.Name
+                            </div>
+                        }
+
+                        <ValidationMessage For="@(() => VM.ActivityImageFile)"
+                                        style="color: red;" />
+                    </div>
+
+                    <div class="form-field field-full">
+                        <label for="additionalDocuments" class="form-label">
+                            Documents supplémentaires
+                        </label>
+
+                        <InputFile id="additionalDocuments"
+                                OnChange="HandleAdditionalDocumentsSelected"
+                                accept=".pdf,.jpg,.jpeg,.png,.docx"
+                                multiple
+                                class="form-control" />
+
+                        <div class="form-help">
+                            Ajoutez des documents complémentaires : cartes, PDF,
+                            formulaires ou images. Maximum 5 fichiers, 10 Mo par fichier.
+                        </div>
+
+                        @if (VM.AdditionalDocuments.Count > 0)
+                        {
+                            <ul class="mt-2">
+                                @foreach (var file in VM.AdditionalDocuments)
+                                {
+                                    <li>@file.Name</li>
+                                }
+                            </ul>
+                        }
+
+                        <ValidationMessage For="@(() => VM.AdditionalDocuments)"
+                                        style="color: red;" />
                     </div>
                 </div>
             </fieldset>
@@ -303,9 +341,20 @@
     </section>
 </main>
 
+
 @code {
     private async Task HandleSubmit(EditContext editContext)
     {
         await VM.SubmitAsync();
+    }
+
+    private void HandleMainImageSelected(InputFileChangeEventArgs args)
+    {
+        VM.SetActivityImage(args.File);
+    }
+
+    private void HandleAdditionalDocumentsSelected(InputFileChangeEventArgs args)
+    {
+        VM.SetAdditionalDocuments(args);
     }
 }

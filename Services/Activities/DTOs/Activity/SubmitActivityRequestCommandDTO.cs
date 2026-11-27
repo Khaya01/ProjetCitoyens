@@ -1,4 +1,8 @@
-public sealed record SubmitActivityRequestCommand(
+
+using Microsoft.AspNetCore.Components.Forms;
+
+namespace ProjetCitoyens.Services.Activities.DTOs.Activity;
+public sealed record SubmitActivityRequestCommandDTO(
     string UserName,
     string UserFirstName,
     string Email,
@@ -6,7 +10,8 @@ public sealed record SubmitActivityRequestCommand(
     DateTime ActivityDate,
     int ActivityPlaces,
     string ActivityDescription,
-    string ActivityImage,
+    IBrowserFile ActivityImage,
+    IReadOnlyList<IBrowserFile> AdditionalDocuments,
     string? ActivityLocation,
     decimal? Latitude,
     decimal? Longitude);
