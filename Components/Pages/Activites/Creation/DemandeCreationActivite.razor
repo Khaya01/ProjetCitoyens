@@ -7,310 +7,340 @@
 @inject ILogger<VerifyEmail> Logger
 <PageTitle>Demande d'activité</PageTitle>
 
-<div class="demande-fond">
-
-<main class="demande-page">
-
-    <nav class="fil" aria-label="Fil d’Ariane">
-        <a href="/">Accueil</a>
-        <span aria-hidden="true">&nbsp;›&nbsp;</span>
-        <b aria-current="page">Demande d’activité</b>
-    </nav>
-
-    <header class="demande-entete">
-        <div class="trait-orange" aria-hidden="true"></div>
-        <h1>Proposer une activité</h1>
-        <p>
-            Remplissez les informations ci-dessous. Vous devrez ensuite
-            confirmer votre adresse courriel avant que la demande soit
-            transmise aux administrateurs.
-        </p>
-    </header>
-
-    <ol class="etapes" aria-label="Étapes de la demande">
-        <li class="etape-active">
-            <span class="etape-num">1</span>Vos coordonnées
-        </li>
-        <li class="etape-active">
-            <span class="etape-num">2</span>L’activité
-        </li>
-        <li class="@(VM.VerificationEmailSent ? "etape-active" : "etape-a-venir")">
-            <span class="etape-num">3</span>Confirmation par courriel
-        </li>
-    </ol>
-
-    <EditForm EditContext="VM.EditContext"
-              FormName="ActivityRequestForm"
-              OnSubmit="HandleSubmit"
-              class="carte-formulaire">
-
-        <DataAnnotationsValidator />
-
-        @if (!string.IsNullOrWhiteSpace(VM.StatusMessage))
-        {
-            <div class="alert @(VM.VerificationEmailSent ? "alert-success" : "alert-danger") alerte"
-                 role="alert">
-                <strong>
-                    @(VM.VerificationEmailSent
-                        ? "Demande enregistrée"
-                        : "Une erreur est survenue")
-                </strong>
-                <p class="mb-0">@VM.StatusMessage</p>
-            </div>
-        }
-
-        <!-- ===== 1. COORDONNÉES ===== -->
-        <fieldset class="section-form">
-            <legend>
-                <span class="pastille">1</span>
-                Vos coordonnées
-            </legend>
-
-            <div class="grille-2">
-                <div class="champ">
-                    <label for="userFirstName" class="etiquette">
-                        Prénom <span class="requis">*</span>
-                    </label>
-                    <InputText id="userFirstName"
-                               @bind-Value="VM.UserFirstName"
-                               autocomplete="given-name"
-                               maxlength="50"
-                               placeholder="Ex. Marie" />
-                    <ValidationMessage For="@(() => VM.UserFirstName)" />
-                </div>
-
-                <div class="champ">
-                    <label for="userName" class="etiquette">
-                        Nom <span class="requis">*</span>
-                    </label>
-                    <InputText id="userName"
-                               @bind-Value="VM.UserName"
-                               autocomplete="family-name"
-                               maxlength="50"
-                               placeholder="Ex. Tremblay" />
-                    <ValidationMessage For="@(() => VM.UserName)" />
-                </div>
+<main class="activity-request-page">
+    <section class="activity-form-card">
+        <header class="form-header">
+            <div class="header-icon" aria-hidden="true">
+                <span>+</span>
             </div>
 
-            <div class="champ champ-moitie">
-                <label for="email" class="etiquette">
-                    Adresse courriel <span class="requis">*</span>
-                </label>
-                <InputText id="email"
-                           @bind-Value="VM.Email"
-                           type="email"
-                           autocomplete="email"
-                           maxlength="254"
-                           inputmode="email"
-                           placeholder="Ex. marie.tremblay@exemple.ca" />
-                <p class="aide">Un lien de vérification sera envoyé à cette adresse.</p>
-                <ValidationMessage For="@(() => VM.Email)" />
+            <div>
+                <p class="form-eyebrow">Proposer une activité</p>
+                <h1>Demande d'activité</h1>
+
+                <p class="form-introduction">
+                    Remplissez les informations ci-dessous. Vous devrez ensuite
+                    confirmer votre adresse courriel avant que la demande soit
+                    transmise aux administrateurs.
+                </p>
             </div>
-        </fieldset>
+        </header>
 
-        <!-- ===== 2. ACTIVITÉ ===== -->
-        <fieldset class="section-form">
-            <legend>
-                <span class="pastille">2</span>
-                Informations sur l’activité
-            </legend>
+        <EditForm EditContext="VM.EditContext"
+                  FormName="ActivityRequestForm"
+                  OnSubmit="HandleSubmit"
+                  class="activity-form">
 
-            <div class="champ">
-                <label for="activityName" class="etiquette">
-                    Nom de l’activité <span class="requis">*</span>
-                </label>
-                <InputText id="activityName"
-                           @bind-Value="VM.ActivityName"
-                           maxlength="50"
-                           placeholder="Ex. Atelier de jardinage communautaire" />
-                <ValidationMessage For="@(() => VM.ActivityName)" />
-            </div>
+            <div class="activity-form-inner">
+            
+            <DataAnnotationsValidator />
 
-            <div class="grille-2">
-                <div class="champ">
-                    <label for="activityDate" class="etiquette">
-                        Date de réalisation <span class="requis">*</span>
-                    </label>
-                    <InputDate id="activityDate"
-                               @bind-Value="VM.ActivityDate"
-                               min="@DateTime.Today.ToString("yyyy-MM-dd")" />
-                    <ValidationMessage For="@(() => VM.ActivityDate)" />
+            @if (!string.IsNullOrWhiteSpace(VM.StatusMessage))
+            {
+                <div class="alert @(VM.VerificationEmailSent
+                                      ? "alert-success"
+                                      : "alert-danger")"
+                     role="alert">
+
+                    <strong>
+                        @(VM.VerificationEmailSent
+                            ? "Demande enregistrée"
+                            : "Une erreur est survenue")
+                    </strong>
+
+                    <p class="mb-0">@VM.StatusMessage</p>
                 </div>
+            }
 
-                <div class="champ">
-                    <label for="activityPlaces" class="etiquette">
-                        Nombre de places <span class="requis">*</span>
-                    </label>
-                    <InputNumber id="activityPlaces"
-                                 @bind-Value="VM.ActivityPlaces"
-                                 min="1"
-                                 max="10000"
-                                 inputmode="numeric"
-                                 placeholder="25" />
-                    <ValidationMessage For="@(() => VM.ActivityPlaces)" />
-                </div>
-            </div>
 
-            <div class="champ">
-                <label for="activityLocation" class="etiquette">
-                    Lieu de l’activité <span class="requis">*</span>
-                </label>
+            <fieldset class="form-section">
+                <legend>
+                    <span class="section-number">1</span>
+                    Vos coordonnées
+                </legend>
 
-                <div class="champ-icone">
-                    <svg class="icone-lieu" width="18" height="18" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" stroke-width="1.8"
-                         stroke-linecap="round" stroke-linejoin="round"
-                         aria-hidden="true" focusable="false">
-                        <path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z" />
-                        <circle cx="12" cy="10" r="2.5" />
-                    </svg>
+                <div class="form-grid">
+                    <div class="form-field field-half">
+                        <label for="userFirstName" class="form-label">
+                            Prénom
+                            <span class="required-marker">*</span>
+                        </label>
 
-                    <InputText id="activityLocation"
-                               @bind-Value="VM.ActivityLocation"
-                               maxlength="250" />
-                </div>
+                        <InputText id="userFirstName"
+                                   @bind-Value="VM.UserFirstName"
+                                   class="form-control"
+                                   autocomplete="given-name"
+                                   maxlength="50"
+                                   placeholder="Ex. Marie" />
 
-                <p class="aide">Indiquez l’adresse complète ou le nom du lieu.</p>
-                <ValidationMessage For="@(() => VM.ActivityLocation)" />
-
-                @if (VM.Latitude.HasValue && VM.Longitude.HasValue)
-                {
-                    <div class="lieu-choisi">
-                        <span aria-hidden="true">✓</span>
-                        Emplacement sélectionné :
-                        <strong>@VM.ActivityLocation</strong>
+                        <ValidationMessage For="@(() => VM.UserFirstName)" style="color: red;"/>
                     </div>
 
-                    <div id="activity-location-map"
-                         class="location-map"
-                         aria-label="Carte du lieu sélectionné">
+                    <div class="form-field field-half">
+                        <label for="userName" class="form-label">
+                            Nom
+                            <span class="required-marker">*</span>
+                        </label>
+
+                        <InputText id="userName"
+                                   @bind-Value="VM.UserName"
+                                   class="form-control"
+                                   autocomplete="family-name"
+                                   maxlength="50"
+                                   placeholder="Ex. Tremblay" />
+
+                        <ValidationMessage For="@(() => VM.UserName)" style="color: red;"/>
                     </div>
-                }
-            </div>
 
-            <div class="champ">
-                <label for="activityDescription" class="etiquette">
-                    Description de l’activité <span class="requis">*</span>
-                </label>
-                <InputTextArea id="activityDescription"
-                               @bind-Value="VM.ActivityDescription"
-                               rows="6"
-                               maxlength="2000"
-                               placeholder="Décrivez le déroulement, le public visé, le matériel requis et les objectifs de l’activité." />
-                <div class="pied-champ">
-                    <ValidationMessage For="@(() => VM.ActivityDescription)" />
-                    <span class="compteur">@VM.ActivityDescription.Length / 2000</span>
+                    <div class="form-field field-wide">
+                        <label for="email" class="form-label">
+                            Adresse courriel
+                            <span class="required-marker">*</span>
+                        </label>
+
+                        <InputText id="email"
+                                   @bind-Value="VM.Email"
+                                   type="email"
+                                   class="form-control"
+                                   autocomplete="email"
+                                   maxlength="254"
+                                   inputmode="email"
+                                   placeholder="Ex. marie.tremblay@exemple.ca" />
+
+                        <div class="form-help">
+                            Un lien de vérification sera envoyé à cette adresse.
+                        </div>
+
+                        <ValidationMessage For="@(() => VM.Email)" style="color: red;"/>
+                    </div>
                 </div>
-            </div>
+            </fieldset>
 
-            <div class="grille-2">
-                <div class="champ">
-                    <label for="activityImage" class="etiquette">
-                        Image principale <span class="requis">*</span>
-                    </label>
-                    <div class="zone-fichier">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="1.7"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             aria-hidden="true" focusable="false">
-                            <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
-                        </svg>
-                        <div class="zone-fichier-contenu">
-                            <InputFile id="activityImage"
-                                       OnChange="HandleMainImageSelected"
-                                       accept=".jpg,.jpeg,.png,.webp" />
-                            <p class="aide">Formats acceptés : JPG, JPEG, PNG et WEBP. Maximum 5 Mo.</p>
-                            @if (VM.ActivityImageFile is not null)
-                            {
-                                <p class="aide fichier-choisi">
-                                    Image sélectionnée : @VM.ActivityImageFile.Name
-                                </p>
-                            }
+            <fieldset class="form-section">
+                <legend>
+                    <span class="section-number">2</span>
+                    Informations sur l'activité
+                </legend>
+
+                <div class="form-grid">
+                    <div class="form-field field-wide">
+                        <label for="activityName" class="form-label">
+                            Nom de l'activité
+                            <span class="required-marker">*</span>
+                        </label>
+
+                        <InputText id="activityName"
+                                   @bind-Value="VM.ActivityName"
+                                   class="form-control"
+                                   maxlength="50"
+                                   placeholder="Ex. Atelier de jardinage communautaire" />
+
+                        <ValidationMessage For="@(() => VM.ActivityName)" style="color: red;"/>
+                    </div>
+
+                    <div class="form-field field-medium">
+                        <label for="activityDate" class="form-label">
+                            Date de réalisation
+                            <span class="required-marker">*</span>
+                        </label>
+
+                        <InputDate id="activityDate"
+                                   @bind-Value="VM.ActivityDate"
+                                   class="form-control calendar-input"
+                                   min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+
+                        <ValidationMessage For="@(() => VM.ActivityDate)" style="color: red;"/>
+                    </div>
+
+                    <div class="form-field field-small">
+                        <label for="activityPlaces" class="form-label">
+                            Nombre de places
+                            <span class="required-marker">*</span>
+                        </label>
+
+                        <InputNumber id="activityPlaces"
+                                     @bind-Value="VM.ActivityPlaces"
+                                     class="form-control"
+                                     min="1"
+                                     max="10000"
+                                     inputmode="numeric"
+                                     placeholder="25" />
+
+                        <ValidationMessage For="@(() => VM.ActivityPlaces)" style="color: red;"/>
+                    </div>
+
+                    <div class="form-field field-full">
+                        <label for="activityLocation" class="form-label">
+                            Lieu de l'activité
+                            <span class="required-marker">*</span>
+                        </label>
+
+                        <div class="input-with-icon">
+                            <span class="input-leading-icon" aria-hidden="true">
+                                📍
+                            </span>
+
+                            <InputText id="activityLocation"
+                                       @bind-Value="VM.ActivityLocation"
+                                       class="form-control"
+                                       maxlength="250" />
+                        </div>
+
+                        <div class="form-help">
+                            Indiquez l'adresse complète ou le nom du lieu.
+                        </div>
+
+                        <ValidationMessage For="@(() => VM.ActivityLocation)" style="color: red;"/>
+
+                        @if (VM.Latitude.HasValue && VM.Longitude.HasValue)
+                        {
+                            <div class="selected-location">
+                                <span aria-hidden="true">✓</span>
+                                Emplacement sélectionné :
+                                <strong>@VM.ActivityLocation</strong>
+                            </div>
+
+                            <div id="activity-location-map"
+                                 class="location-map"
+                                 aria-label="Carte du lieu sélectionné">
+                            </div>
+                        }
+                    </div>
+
+                    <div class="form-field field-full">
+                        <label for="activityDescription" class="form-label">
+                            Description de l'activité
+                            <span class="required-marker">*</span>
+                        </label>
+
+                        <InputTextArea id="activityDescription"
+                                       @bind-Value="VM.ActivityDescription"
+                                       class="form-control description-input"
+                                       rows="6"
+                                       maxlength="2000"
+                                       placeholder="Décrivez le déroulement, le public visé, le matériel requis et les objectifs de l'activité." />
+
+                        <div class="field-footer">
+                            <ValidationMessage For="@(() => VM.ActivityDescription)" style="color: red;"/>
+
+                            <span class="character-counter">
+                                @VM.ActivityDescription.Length / 2000
+                            </span>
                         </div>
                     </div>
-                    <ValidationMessage For="@(() => VM.ActivityImageFile)" />
-                </div>
 
-                <div class="champ">
-                    <label for="additionalDocuments" class="etiquette">
-                        Documents supplémentaires
-                    </label>
-                    <div class="zone-fichier">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="1.7"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             aria-hidden="true" focusable="false">
-                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5" />
-                        </svg>
-                        <div class="zone-fichier-contenu">
-                            <InputFile id="additionalDocuments"
-                                       OnChange="HandleAdditionalDocumentsSelected"
-                                       accept=".pdf,.jpg,.jpeg,.png,.docx"
-                                       multiple />
-                            <p class="aide">Cartes, PDF, formulaires ou images. Maximum 5 fichiers, 10 Mo par fichier.</p>
-                            @if (VM.AdditionalDocuments.Count > 0)
-                            {
-                                <ul class="liste-fichiers">
-                                    @foreach (var file in VM.AdditionalDocuments)
-                                    {
-                                        <li>@file.Name</li>
-                                    }
-                                </ul>
-                            }
+                    <div class="form-field field-full">
+                        <label for="activityImage" class="form-label">
+                            Image principale de l'activité
+                            <span class="required-marker">*</span>
+                        </label>
+
+                        <InputFile id="activityImage"
+                                OnChange="HandleMainImageSelected"
+                                accept=".jpg,.jpeg,.png,.webp"
+                                class="form-control" />
+
+                        <div class="form-help">
+                            Sélectionnez l'image qui représentera l'activité.
+                            Formats acceptés : JPG, JPEG, PNG et WEBP. Maximum 5 Mo.
                         </div>
+
+                        @if (VM.ActivityImageFile is not null)
+                        {
+                            <div class="form-help">
+                                Image sélectionnée : @VM.ActivityImageFile.Name
+                            </div>
+                        }
+
+                        <ValidationMessage For="@(() => VM.ActivityImageFile)"
+                                        style="color: red;" />
                     </div>
-                    <ValidationMessage For="@(() => VM.AdditionalDocuments)" />
+
+                    <div class="form-field field-full">
+                        <label for="additionalDocuments" class="form-label">
+                            Documents supplémentaires
+                        </label>
+
+                        <InputFile id="additionalDocuments"
+                                OnChange="HandleAdditionalDocumentsSelected"
+                                accept=".pdf,.jpg,.jpeg,.png,.docx"
+                                multiple
+                                class="form-control" />
+
+                        <div class="form-help">
+                            Ajoutez des documents complémentaires : cartes, PDF,
+                            formulaires ou images. Maximum 5 fichiers, 10 Mo par fichier.
+                        </div>
+
+                        @if (VM.AdditionalDocuments.Count > 0)
+                        {
+                            <ul class="mt-2">
+                                @foreach (var file in VM.AdditionalDocuments)
+                                {
+                                    <li>@file.Name</li>
+                                }
+                            </ul>
+                        }
+
+                        <ValidationMessage For="@(() => VM.AdditionalDocuments)"
+                                        style="color: red;" />
+                    </div>
                 </div>
-            </div>
-        </fieldset>
+            </fieldset>
 
-        @if (VM.VerificationEmailSent)
-        {
-            <div class="panneau-verification" role="status">
-                <div class="verification-icone" aria-hidden="true">✉</div>
-                <div>
-                    <h2>Vérifiez votre boîte courriel</h2>
-                    <p>
-                        Un lien de vérification a été envoyé à
-                        <strong>@VM.Email</strong>.
-                    </p>
-                    <p class="mb-0">
-                        La demande ne sera pas envoyée aux administrateurs
-                        avant que vous ayez cliqué sur ce lien.
-                    </p>
+            @if (VM.VerificationEmailSent)
+            {
+                <div class="verification-panel" role="status">
+                    <div class="verification-icon" aria-hidden="true">
+                        ✉
+                    </div>
+
+                    <div>
+                        <h2>Vérifiez votre boîte courriel</h2>
+
+                        <p>
+                            Un lien de vérification a été envoyé à
+                            <strong>@VM.Email</strong>.
+                        </p>
+
+                        <p class="mb-0">
+                            La demande ne sera pas envoyée aux administrateurs
+                            avant que vous ayez cliqué sur ce lien.
+                        </p>
+                    </div>
                 </div>
+            }
+
+            <footer class="form-actions">
+                <p class="required-explanation">
+                    <span class="required-marker">*</span>
+                    Champs obligatoires
+                </p>
+
+                <button type="submit"
+                        class="btn-submit"
+                        disabled="@VM.IsSubmitting">
+
+                    @if (VM.IsSubmitting)
+                    {
+                        <span class="spinner-border spinner-border-sm"
+                              aria-hidden="true">
+                        </span>
+
+                        <span>Envoi en cours...</span>
+                    }
+                    else
+                    {
+                        <span>Soumettre la demande</span>
+                        <span aria-hidden="true">→</span>
+                    }
+                </button>
+            </footer>
             </div>
-        }
-
-        <footer class="pied-formulaire">
-            <p class="aide mb-0">
-                <span class="requis">*</span> Champs obligatoires
-            </p>
-
-            <button type="submit"
-                    class="btn-soumettre"
-                    disabled="@VM.IsSubmitting">
-                @if (VM.IsSubmitting)
-                {
-                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    <span>Envoi en cours...</span>
-                }
-                else
-                {
-                    <span>Soumettre la demande</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2"
-                         stroke-linecap="round" stroke-linejoin="round"
-                         aria-hidden="true" focusable="false">
-                        <path d="M5 12h14m-6-6 6 6-6 6" />
-                    </svg>
-                }
-            </button>
-        </footer>
-
-    </EditForm>
+        </EditForm>
+    </section>
 </main>
-</div>
+
 
 @code {
     private async Task HandleSubmit(EditContext editContext)
