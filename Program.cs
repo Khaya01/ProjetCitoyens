@@ -15,6 +15,7 @@ using ProjetCitoyens.Services.Email;
 using ProjetCitoyens.Services.Email.Tokens;
 using ProjetCitoyens.Services.Auth;
 using ProjetCitoyens.Services.Activities.ServicesInscription;
+using ProjetCitoyens.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,7 +24,7 @@ builder.Services
     .AddCookie(options =>
     {
         options.LoginPath = "/admin/login";
-        options.AccessDeniedPath = "/admin/login";
+        options.AccessDeniedPath = "/admin/acces-refuse";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
         options.Cookie.HttpOnly = true;
@@ -31,7 +32,17 @@ builder.Services
         options.Cookie.SameSite = SameSiteMode.Lax;
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(Policies.PeutApprouver, p =>
+        p.RequireRole(Roles.Moderateur, Roles.Gestionnaire, Roles.SuperAdmin));
+
+    options.AddPolicy(Policies.PeutGererActivites, p =>
+        p.RequireRole(Roles.Gestionnaire, Roles.SuperAdmin));
+
+    options.AddPolicy(Policies.PeutSupprimer, p =>
+        p.RequireRole(Roles.SuperAdmin));
+});
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IEmailSendingService, EmailSendingService>();
 builder.Services.AddScoped<IInscriptionVerificationTokenService, InscriptionVerificationTokenService>();
@@ -44,6 +55,7 @@ builder.Services.AddScoped<IActivityRequestService, ActivityRequestService>();
 builder.Services.AddScoped<ContactFormVM>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ActivityReminderService>();
+builder.Services.AddScoped<IActivityApprovalService, ActivityApprovalService>();
 
 builder.Services.AddHostedService<ActivityReminderWorker>();
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -70,6 +82,11 @@ builder.Services.AddHttpClient<IGeocodingService, NominatimGeocodingService>(c =
 });
 
 var app = builder.Build();
+var opts = app.Services
+    .GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Authorization.AuthorizationOptions>>()
+    .Value;
+Console.WriteLine("### NOUVEAU Program.cs | PeutApprouver = " +
+    (opts.GetPolicy(Policies.PeutApprouver) is null ? "MANQUANTE" : "OK"));
 
 if (!app.Environment.IsDevelopment())
 {
