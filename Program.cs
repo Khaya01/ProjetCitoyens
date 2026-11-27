@@ -9,9 +9,12 @@ using ProjetCitoyens.Models;
 using ProjetCitoyens.Data;
 using ProjetCitoyens.ViewModels;
 using ProjetCitoyens.Services.Activities;
+using ProjetCitoyens.Services.Activities.ActivityCreation;
+using ProjetCitoyens.Services.Activities.DTOs.Activity;
 using ProjetCitoyens.Services.Email;
 using ProjetCitoyens.Services.Email.Tokens;
 using ProjetCitoyens.Services.Auth;
+using ProjetCitoyens.Services.Activities.ServicesInscription;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,10 +40,12 @@ builder.Services.AddDataProtection();
 builder.Services.AddScoped<IActivityRequestVerificationTokenService, ActivityRequestVerificationTokenService>();
 
 builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
-builder.Services.AddScoped<IActivityRequestService, ActivityService>();
+builder.Services.AddScoped<IActivityRequestService, ActivityRequestService>();
 builder.Services.AddScoped<ContactFormVM>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ActivityReminderService>();
 
+builder.Services.AddHostedService<ActivityReminderWorker>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("DefaultConnection"),
@@ -48,6 +53,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
             builder.Configuration.GetConnectionString("DefaultConnection")
         )
     ));
+builder.Services.AddScoped<IActivityFileStorageService, ActivityFileStorageService>();
 builder.Services.AddScoped<IInscriptionService, InscriptionService>();
 // Add services to the container.
 builder.Services.AddScoped<IActiviteService, ActiviteService>();
@@ -55,6 +61,13 @@ builder.Services.AddScoped<IActiviteService, ActiviteService>();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddScoped<SQLService>();
+
+// Nominatim requires an identifying User-Agent, or it may block the requests.
+builder.Services.AddHttpClient<IGeocodingService, NominatimGeocodingService>(c =>
+{
+    c.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("ProjetCitoyensTR/1.0 (ton.courriel@cegeptr.qc.ca)");
+});
 
 var app = builder.Build();
 

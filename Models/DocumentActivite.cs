@@ -13,5 +13,13 @@ public partial class DocumentActivite
 
     public string CheminFichier { get; set; } = null!;
 
+    public string TypeMime { get; set; } = null!;
+
+    public ulong Taille { get; set; }
+
+    public DateTime DateAjout { get; set; }
+
+    public bool EstImagePrincipale { get; set; }
+
     public virtual Activite IdActiviteNavigation { get; set; } = null!;
 }

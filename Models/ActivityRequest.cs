@@ -16,15 +16,16 @@ public partial class ActivityRequest
     public string ActivityName { get; set; } = null!;
 
     public DateTime ActivityDate { get; set; }
+
     public int ActivityPlaces { get; set; }
-    public string ActivityImage { get; set; }
-    public string ActivityDescription { get; set; }
 
     public string? Location { get; set; }
-    public double? Latitude { get; set; }
-    public double? Longitude { get; set; }
 
-    public ActivityRequestStatus Status { get; set; }
+    public string ActivityDescription { get; set; } = null!;
+
+    public string ActivityImage { get; set; } = null!;
+
+    public string Status { get; set; } = null!;
 
     public bool EmailVerified { get; set; }
 
@@ -37,4 +38,10 @@ public partial class ActivityRequest
     public string? ReviewedByUserId { get; set; }
 
     public string? RejectionReason { get; set; }
+
+    public decimal? Latitude { get; set; }
+
+    public decimal? Longitude { get; set; }
+
+    public virtual ICollection<ActivityRequestDocument> ActivityRequestDocuments { get; set; } = new List<ActivityRequestDocument>();
 }

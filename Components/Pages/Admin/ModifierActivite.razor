@@ -4,6 +4,7 @@
 
 @using Microsoft.AspNetCore.Authorization
 @using ProjetCitoyens.Models
+@using ProjetCitoyens.Services
 
 @inject IActiviteService ActiviteService
 @inject NavigationManager Navigation
@@ -16,7 +17,7 @@
 
     <nav class="fil" aria-label="Fil d'Ariane">
         <a href="/admin">Dashboard</a>
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true">&nbsp;&nbsp;</span>
         <span aria-current="page">Modifier une activité</span>
     </nav>
 
@@ -29,6 +30,7 @@
         }
     </div>
 
+
     @if (activite == null)
     {
         @if (string.IsNullOrEmpty(message))
@@ -38,11 +40,23 @@
     }
     else
     {
+
+         
+            var maintenantAuQuebec = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
+                DateTimeOffset.UtcNow, "America/Toronto").DateTime;
+
+            var placesRestantes = ActiviteService.CalculerPlacesRestantes(activite);
+
+            var statutTexte = activite.DateHeure <= maintenantAuQuebec
+                ? "Passée"
+                : placesRestantes <= 0 ? "Complet" : "Ouverte";
+    
         <EditForm Model="activite"
                   OnValidSubmit="Modifier"
                   class="formulaire">
 
             <DataAnnotationsValidator />
+
 
             <fieldset class="carte">
                 <legend>Informations générales</legend>
@@ -82,55 +96,40 @@
                 </div>
             </fieldset>
 
+            
             <fieldset class="carte">
                 <legend>Date et lieu</legend>
 
                 <div class="grille">
+
                     <div class="champ">
                         <label for="date">Date et heure</label>
 
                         <InputDate id="date"
-                                   Type="InputDateType.DateTimeLocal"
-                                   @bind-Value="activite.DateHeure" />
+                                Type="InputDateType.DateTimeLocal"
+                                @bind-Value="activite.DateHeure" />
 
                         <ValidationMessage For="() => activite.DateHeure" />
                     </div>
 
-                    <div class="champ">
-                        <label for="lieu">Lieu</label>
+                    <div class="champ large">
+                        <label>Rechercher une adresse</label>
 
-                        <InputText id="lieu"
-                                   @bind-Value="activite.Location" />
-
-                        <ValidationMessage For="() => activite.Location" />
+                        <SelecteurAdresse
+                            Adresse="@activite.Location"
+                            Latitude="@activite.Latitude"
+                            Longitude="@activite.Longitude"
+                            OnChoisi="LieuChoisi" />
                     </div>
 
-                    <div class="champ">
-                        <label for="latitude">Latitude</label>
-
-                        <InputNumber id="latitude"
-                                     aria-describedby="aide-coord"
-                                     @bind-Value="activite.Latitude" />
-
-                        <ValidationMessage For="() => activite.Latitude" />
-                    </div>
-
-                    <div class="champ">
-                        <label for="longitude">Longitude</label>
-
-                        <InputNumber id="longitude"
-                                     aria-describedby="aide-coord"
-                                     @bind-Value="activite.Longitude" />
-
-                        <ValidationMessage For="() => activite.Longitude" />
-                    </div>
-
-                    <p id="aide-coord" class="aide large">
-                        La latitude et la longitude servent à positionner
-                        l'activité sur la carte.
+                    <p class="aide large">
+                        Recherchez une adresse, sélectionnez le bon résultat
+                        et vérifiez son emplacement sur la carte.
                     </p>
+
                 </div>
             </fieldset>
+
 
             <fieldset class="carte">
                 <legend>Capacité et statut</legend>
@@ -146,12 +145,14 @@
                     </div>
 
                     <div class="champ">
-                        <label for="statut">Statut</label>
+                        <label for="statut">Statut </label>
 
-                        <InputText id="statut"
-                                   @bind-Value="activite.Statut" />
+                        <input id="statut"
+                               type="text"
+                               value="@statutTexte"
+                               disabled />
 
-                        <ValidationMessage For="() => activite.Statut" />
+                        <small>Le statut dépend de la date et des places restantes.</small>
                     </div>
                 </div>
             </fieldset>
@@ -221,18 +222,36 @@
         }
     }
 
-    private async Task Modifier()
+private async Task Modifier()
+{
+    if (activite == null)
+        return;
+
+    if (activite.Latitude == null ||
+        activite.Longitude == null)
     {
-        if (activite == null)
-            return;
-
-        await ActiviteService.ModifierActiviteAsync(activite);
-
-        Navigation.NavigateTo("/admin");
+        message = "Veuillez sélectionner une adresse valide sur la carte.";
+        return;
     }
+
+    await ActiviteService.ModifierActiviteAsync(activite);
+
+    message = "Activité modifiée avec succès.";
+    Navigation.NavigateTo("/admin");
+}
 
     private void Retour()
     {
         Navigation.NavigateTo("/admin");
     }
+
+    private void LieuChoisi(GeoResultat resultat)
+{
+    if (activite == null)
+        return;
+
+    activite.Location = resultat.NomAffiche;
+    activite.Latitude = (decimal?)resultat.Latitude;
+    activite.Longitude = (decimal?)resultat.Longitude;
+}   
 }
