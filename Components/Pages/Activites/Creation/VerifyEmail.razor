@@ -1,0 +1,98 @@
+
+@page "/verify-email"
+@rendermode InteractiveServer
+
+@using ProjetCitoyens.Services.Activities.ActivityCreation
+
+@inject IActivityRequestService ActivityRequestService
+@inject ILogger<VerifyEmail> Logger
+<PageTitle>Vérification de votre demande d'activité</PageTitle>
+
+<div class="container mt-5">
+    <div class="card shadow-sm mx-auto" style="max-width: 550px;">
+        <div class="card-body text-center p-5">
+
+            @if (_loading)
+            {
+                <p>Chargement...</p>
+            }
+            else if (_success)
+            {
+                <h3 class="text-success">Adresse courriel vérifiée !</h3>
+                <p>@_message</p>
+            }
+            else if (_failed)
+            {
+                <h3 class="text-danger">Échec de la vérification</h3>
+                <p>@_message</p>
+            }
+            else
+            {
+                <h3>Confirmez votre adresse courriel</h3>
+
+                <p>
+                    Cliquez ci-dessous pour confirmer votre adresse
+                    et soumettre votre demande d'activité.
+                </p>
+
+                <button class="btn btn-primary"
+                        @onclick="ConfirmEmail">
+                    Confirmer mon adresse courriel
+                </button>
+            }
+
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool _failed;
+    private bool _loading = true;
+    private bool _success;
+    private string _message = "";
+
+    [SupplyParameterFromQuery(Name = "token")]
+    public string? Token { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _failed = string.IsNullOrWhiteSpace(Token);
+        _loading = false;
+
+        if (_failed)
+            _message = "Le lien de vérification est invalide.";
+    }
+
+    private async Task ConfirmEmail()
+    {
+        if (string.IsNullOrWhiteSpace(Token))
+        {
+            _failed = true;
+            _message = "Le lien de vérification est invalide.";
+            return;
+        }
+
+        _loading = true;
+        _failed = false;
+
+        try
+        {
+            var result = await ActivityRequestService.VerifyEmailAsync(Token);
+
+            _success = result.Success;
+            _failed = !result.Success;
+            _message = result.Message;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error verifying activity request email.");
+
+            _failed = true;
+            _message = "Une erreur est survenue lors de la vérification.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

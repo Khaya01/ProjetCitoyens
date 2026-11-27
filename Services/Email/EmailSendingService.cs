@@ -12,19 +12,22 @@ public class EmailSendingService : IEmailSendingService
         _configuration = configuration;
     }
     public async Task SendActivityCreationVerificationAsync(
-        string email,
-        string firstName,
-        string verificationUrl,
-        CancellationToken cancellationToken)
+    string email,
+    string firstName,
+    string verificationUrl,
+    CancellationToken cancellationToken)
     {
         var subject = "Confirmation de votre adresse courriel";
+
+        var safeName = System.Net.WebUtility.HtmlEncode(firstName);
+        var safeUrl = System.Net.WebUtility.HtmlEncode(verificationUrl);
 
         var body = $"""
             Bonjour {firstName},
 
             Merci d'avoir soumis une demande d'activité.
 
-            Pour confirmer votre adresse courriel, veuillez cliquer sur le lien suivant :
+            Pour confirmer votre adresse courriel, veuillez utiliser le lien suivant :
 
             {verificationUrl}
 
@@ -33,11 +36,64 @@ public class EmailSendingService : IEmailSendingService
             L'équipe Projet Citoyens
             """;
 
+        var htmlBody = $"""
+            <!DOCTYPE html>
+            <html>
+            <body style="font-family: Arial, sans-serif; color: #333;">
+                <div style="max-width: 600px; margin: auto; padding: 20px;">
+
+                    <h2>Projet Citoyens</h2>
+
+                    <p>Bonjour {safeName},</p>
+
+                    <p>
+                        Merci d'avoir soumis une demande d'activité.
+                    </p>
+
+                    <p>
+                        Pour confirmer votre adresse courriel,
+                        veuillez cliquer sur le bouton suivant :
+                    </p>
+
+                    <p>
+                        <a href="{safeUrl}"
+                        style="display: inline-block;
+                                padding: 12px 20px;
+                                background-color: #0d6efd;
+                                color: white;
+                                text-decoration: none;
+                                border-radius: 5px;">
+                            Confirmer mon adresse courriel
+                        </a>
+                    </p>
+
+                    <p>
+                        Si le bouton ne fonctionne pas,
+                        copiez ce lien dans votre navigateur :
+                    </p>
+
+                    <p>
+                        <a href="{safeUrl}">{safeUrl}</a>
+                    </p>
+
+                    <p>
+                        Si vous n'êtes pas à l'origine de cette demande,
+                        vous pouvez ignorer ce message.
+                    </p>
+
+                    <p>L'équipe Projet Citoyens</p>
+
+                </div>
+            </body>
+            </html>
+            """;
+
         await SendEmailAsync(
             email,
             subject,
             body,
-            cancellationToken);
+            cancellationToken,
+            htmlBody);
     }
 
     public async Task SendActivityStatusAsync(

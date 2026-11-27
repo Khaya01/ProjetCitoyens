@@ -36,6 +36,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xDYXJ0ZUxlYWZsZXQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[E:/Session7/ProjInt/ProjetCitoyen/Components/Pages/Activites/Creation/VerifyEmail.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBY3Rpdml0ZXNcQ3JlYXRpb25cVmVyaWZ5RW1haWwucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [E:/Session7/ProjInt/ProjetCitoyen/Components/Pages/Activites/Inscription/VerifyInscription.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBY3Rpdml0ZXNcSW5zY3JpcHRpb25cVmVyaWZ5SW5zY3JpcHRpb24ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 

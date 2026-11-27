@@ -162,103 +162,6 @@ public class ActivityRequestService : IActivityRequestService
             RequestId = request.Id
         };
  }
-
-//     public async Task ApproveAsync(
-//     int requestId,
-//     string adminUserId,
-//     CancellationToken cancellationToken = default)
-// {
-//     await using var transaction =
-//         await _db.Database.BeginTransactionAsync(cancellationToken);
-
-//     var request = await _db.ActivityRequests
-//         .SingleOrDefaultAsync(
-//             x => x.Id == requestId,
-//             cancellationToken);
-
-//     if (request is null)
-//     {
-//         throw new InvalidOperationException("Demande introuvable.");
-//     }
-
-//     if (request.Status != ActivityRequestStatus.AwaitingAdminApproval.ToString())
-//     {
-//         throw new InvalidOperationException(
-//             "La demande n'est pas en attente d'approbation.");
-//     }
-
-//     var activity = new Activite
-//     {
-//         Titre = request.ActivityName,
-//         DateHeure = request.ActivityDate,
-//         CapaciteMax = request.ActivityPlaces,
-//         //Lieu = request.ActivityLoation,
-//         Description = request.ActivityDescription,
-//         Image = request.ActivityImage,
-//         //IsActive = true,
-//         //CreatedAtUtc = DateTime.UtcNow
-        
-//         // Valeurs temporaires
-//         Location = "À définir",
-//         Latitude = 0,
-//         Longitude = 0,
-//         Statut = StatutActivite.Ouverte
-//     };
-
-//     _db.Activites.Add(activity);
-
-//     request.Status = ActivityRequestStatus.Approved.ToString();
-//     request.ReviewedAtUtc = DateTime.UtcNow;
-//     request.ReviewedByUserId = adminUserId;
-
-//     await _db.SaveChangesAsync(cancellationToken);
-//     await transaction.CommitAsync(cancellationToken);
-
-//     await _emailService.SendActivityStatusAsync(
-//         request.Email,
-//         request.ActivityName,
-//         "Activité approuvée",
-//         "Détails -Acceptée -> à linker au message fait par l'admin qui review",
-//         cancellationToken);
-// }
-
-// public async Task RejectAsync(
-//     int requestId,
-//     string adminUserId,
-//     string reason,
-//     CancellationToken cancellationToken = default)
-// {
-//     var request = await _db.ActivityRequests
-//         .SingleOrDefaultAsync(
-//             x => x.Id == requestId,
-//             cancellationToken);
-
-//     if (request is null)
-//     {
-//         throw new InvalidOperationException("Demande introuvable.");
-//     }
-
-//     if (request.Status != ActivityRequestStatus.AwaitingAdminApproval.ToString())
-//     {
-//         throw new InvalidOperationException(
-//             "La demande n'est pas en attente d'approbation.");
-//     }
-
-//     request.Status = ActivityRequestStatus.Rejected.ToString();
-//     request.RejectionReason = reason.Trim();
-//     request.ReviewedAtUtc = DateTime.UtcNow;
-//     request.ReviewedByUserId = adminUserId;
-
-//     await _db.SaveChangesAsync(cancellationToken);
-
-//     await _emailService.SendActivityStatusAsync(
-//         request.Email,
-//         request.ActivityName,
-//         "Activité refusée",
-//         "Refusée (act-ser-deny) (a linker)",
-//         cancellationToken);
-// }
-
 public async Task<VerifyEmailResult> VerifyEmailAsync(
     string token,
     CancellationToken cancellationToken = default)
@@ -287,11 +190,24 @@ public async Task<VerifyEmailResult> VerifyEmailAsync(
         };
     }
 
+    _logger.LogInformation(
+    "Activity request token validation result: {IsValid}",
+    tokenIsValid);
+
+if (payload is not null)
+{
+    _logger.LogInformation(
+        "Token references ActivityRequest ID: {RequestId}",
+        payload.ActivityRequestId);
+}
     var request = await _db.ActivityRequests
         .SingleOrDefaultAsync(
             x => x.Id == payload.ActivityRequestId,
             cancellationToken);
-
+_logger.LogInformation(
+    "Activity request found: {Found}, Current status: {Status}",
+    request is not null,
+    request?.Status);
     if (request is null)
     {
         return new VerifyEmailResult
@@ -328,12 +244,24 @@ public async Task<VerifyEmailResult> VerifyEmailAsync(
 
     await _db.SaveChangesAsync(cancellationToken);
 
+// The email verification is already saved at this point.
+// Sending the notification should not undo or invalidate it.
+try
+{
     await _emailService.SendActivityStatusAsync(
         request.Email,
         request.ActivityName,
         "Votre demande est en attente d'approbation",
         "Votre adresse courriel a été vérifiée. Votre demande sera examinée par un administrateur.",
         cancellationToken);
+}
+catch (Exception ex)
+{
+    _logger.LogError(
+        ex,
+        "Email notification failed for ActivityRequest {RequestId}. Verification was successful.",
+        request.Id);
+}
 
     return new VerifyEmailResult
     {
