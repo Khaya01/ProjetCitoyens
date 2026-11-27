@@ -18,17 +18,25 @@ public sealed class EmailVerificationService
     }
 
     public string CreateVerificationUrl(int activityRequestId, string email)
+{
+    var token = _tokenService.CreateToken(
+        activityRequestId,
+        email);
+
+    var frontendUrl = _configuration["Frontend:BaseUrl"]
+        ?.TrimEnd('/');
+
+    if (string.IsNullOrWhiteSpace(frontendUrl) ||
+        !Uri.TryCreate(frontendUrl, UriKind.Absolute, out var baseUri) ||
+        (baseUri.Scheme != Uri.UriSchemeHttp &&
+         baseUri.Scheme != Uri.UriSchemeHttps))
     {
-        var token = _tokenService.CreateToken(
-            activityRequestId,
-            email);
-
-        var frontendUrl =
-            _configuration["Frontend:BaseUrl"];
-
-        return
-            $"{frontendUrl}/verify-email?token={Uri.EscapeDataString(token)}";
+        throw new InvalidOperationException(
+            "Frontend:BaseUrl is missing or invalid.");
     }
+
+    return $"{frontendUrl}/verify-email?token={Uri.EscapeDataString(token)}";
+}
 
     public bool TryValidateToken(
     string token,

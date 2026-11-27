@@ -13,11 +13,13 @@ public partial class Inscription
 
     public DateTime DateInscription { get; set; }
 
-    public StatutInscription Statut { get; set; }
+    public string Statut { get; set; } = null!;
+
+    public bool RappelEnvoye { get; set; }
 
     public virtual Activite IdActiviteNavigation { get; set; } = null!;
 
     public virtual Citoyen IdCitoyenNavigation { get; set; } = null!;
+
     public virtual ICollection<ParticipantInscription> ParticipantInscriptions { get; set; } = new List<ParticipantInscription>();
-    //public DateTime? EmailVerifiedAtUtc { get; set; }
 }

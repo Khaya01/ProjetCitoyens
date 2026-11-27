@@ -44,16 +44,16 @@
         </ul>
     }
 
-    @if (Latitude is double lat && Longitude is double lon)
+    @if (Latitude is decimal lat && Longitude is decimal lon)
     {
-        <CarteLeaflet Latitude="lat" Longitude="lon" Libelle="@Adresse" />
+        <CarteLeaflet Latitude="(double)lat" Longitude="(double)lon" Libelle="@Adresse" />
     }
 </div>
 
 @code {
     [Parameter] public string? Adresse { get; set; }
-    [Parameter] public double? Latitude { get; set; }
-    [Parameter] public double? Longitude { get; set; }
+    [Parameter] public decimal? Latitude { get; set; }
+    [Parameter] public decimal? Longitude { get; set; }
     // Parent receives the chosen result and stores Location + coordinates itself.
     [Parameter] public EventCallback<GeoResultat> OnChoisi { get; set; }
 

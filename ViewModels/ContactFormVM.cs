@@ -1,26 +1,35 @@
 using Microsoft.AspNetCore.Components.Forms;
 using System.ComponentModel.DataAnnotations;
-using ProjetCitoyens.Services;
-using ProjetCitoyens.Services.Activities;
+using ProjetCitoyens.Services.Activities.ActivityCreation;
+using ProjetCitoyens.Services.Activities.DTOs.Activity;
 
 namespace ProjetCitoyens.ViewModels;
 
 public class ContactFormVM
 {
     private readonly IActivityRequestService _activityRequestService;
-
     private readonly ValidationMessageStore _messageStore;
 
+    private const long MaxMainImageSize = 5 * 1024 * 1024;
+    private const long MaxAdditionalDocumentSize = 10 * 1024 * 1024;
+    private const int MaxAdditionalDocuments = 5;
+    private static readonly string[] MainImageExtensions =
+        [".jpg", ".jpeg", ".png", ".webp"];
+
+    private static readonly string[] AdditionalDocumentExtensions =
+        [".pdf", ".jpg", ".jpeg", ".png", ".docx"];
+    
     public ContactFormVM(IActivityRequestService activityRequestService)
     {
-        Console.WriteLine("VM CREATED");
         _activityRequestService = activityRequestService;
 
         EditContext = new EditContext(this);
         _messageStore = new ValidationMessageStore(EditContext);
+
         EditContext.OnFieldChanged += (_, args) =>
         {
             _messageStore.Clear(args.FieldIdentifier);
+            EditContext.NotifyValidationStateChanged();
         };
     }
 
@@ -70,14 +79,122 @@ public class ContactFormVM
         ErrorMessage = "La description doit contenir entre 1 et 2000 caractères.")]
     public string ActivityDescription { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Une image est obligatoire.")]
-    public string ActivityImage { get; set; } = string.Empty;
-
+    public IBrowserFile? ActivityImageFile { get; private set; }
+    public List<IBrowserFile> AdditionalDocuments { get; private set; } = [];    
+    
     public bool IsSubmitting { get; private set; }
-
     public bool VerificationEmailSent { get; private set; }
-
     public string? StatusMessage { get; private set; }
+
+    public void SetActivityImage(IBrowserFile? file)
+    {
+        ActivityImageFile = file;
+
+        _messageStore.Clear(EditContext.Field(nameof(ActivityImageFile)));
+        EditContext.NotifyValidationStateChanged();
+    }
+    public void SetAdditionalDocuments(InputFileChangeEventArgs args)
+    {
+        var field = EditContext.Field(nameof(AdditionalDocuments));
+        _messageStore.Clear(field);
+
+        if (args.FileCount > MaxAdditionalDocuments)
+        {
+            AdditionalDocuments.Clear();
+
+            _messageStore.Add(
+                field,
+                $"Vous pouvez sélectionner un maximum de {MaxAdditionalDocuments} documents.");
+
+            EditContext.NotifyValidationStateChanged();
+            return;
+        }
+
+        AdditionalDocuments = args.GetMultipleFiles(MaxAdditionalDocuments).ToList();
+
+        EditContext.NotifyValidationStateChanged();
+    }
+
+    private bool ValidateUploads()
+    {
+        var valid = true;
+
+        var imageField = EditContext.Field(nameof(ActivityImageFile));
+        var documentsField = EditContext.Field(nameof(AdditionalDocuments));
+
+        _messageStore.Clear(imageField);
+        _messageStore.Clear(documentsField);
+
+        // Main image
+
+        if (ActivityImageFile is null)
+        {
+            _messageStore.Add(
+                imageField,
+                "Une image principale est obligatoire.");
+
+            valid = false;
+        }
+        else
+        {
+            var extension = Path.GetExtension(ActivityImageFile.Name).ToLowerInvariant();
+
+            if (!MainImageExtensions.Contains(extension))
+            {
+                _messageStore.Add(
+                    imageField,
+                    "L'image doit être au format JPG, JPEG, PNG ou WEBP.");
+
+                valid = false;
+            }
+
+            if (ActivityImageFile.Size > MaxMainImageSize)
+            {
+                _messageStore.Add(
+                    imageField,
+                    "L'image ne doit pas dépasser 5 Mo.");
+
+                valid = false;
+            }
+        }
+
+        // Additional documents
+
+        if (AdditionalDocuments.Count > MaxAdditionalDocuments)
+        {
+            _messageStore.Add(
+                documentsField,
+                $"Vous pouvez sélectionner un maximum de {MaxAdditionalDocuments} documents.");
+
+            valid = false;
+        }
+
+        foreach (var file in AdditionalDocuments)
+        {
+            var extension = Path.GetExtension(file.Name).ToLowerInvariant();
+
+            if (!AdditionalDocumentExtensions.Contains(extension))
+            {
+                _messageStore.Add(
+                    documentsField,
+                    $"Le format du fichier « {file.Name} » n'est pas autorisé.");
+
+                valid = false;
+            }
+
+            if (file.Size > MaxAdditionalDocumentSize)
+            {
+                _messageStore.Add(
+                    documentsField,
+                    $"Le fichier « {file.Name} » dépasse la limite de 10 Mo.");
+
+                valid = false;
+            }
+        }
+
+        EditContext.NotifyValidationStateChanged();
+        return valid;
+    }
 
 public async Task<bool> SubmitAsync()
 {
@@ -89,28 +206,30 @@ public async Task<bool> SubmitAsync()
     ClearCustomErrors();
     StatusMessage = null;
 
-    if (!EditContext.Validate())
-    {
-        return false;
-    }
+    var formIsValid = EditContext.Validate();
+    var uploadsAreValid = ValidateUploads();
+
+    if (!formIsValid || !uploadsAreValid)
+            return false;
 
     IsSubmitting = true;
     EditContext.NotifyValidationStateChanged();
 
     try
     {
-        var command = new SubmitActivityRequestCommand(
-            UserName,
-            UserFirstName,
-            Email,
-            ActivityName,
-            ActivityDate!.Value,
-            ActivityPlaces!.Value,
-            ActivityDescription,
-            ActivityImage,
-            ActivityLocation,
-            Latitude.HasValue ? (decimal)Latitude.Value : null,
-            Longitude.HasValue ? (decimal)Longitude.Value : null);
+        var command = new SubmitActivityRequestCommandDTO(
+                UserName,
+                UserFirstName,
+                Email,
+                ActivityName,
+                ActivityDate!.Value,
+                ActivityPlaces!.Value,
+                ActivityDescription,
+                ActivityImageFile!,
+                AdditionalDocuments.ToList(),
+                ActivityLocation,
+                Latitude.HasValue ? (decimal)Latitude.Value : null,
+                Longitude.HasValue ? (decimal)Longitude.Value : null);
 
         var result = await _activityRequestService.SubmitAsync(command);
 
@@ -136,6 +255,13 @@ public async Task<bool> SubmitAsync()
 
         return true;
     }
+    catch (Exception ex)
+    {
+            StatusMessage =
+                "Une erreur est survenue lors de l'envoi de votre demande. Veuillez réessayer.";
+
+            return false;
+        }
     finally
     {
         IsSubmitting = false;

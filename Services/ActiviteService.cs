@@ -75,7 +75,7 @@ public class ActiviteService : IActiviteService
             {
                 IdActivite = activiteId,
                 IdCitoyen = citoyenId,
-                Statut = StatutInscription.EnAttente
+                Statut = StatutInscription.EnAttente.ToString(),
             };
     
             _db.Inscriptions.Add(inscription);
@@ -90,7 +90,7 @@ public class ActiviteService : IActiviteService
     {
         if (activite == null) throw new ArgumentNullException(nameof(activite));
 
-        var confirmees = activite.Inscriptions.Count(i => i.Statut == StatutInscription.Confirmee);
+        var confirmees = activite.Inscriptions.Count(i => i.Statut == StatutInscription.Confirmee.ToString());
         return activite.CapaciteMax - confirmees;
     }
 

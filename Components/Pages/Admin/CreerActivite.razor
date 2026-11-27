@@ -9,7 +9,6 @@
 @using Microsoft.AspNetCore.Authorization
 
 @inject IActiviteService ActiviteService
-
 @attribute [Authorize]
 
 <PageTitle>Créer une activité – v3r.net</PageTitle>
@@ -18,7 +17,7 @@
 
     <nav class="fil" aria-label="Fil d’Ariane">
         <a href="/admin">Tableau de bord</a>
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true">&nbsp;&nbsp;</span>
         <span aria-current="page">Créer une activité</span>
     </nav>
 
@@ -105,8 +104,8 @@
                     <div class="champ large">
                         <SelecteurAdresse
                             Adresse="@formulaire.Lieu"
-                            Latitude="@formulaire.Latitude"
-                            Longitude="@formulaire.Longitude"
+                            Latitude="@((decimal?)formulaire.Latitude)"
+                            Longitude="@((decimal?)formulaire.Longitude)"
                             OnChoisi="LieuChoisi"
                             OnSelectionInvalidee="SelectionInvalidee" />
                         <ValidationMessage For="@(() => formulaire.Lieu)" />
@@ -211,8 +210,8 @@
                 Description = formulaire.Description.Trim(),
                 DateHeure = formulaire.DateHeure.GetValueOrDefault(),
                 Location = formulaire.Lieu.Trim(),
-                Latitude = formulaire.Latitude,
-                Longitude = formulaire.Longitude,
+                Latitude = (decimal)formulaire.Latitude,
+                Longitude = (decimal)formulaire.Longitude,
                 CapaciteMax = formulaire.CapaciteMax.GetValueOrDefault(),
                 Image = string.IsNullOrWhiteSpace(formulaire.Image)
                     ? null

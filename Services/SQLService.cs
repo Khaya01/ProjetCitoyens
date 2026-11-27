@@ -27,8 +27,8 @@ public class SQLService{
         return _db.ActivityRequests.AnyAsync(
             x =>
                 x.ActivityName == activityName &&
-                x.Status != ActivityRequestStatus.Rejected &&
-                x.Status != ActivityRequestStatus.Expired,
+                x.Status != ActivityRequestStatus.Rejected.ToString() && 
+                x.Status != ActivityRequestStatus.Expired.ToString(),
             cancellationToken);
     }
 
@@ -102,7 +102,7 @@ public class SQLService{
     {
         return activite.CapaciteMax -
             activite.Inscriptions.Count(i =>
-                    i.Statut == StatutInscription.Confirmee);
+                    i.Statut == StatutInscription.Confirmee.ToString());
     }
 
     // CALCULER COMBIEN DE PARTICIPANTS PEUVENT ENCORE ÊTRE AJOUTÉS
