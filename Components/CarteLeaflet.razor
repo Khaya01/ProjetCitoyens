@@ -28,6 +28,7 @@
     private double? _derniereLat;
     private double? _derniereLon;
     private string? _dernierLibelle;
+    private bool _jsPret;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -51,21 +52,20 @@
                 Longitude,
                 Libelle
             );
+
+            _jsPret = true;
         }
     }
 
     public async ValueTask DisposeAsync()
     {
+        if (!_jsPret) return;
+
         try
         {
-            await JS.InvokeVoidAsync(
-                "carteLeaflet.detruire",
-                _id
-            );
+            await JS.InvokeVoidAsync("carteLeaflet.detruire", _id);
         }
-        catch (JSDisconnectedException)
-        {
-            // Le circuit Blazor est déjà fermé.
-        }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
     }
 }

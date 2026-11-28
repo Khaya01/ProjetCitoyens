@@ -8,7 +8,8 @@
 @inject IActiviteService ActiviteService
 @inject NavigationManager Navigation
 
-@attribute [Authorize]
+@using ProjetCitoyens.Security
+@attribute [Authorize(Policy = Policies.PeutApprouver)]
 
 <PageTitle>Détails de l'activité – v3r.net</PageTitle>
 
@@ -49,12 +50,14 @@
             </div>
 
             <div class="actions-page">
-                <a class="bouton primaire"
-                   href="@($"/admin/modifier-activite/{activite.Id}")">
-                    Modifier l’activité
-                </a>
-
-               
+                <AuthorizeView Roles="Gestionnaire,SuperAdmin">
+                    <Authorized>
+                        <a class="bouton primaire"
+                        href="@($"/admin/modifier-activite/{activite.Id}")">
+                            Modifier l’activité
+                        </a>
+                    </Authorized>
+                </AuthorizeView>
             </div>
         </header>
 
@@ -183,8 +186,16 @@
          aria-labelledby="titre-inscrits">
 
     <h2 id="titre-inscrits">
-        Liste des inscrits 
+        Liste des inscrits
     </h2>
+
+    @if (citoyens.Count > 0)
+    {
+        <a class="bouton" href="@($"/admin/export/inscrits/{Id}")"
+        download data-enhanced-nav="false">
+            Exporter les inscrits en CSV
+        </a>
+    }
 
     @if (citoyens.Count == 0)
     {

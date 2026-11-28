@@ -88,10 +88,6 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xXZWF0aGVyLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[//etudiants.cegeptr.qc.ca/Etudiants/2304842/Mes documents/GitHub/ProjetCitoyens/Components/Page/Home.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlXEhvbWUucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = 
-
 [//etudiants.cegeptr.qc.ca/Etudiants/2304842/Mes documents/GitHub/ProjetCitoyens/Components/Routes.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xSb3V0ZXMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
@@ -123,6 +119,10 @@ build_metadata.AdditionalFiles.CssScope = b-9492zmp7sd
 [//etudiants.cegeptr.qc.ca/Etudiants/2304842/Mes documents/GitHub/ProjetCitoyens/Components/Pages/Activites/Inscription/InscriptionActivite.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBY3Rpdml0ZXNcSW5zY3JpcHRpb25cSW5zY3JpcHRpb25BY3Rpdml0ZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = b-pc706uqdpc
+
+[//etudiants.cegeptr.qc.ca/Etudiants/2304842/Mes documents/GitHub/ProjetCitoyens/Components/Pages/Activites/ToutesActivites.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBY3Rpdml0ZXNcVG91dGVzQWN0aXZpdGVzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-payv6ws0oe
 
 [//etudiants.cegeptr.qc.ca/Etudiants/2304842/Mes documents/GitHub/ProjetCitoyens/Components/Pages/Activites/View/DetailsActivites.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBY3Rpdml0ZXNcVmlld1xEZXRhaWxzQWN0aXZpdGVzLnJhem9y

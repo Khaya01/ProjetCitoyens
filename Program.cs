@@ -16,6 +16,7 @@ using ProjetCitoyens.Services.Email.Tokens;
 using ProjetCitoyens.Services.Auth;
 using ProjetCitoyens.Services.Activities.ServicesInscription;
 using ProjetCitoyens.Security;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -163,6 +164,59 @@ app.MapGet("/admin/logout", async (HttpContext httpContext) =>
     return Results.Redirect("/admin/login");
 });
 
+// ===============================
+// EXPORTS CSV
+// ===============================
+
+app.MapGet("/admin/export/activites", async (IActiviteService svc) =>
+{
+    var activites = await svc.GetAllActiviteAsync();
+
+    var lignes = new List<string[]>
+    {
+        new[] { "ID", "Titre", "Date", "Lieu", "Capacité", "Inscrits", "Places restantes", "Statut" }
+    };
+
+    foreach (var a in activites.Where(x => x != null))
+    {
+        var inscrits = a!.Inscriptions.Count(i =>
+            i.Statut == StatutInscription.Confirmee.ToString());
+
+        lignes.Add(new[]
+        {
+            a.Id.ToString(),
+            a.Titre,
+            a.DateHeure.ToString("yyyy-MM-dd HH:mm"),
+            a.Location,
+            a.CapaciteMax.ToString(),
+            inscrits.ToString(),
+            svc.CalculerPlacesRestantes(a).ToString(),
+            a.Statut.ToString()
+        });
+    }
+
+    return FichierCsv($"activites_{DateTime.Now:yyyyMMdd}.csv", lignes);
+}).RequireAuthorization(Policies.PeutGererActivites);
+
+app.MapGet("/admin/export/inscrits/{id:int}", async (int id, IActiviteService svc) =>
+{
+    var activite = await svc.GetByIdAsync(id);
+    if (activite is null)
+        return Results.NotFound();
+
+    var citoyens = await svc.GetListInscriptionActiviteAsync(id) ?? new List<Citoyen>();
+
+    var lignes = new List<string[]>
+    {
+        new[] { "ID", "Prénom", "Nom", "Courriel" }
+    };
+
+    foreach (var c in citoyens)
+        lignes.Add(new[] { c.Id.ToString(), c.Prenom, c.Nom, c.Courriel });
+
+    return FichierCsv($"inscrits_activite_{id}.csv", lignes);
+}).RequireAuthorization(Policies.PeutApprouver);
+
 
 // ===============================
 // RAZOR COMPONENTS
@@ -192,6 +246,29 @@ using (var scope = app.Services.CreateScope())
         });
         await db.SaveChangesAsync();
     }
+}
+
+static string Csv(string? valeur)
+{
+    valeur ??= "";
+    // Protège contre les formules Excel (=, +, -, @)
+    if (valeur.Length > 0 && "=+-@".Contains(valeur[0]))
+        valeur = "'" + valeur;
+    return "\"" + valeur.Replace("\"", "\"\"") + "\"";
+}
+
+static IResult FichierCsv(string nom, IEnumerable<string[]> lignes)
+{
+    var sb = new StringBuilder();
+    foreach (var l in lignes)
+        sb.AppendLine(string.Join(";", l.Select(Csv)));
+
+    // BOM UTF-8 pour que Excel affiche bien les accents
+    var bytes = new UTF8Encoding(true).GetPreamble()
+        .Concat(Encoding.UTF8.GetBytes(sb.ToString()))
+        .ToArray();
+
+    return Results.File(bytes, "text/csv; charset=utf-8", nom);
 }
 
 app.Run();
