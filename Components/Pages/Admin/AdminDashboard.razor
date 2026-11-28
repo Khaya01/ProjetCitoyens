@@ -25,7 +25,7 @@
 {
     <p class="etat" role="status">Chargement...</p>
 }
-else if (!activites.Any())
+else if (NombreActivites == 0)
 {
     <p class="etat" role="status">Aucune activité trouvée.</p>
 }
@@ -54,7 +54,7 @@ else
                     var maintenantAuQuebec = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
                         DateTimeOffset.UtcNow, "America/Toronto").DateTime;
                 }
-                    @foreach (var activite in activites)
+                    @foreach (var activite in ActivitesDeLaPage)
                     {
                         var inscrits = activite.Inscriptions.Count(i =>
                             i.Statut == StatutInscription.Confirmee.ToString());
@@ -118,6 +118,27 @@ else
                 </tbody>
             </table>
         </div>
+       @if (NombreDePages > 1)
+{
+    <nav aria-label="Pagination des activités"
+         style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 16px;">
+        <button class="btn" type="button"
+                aria-label="Page précédente"
+                disabled="@(pageCourante == 1)"
+                @onclick="PagePrecedente">
+            <span aria-hidden="true">‹</span>
+        </button>
+
+        <span aria-live="polite">Page @pageCourante sur @NombreDePages</span>
+
+        <button class="btn" type="button"
+                aria-label="Page suivante"
+                disabled="@(pageCourante == NombreDePages)"
+                @onclick="PageSuivante">
+            <span aria-hidden="true">›</span>
+        </button>
+    </nav>
+}
     </section>
 }
 
@@ -129,6 +150,31 @@ else
 @code {
     private List<Activite?>? activites;
     private string? message;
+    private const int ActivitesParPage = 10;
+private int pageCourante = 1;
+
+private IEnumerable<Activite> ActivitesValides =>
+    activites?.OfType<Activite>() ?? Enumerable.Empty<Activite>();
+
+private int NombreActivites => ActivitesValides.Count();
+
+private int NombreDePages =>
+    Math.Max(1, (int)Math.Ceiling(NombreActivites / (double)ActivitesParPage));
+
+private IEnumerable<Activite> ActivitesDeLaPage =>
+    ActivitesValides
+        .Skip((pageCourante - 1) * ActivitesParPage)
+        .Take(ActivitesParPage);
+
+private void PagePrecedente()
+{
+    pageCourante = Math.Max(1, pageCourante - 1);
+}
+
+private void PageSuivante()
+{
+    pageCourante = Math.Min(NombreDePages, pageCourante + 1);
+}
 
     protected override async Task OnInitializedAsync()
     {
@@ -151,7 +197,8 @@ else
         if (resultat)
         {
             message = "Activité supprimée.";
-
+            activites = await ActiviteService.GetAllActiviteAsync();
+pageCourante = Math.Min(pageCourante, NombreDePages);
             activites = await ActiviteService.GetAllActiviteAsync();
         }
         else
