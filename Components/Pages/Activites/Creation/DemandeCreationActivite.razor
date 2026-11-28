@@ -7,11 +7,90 @@
 @inject ILogger<VerifyEmail> Logger
 <PageTitle>Demande d'activité</PageTitle>
 
-<main class="activity-request-page">
-    <section class="activity-form-card">
-        <header class="form-header">
-            <div class="header-icon" aria-hidden="true">
-                <span>+</span>
+<div class="demande-fond">
+
+<main class="demande-page">
+
+    <nav class="fil" aria-label="Fil d’Ariane">
+        <a href="/">Accueil</a>
+        <span aria-hidden="true">&nbsp;›&nbsp;</span>
+        <b aria-current="page">Demande d’activité</b>
+    </nav>
+
+    <header class="demande-entete">
+        <div class="trait-orange" aria-hidden="true"></div>
+        <h1>Proposer une activité</h1>
+        <p>
+            Remplissez les informations ci-dessous. Vous devrez ensuite
+            confirmer votre adresse courriel avant que la demande soit
+            transmise aux administrateurs.
+        </p>
+        
+    </header>
+
+    <ol class="etapes" aria-label="Étapes de la demande">
+        <li class="etape-active">
+            <span class="etape-num">1</span>Vos coordonnées
+        </li>
+        <li class="etape-active">
+            <span class="etape-num">2</span>L’activité
+        </li>
+        <li class="@(VM.VerificationEmailSent ? "etape-active" : "etape-a-venir")">
+            <span class="etape-num">3</span>Confirmation par courriel
+        </li>
+    </ol>
+
+    <EditForm EditContext="VM.EditContext"
+              FormName="ActivityRequestForm"
+              OnSubmit="HandleSubmit"
+              class="carte-formulaire">
+
+        <DataAnnotationsValidator />
+
+        @if (!string.IsNullOrWhiteSpace(VM.StatusMessage))
+        {
+            <div class="alert @(VM.VerificationEmailSent ? "alert-success" : "alert-danger") alerte"
+                 role="alert">
+                <strong>
+                    @(VM.VerificationEmailSent
+                        ? "Demande enregistrée"
+                        : "Une erreur est survenue")
+                </strong>
+                <p class="mb-0">@VM.StatusMessage</p>
+            </div>
+        }
+
+        <!-- ===== 1. COORDONNÉES ===== -->
+        <fieldset class="section-form">
+            <legend>
+                <span class="pastille">1</span>
+                Vos coordonnées
+            </legend>
+
+            <div class="grille-2">
+                <div class="champ">
+                    <label for="userFirstName" class="etiquette">
+                        Prénom <span class="requis">*</span>
+                    </label>
+                    <InputText id="userFirstName"
+                               @bind-Value="VM.UserFirstName"
+                               autocomplete="given-name"
+                               maxlength="50"
+                               placeholder="Ex. Marie" />
+                    <ValidationMessage For="@(() => VM.UserFirstName)" />
+                </div>
+
+                <div class="champ">
+                    <label for="userName" class="etiquette">
+                        Nom <span class="requis">*</span>
+                    </label>
+                    <InputText id="userName"
+                               @bind-Value="VM.UserName"
+                               autocomplete="family-name"
+                               maxlength="50"
+                               placeholder="Ex. Tremblay" />
+                    <ValidationMessage For="@(() => VM.UserName)" />
+                </div>
             </div>
 
             <div>
