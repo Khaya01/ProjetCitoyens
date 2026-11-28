@@ -1,6 +1,7 @@
 @page "/admin/demandes"
 @rendermode InteractiveServer
 
+@using System.Globalization
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Authorization
 @using ProjetCitoyens.Models
@@ -13,65 +14,146 @@
 
 <PageTitle>Demandes d'activités – v3r.net</PageTitle>
 
-<nav class="fil" aria-label="Fil d'Ariane">
-    <a href="/admin">Dashboard</a>
-    <span aria-hidden="true">›</span>
-    <span aria-current="page">Demandes d'activités</span>
-</nav>
+<div class="demandes-page">
 
-<h1>Demandes d'activités en attente</h1>
+    <nav class="fil" aria-label="Fil d'Ariane">
+        <a href="/admin">Dashboard</a>
+        <span aria-hidden="true">&nbsp;›&nbsp;</span>
+        <span aria-current="page">Demandes d'activités</span>
+    </nav>
 
-@if (!string.IsNullOrEmpty(message))
-{
-    <p class="message" role="status"><strong>@message</strong></p>
-}
+    <header class="demandes-entete">
+        <div>
+            <div class="trait-orange" aria-hidden="true"></div>
+            <h1>Demandes d'activités en attente</h1>
+            <p class="sous">
+                Examinez chaque proposition des citoyens, puis approuvez-la ou refusez-la.
+            </p>
+        </div>
 
-@if (demandes == null)
-{
-    <p role="status">Chargement...</p>
-}
-else if (!demandes.Any())
-{
-    <p role="status">Aucune demande en attente.</p>
-}
-else
-{
-    <table>
-        <caption>Demandes à traiter</caption>
-        <thead>
-            <tr>
-                <th scope="col">Activité</th>
-                <th scope="col">Demandeur</th>
-                <th scope="col">Date</th>
-                <th scope="col">Places</th>
-                <th scope="col">Lieu</th>
-                <th scope="col">Description</th>
-                <th scope="col">Décision</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var d in demandes)
-            {
-                <tr>
-                    <th scope="row">@d.ActivityName</th>
-                    <td>@d.UserFirstName @d.UserName<br /><a href="mailto:@d.Email">@d.Email</a></td>
-                    <td>@d.ActivityDate.ToString("yyyy-MM-dd")</td>
-                    <td>@d.ActivityPlaces</td>
-                    <td>@d.Location</td>
-                    <td>@d.ActivityDescription</td>
-                    <td>
-                        <label for="@($"raison-{d.Id}")">Raison du refus (facultatif)</label>
-                        <input id="@($"raison-{d.Id}")" type="text"
-                               @onchange="e => raisons[d.Id] = e.Value?.ToString() ?? string.Empty" />
+        @if (demandes is { Count: > 0 })
+        {
+            <span class="compteur">
+                @demandes.Count @(demandes.Count > 1 ? "demandes" : "demande") à traiter
+            </span>
+        }
+    </header>
 
-                        <button type="button" @onclick="() => Approuver(d.Id)">Approuver</button>
-                        <button type="button" @onclick="() => Refuser(d.Id)">Refuser</button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <p class="message" role="status"><strong>@message</strong></p>
+    }
+
+    @if (demandes == null)
+    {
+        <p class="etat" role="status">Chargement...</p>
+    }
+    else if (!demandes.Any())
+    {
+        <p class="etat" role="status">Aucune demande en attente.</p>
+    }
+    else
+    {
+        <section class="carte-demandes">
+            <div class="defile" tabindex="0" role="region" aria-label="Demandes à traiter">
+                <table>
+                    <caption class="visually-hidden">Demandes à traiter</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="col-activite">Activité</th>
+                            <th scope="col" class="col-demandeur">Demandeur</th>
+                            <th scope="col" class="col-date">Date</th>
+                            <th scope="col" class="col-lieu">Lieu</th>
+                            <th scope="col" class="col-places">Places</th>
+                            <th scope="col" class="col-decision">Décision</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in demandes)
+                        {
+                            var enRefus = refusEnCoursId == d.Id;
+
+                            <tr class="@(enRefus ? "ligne-refus-ouverte" : null)">
+                                <th scope="row" class="cellule-activite">
+                                    <span class="titre-demande">@d.ActivityName</span>
+                                    @if (!string.IsNullOrWhiteSpace(d.ActivityDescription))
+                                    {
+                                        <span class="description-demande">@d.ActivityDescription</span>
+                                    }
+                                </th>
+                                <td>
+                                    @d.UserFirstName @d.UserName
+                                    <br />
+                                    <a class="courriel" href="mailto:@d.Email">@d.Email</a>
+                                </td>
+                                <td>@d.ActivityDate.ToString("d MMM yyyy", CultureInfo.GetCultureInfo("fr-CA"))</td>
+                                <td>@d.Location</td>
+                                <td>@d.ActivityPlaces</td>
+                                <td class="cellule-decision">
+                                    @if (enRefus)
+                                    {
+                                        <span class="pastille-attente">Refus en cours</span>
+                                    }
+                                    else
+                                    {
+                                        <div class="actions-demande">
+                                            <button type="button" class="btn-approuver"
+                                                    @onclick="() => Approuver(d.Id)">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                     stroke="currentColor" stroke-width="2"
+                                                     stroke-linecap="round" stroke-linejoin="round"
+                                                     aria-hidden="true" focusable="false">
+                                                    <path d="m5 12 4 4L19 6" />
+                                                </svg>
+                                                Approuver
+                                            </button>
+
+                                            <button type="button" class="btn-refuser"
+                                                    aria-expanded="false"
+                                                    @onclick="() => OuvrirRefus(d.Id)">
+                                                Refuser
+                                            </button>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+
+                            @if (enRefus)
+                            {
+                                <tr class="ligne-refus-ouverte ligne-raison">
+                                    <td colspan="6">
+                                        <div class="bloc-raison">
+                                            <div class="champ-raison">
+                                                <label for="@($"raison-{d.Id}")">Raison du refus (facultatif)</label>
+                                                <input id="@($"raison-{d.Id}")" type="text"
+                                                       placeholder="Expliquez brièvement au citoyen pourquoi..."
+                                                       value="@raisons.GetValueOrDefault(d.Id, string.Empty)"
+                                                       @onchange="e => raisons[d.Id] = e.Value?.ToString() ?? string.Empty" />
+                                            </div>
+
+                                            <button type="button" class="btn-confirmer-refus"
+                                                    @onclick="() => Refuser(d.Id)">
+                                                Confirmer le refus
+                                            </button>
+
+                                            <button type="button" class="btn-lien"
+                                                    @onclick="() => AnnulerRefus(d.Id)">
+                                                Annuler
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <p class="note-bas">Les demandes traitées disparaissent de cette liste.</p>
+    }
+
+</div>
 
 @code {
     [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
@@ -79,6 +161,9 @@ else
     private List<ActivityRequest>? demandes;
     private readonly Dictionary<int, string> raisons = new();
     private string? message;
+
+    // Demande dont le champ « Raison du refus » est actuellement ouvert
+    private int? refusEnCoursId;
 
     protected override async Task OnInitializedAsync() =>
         demandes = await Approval.GetPendingAsync();
@@ -93,6 +178,14 @@ else
         return autorise ? user.Identity?.Name : null;
     }
 
+    private void OuvrirRefus(int id) => refusEnCoursId = id;
+
+    private void AnnulerRefus(int id)
+    {
+        raisons.Remove(id);
+        refusEnCoursId = null;
+    }
+
     private async Task Approuver(int id)
     {
         var reviseur = await ObtenirReviseurAsync();
@@ -100,6 +193,7 @@ else
 
         var (_, msg) = await Approval.ApproveAsync(id, reviseur);
         message = msg;
+        refusEnCoursId = null;
         demandes = await Approval.GetPendingAsync();
     }
 
@@ -111,6 +205,7 @@ else
         raisons.TryGetValue(id, out var raison);
         var (_, msg) = await Approval.RejectAsync(id, reviseur, raison);
         message = msg;
+        refusEnCoursId = null;
         demandes = await Approval.GetPendingAsync();
     }
 }

@@ -1004,25 +1004,43 @@
 
 
 
-
 .all-activities-action {
     display: flex;
-    justify-content: flex-end;
-    margin-top: 30px;
+    justify-content: flex-end;   /* à droite comme maintenant ; mettez flex-start pour l'aligner à gauche */
+    margin-top: 24px;
 }
 
 .all-activities-link {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
-    padding: 13px 22px;
-    color: #fff;
-    background: var(--blue);
-    border: 2px solid var(--blue);
+    gap: 8px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--blue, #0076D5);
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
     text-decoration: none;
-    font-size: 14px;
-    font-weight: 700;
-    transition: background-color .2s, color .2s;
+}
+
+.all-activities-link span {
+    display: inline-block;
+    transition: transform .15s ease;
+}
+
+.all-activities-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.all-activities-link:hover span {
+    transform: translateX(4px);
+}
+
+.all-activities-link:focus-visible {
+    outline: 2px solid var(--blue, #0076D5);
+    outline-offset: 4px;
 }
 
 .all-activities-link:hover {
@@ -1097,37 +1115,51 @@
     }
 }
 
+/* ===== BOUTON « PROPOSER UNE ACTIVITÉ » ===== */
+.home-demande {
+    display: flex;
+    justify-content: center;
+    margin: 32px 0 12px;
+}
+
 .home-demande-btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 9px;
-    width: fit-content;
-    max-width: 100%;
-    margin-top: 16px;
-    padding: 12px 20px;
-    border-radius: 4px;
+    gap: 10px;
+    padding: 13px 26px;
+    border-radius: 2px;
     background: var(--blue, #0076D5);
     color: #fff;
     font-family: 'Poppins', sans-serif;
-    font-size: .875rem;
+    font-size: 14px;
     font-weight: 600;
     text-decoration: none;
+    transition: background .15s ease, transform .15s ease;
 }
 
 .home-demande-btn svg {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     flex-shrink: 0;
 }
 
 .home-demande-btn:hover {
-    background: var(--navy, #0C2440);
-    color: #fff;
+    background: var(--darkgreen);
+    transform: translateY(-2px);
 }
 
 .home-demande-btn:focus-visible {
-    outline: 2px solid var(--navy, #0C2440);
+    outline: 3px solid var(--navy);
     outline-offset: 3px;
 }
 
+@media (max-width: 780px) {
+    .home-demande {
+        margin: 24px 0 8px;
+    }
+
+    .home-demande-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

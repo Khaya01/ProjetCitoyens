@@ -1,0 +1,342 @@
+/* =========================================================
+   DEMANDES D'ACTIVITÉS EN ATTENTE
+   Les variables (--navy, --blue, --orange, --muted) viennent
+   du :root global ; les valeurs de secours suivent la virgule.
+   ========================================================= */
+
+.demandes-page {
+    padding: 32px 48px 56px;
+    font-family: 'Poppins', sans-serif;
+    color: #1D2433;
+}
+
+/* ---------- Fil d'Ariane ---------- */
+.fil {
+    margin-bottom: 22px;
+    font-size: 13px;
+    color: var(--muted, #5B6472);
+}
+
+.fil a {
+    color: var(--blue, #0076D5);
+    text-decoration: none;
+}
+
+.fil [aria-current="page"] {
+    color: var(--navy, #0B2341);
+    font-weight: 600;
+}
+
+/* ---------- En-tête ---------- */
+.demandes-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.trait-orange {
+    width: 56px;
+    height: 3px;
+    margin-bottom: 14px;
+    background: var(--orange, #F28C28);
+}
+
+.demandes-entete h1 {
+    margin: 0;
+    font-family: 'Alumni Sans', sans-serif;
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--navy, #0B2341);
+}
+
+.sous {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--muted, #5B6472);
+}
+
+.compteur {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border: 1px solid var(--navy, #0B2341);
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy, #0B2341);
+}
+
+/* ---------- Messages et états ---------- */
+.message {
+    margin: 0 0 18px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--blue, #0076D5);
+    background: #EEF5FC;
+    font-size: 14px;
+    color: var(--navy, #0B2341);
+}
+
+.etat {
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #E3E5E1;
+    font-size: 14px;
+    color: var(--muted, #5B6472);
+}
+
+/* ---------- Carte et tableau ---------- */
+.carte-demandes {
+    background: #fff;
+    border: 1px solid #E3E5E1;
+    border-top: 4px solid var(--blue, #0076D5);
+    padding: 8px 28px 12px;
+}
+
+.defile {
+    overflow-x: auto;
+}
+
+.defile:focus-visible {
+    outline: 2px solid var(--blue, #0076D5);
+    outline-offset: 2px;
+}
+
+table {
+    width: 100%;
+    min-width: 960px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+thead th {
+    padding: 16px 12px 12px 0;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--muted, #5B6472);
+}
+
+.col-activite  { width: 32%; }
+.col-demandeur { width: 20%; }
+.col-date      { width: 11%; }
+.col-lieu      { width: 14%; }
+.col-places    { width: 7%; }
+.col-decision  { width: 16%; text-align: right; }
+
+tbody tr {
+    vertical-align: top;
+    border-top: 1px solid #E3E5E1;
+}
+
+tbody td,
+tbody th {
+    padding: 18px 12px 18px 0;
+    font-weight: 400;
+    text-align: left;
+}
+
+/* ---------- Colonne activité ---------- */
+.cellule-activite {
+    padding-right: 20px;
+}
+
+.titre-demande {
+    display: block;
+    font-weight: 600;
+    color: var(--navy, #0B2341);
+}
+
+.description-demande {
+    display: -webkit-box;
+    margin-top: 4px;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted, #5B6472);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.courriel {
+    font-size: 12px;
+    color: var(--muted, #5B6472);
+    text-decoration: none;
+}
+
+.courriel:hover {
+    color: var(--blue, #0076D5);
+    text-decoration: underline;
+}
+
+/* ---------- Colonne décision ---------- */
+tbody .cellule-decision {
+    padding-top: 14px;
+    padding-right: 0;
+    text-align: right;
+}
+
+.actions-demande {
+    display: inline-flex;
+    gap: 8px;
+}
+
+.btn-approuver,
+.btn-refuser,
+.btn-confirmer-refus {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 2px;
+    font: 600 13px 'Poppins', sans-serif;
+    cursor: pointer;
+}
+
+.btn-approuver {
+    border: 0;
+    background: #1F7A5C;
+    color: #fff;
+}
+
+.btn-approuver:hover {
+    background: #17624A;
+}
+
+.btn-refuser {
+    border: 1.5px solid #B3003B;
+    background: #fff;
+    color: #B3003B;
+}
+
+.btn-refuser:hover {
+    background: #FCF4F7;
+}
+
+.btn-confirmer-refus {
+    border: 1.5px solid #B3003B;
+    background: #B3003B;
+    color: #fff;
+}
+
+.btn-confirmer-refus:hover {
+    background: #8F002F;
+}
+
+.btn-approuver:focus-visible,
+.btn-refuser:focus-visible,
+.btn-confirmer-refus:focus-visible,
+.btn-lien:focus-visible {
+    outline: 2px solid var(--blue, #0076D5);
+    outline-offset: 3px;
+}
+
+.pastille-attente {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: #FFF1DD;
+    color: #8A4B00;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- Ligne « Raison du refus » ---------- */
+.ligne-refus-ouverte {
+    background: #FCF4F7;
+}
+
+tbody tr.ligne-raison {
+    border-top: 0;
+}
+
+tbody .ligne-raison td {
+    padding: 0 0 18px;
+}
+
+.bloc-raison {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+}
+
+.champ-raison {
+    flex: 1;
+    max-width: 560px;
+}
+
+.champ-raison label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy, #0B2341);
+}
+
+.champ-raison input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #C7CBC4;
+    border-radius: 2px;
+    background: #fff;
+    font: 400 13px 'Poppins', sans-serif;
+}
+
+.champ-raison input:focus {
+    outline: 2px solid var(--blue, #0076D5);
+    outline-offset: 1px;
+    border-color: var(--blue, #0076D5);
+}
+
+.btn-lien {
+    height: 40px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--navy, #0B2341);
+    font: 600 13px 'Poppins', sans-serif;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.note-bas {
+    margin: 14px 0 0;
+    font-size: 12px;
+    color: var(--muted, #5B6472);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 780px) {
+    .demandes-page {
+        padding: 24px 16px 40px;
+    }
+
+    .demandes-entete {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .demandes-entete h1 {
+        font-size: 34px;
+    }
+
+    .carte-demandes {
+        padding: 4px 14px 10px;
+    }
+
+    .bloc-raison {
+        flex-wrap: wrap;
+    }
+
+    .champ-raison {
+        flex-basis: 100%;
+        max-width: none;
+    }
+}
