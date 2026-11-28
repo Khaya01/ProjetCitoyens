@@ -37,6 +37,33 @@
 </AuthorizeView>
 </div>
 
+
+<div class="filtres-admin" role="group" aria-label="Filtres des activités">
+    <div>
+        <label for="recherche-admin">Rechercher une activité</label>
+        <input id="recherche-admin"
+               type="search"
+               placeholder="Titre, description ou lieu…"
+               @bind="recherche"
+               @bind:event="oninput"
+               @bind:after="RevenirPremierePage" />
+    </div>
+
+    <div>
+        <label for="statut-admin">Statut</label>
+        <select id="statut-admin"
+                @bind="statutSelectionne"
+                @bind:after="RevenirPremierePage">
+            <option value="">Tous les statuts</option>
+            @foreach (var statut in StatutsDisponibles)
+            {
+                <option value="@statut">@statut</option>
+            }
+        </select>
+    </div>
+</div>
+
+
 @if (activites == null)
 {
     <p class="etat" role="status">Chargement...</p>
@@ -72,8 +99,9 @@ else
                 }
                     @foreach (var activite in ActivitesDeLaPage)
                     {
-                        var inscrits = activite.Inscriptions.Count(i =>
-                            i.Statut == StatutInscription.Confirmee.ToString());
+                         var inscrits = activite.Inscriptions
+                        .Where(i => i.Statut == StatutInscription.Confirmee.ToString())
+                        .Sum(i => 1 + i.ParticipantInscriptions.Count);
                         var pourcentage = activite.CapaciteMax > 0
                             ? Math.Min(100, inscrits * 100 / activite.CapaciteMax)
                             : 0;
@@ -181,15 +209,53 @@ private int pageCourante = 1;
 private IEnumerable<Activite> ActivitesValides =>
     activites?.OfType<Activite>() ?? Enumerable.Empty<Activite>();
 
-private int NombreActivites => ActivitesValides.Count();
+private string recherche = string.Empty;
+private string statutSelectionne = string.Empty;
+
+private IEnumerable<string> StatutsDisponibles =>
+    ActivitesValides
+        .Select(ObtenirStatutAffiche)
+        .Distinct()
+        .OrderBy(statut => statut);
+
+private IEnumerable<Activite> ActivitesFiltrees
+{
+    get
+    {
+        var motCle = NormaliserRecherche(recherche);
+
+        return ActivitesValides.Where(activite =>
+            (statutSelectionne.Length == 0 ||
+                ObtenirStatutAffiche(activite) == statutSelectionne)
+            &&
+            (motCle.Length == 0 ||
+                CorrespondALaRecherche(activite.Titre, motCle) ||
+                CorrespondALaRecherche(activite.Description, motCle) ||
+                CorrespondALaRecherche(activite.Location, motCle)));
+    }
+}
+
+private int NombreActivites => ActivitesFiltrees.Count();
 
 private int NombreDePages =>
     Math.Max(1, (int)Math.Ceiling(NombreActivites / (double)ActivitesParPage));
 
 private IEnumerable<Activite> ActivitesDeLaPage =>
-    ActivitesValides
+    ActivitesFiltrees
         .Skip((pageCourante - 1) * ActivitesParPage)
         .Take(ActivitesParPage);
+
+private void RevenirPremierePage()
+{
+    pageCourante = 1;
+}
+
+private static bool CorrespondALaRecherche(string? valeur, string motCle) =>
+    NormaliserRecherche(valeur).Contains(motCle, StringComparison.OrdinalIgnoreCase);
+
+private static string NormaliserRecherche(string? texte) =>
+    string.Concat(
+        (texte ?? string.Empty).Where(caractere => !char.IsWhiteSpace(caractere)));
 
 private void PagePrecedente()
 {

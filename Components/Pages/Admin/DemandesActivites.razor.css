@@ -105,7 +105,7 @@
 
 table {
     width: 100%;
-    min-width: 960px;
+    min-width: 1000px;
     border-collapse: collapse;
     font-size: 14px;
 }
@@ -120,12 +120,12 @@ thead th {
     color: var(--muted, #5B6472);
 }
 
-.col-activite  { width: 32%; }
-.col-demandeur { width: 20%; }
-.col-date      { width: 11%; }
-.col-lieu      { width: 14%; }
-.col-places    { width: 7%; }
-.col-decision  { width: 16%; text-align: right; }
+.col-activite  { width: 28%; }
+.col-demandeur { width: 19%; }
+.col-date      { width: 10%; }
+.col-lieu      { width: 12%; }
+.col-places    { width: 6%; }
+.col-decision  { width: 25%; }
 
 tbody tr {
     vertical-align: top;
@@ -174,24 +174,49 @@ tbody th {
 
 /* ---------- Colonne décision ---------- */
 tbody .cellule-decision {
-    padding-top: 14px;
     padding-right: 0;
-    text-align: right;
+}
+
+.cellule-decision label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy, #0B2341);
+}
+
+.cellule-decision input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #C7CBC4;
+    border-radius: 2px;
+    background: #fff;
+    font: 400 13px 'Poppins', sans-serif;
+}
+
+.cellule-decision input:focus {
+    outline: 2px solid var(--blue, #0076D5);
+    outline-offset: 1px;
+    border-color: var(--blue, #0076D5);
 }
 
 .actions-demande {
-    display: inline-flex;
+    display: flex;
     gap: 8px;
+    margin-top: 10px;
 }
 
 .btn-approuver,
-.btn-refuser,
-.btn-confirmer-refus {
+.btn-refuser {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
+    flex: 1;
     height: 40px;
-    padding: 0 18px;
+    padding: 0 14px;
     border-radius: 2px;
     font: 600 13px 'Poppins', sans-serif;
     cursor: pointer;
@@ -217,93 +242,10 @@ tbody .cellule-decision {
     background: #FCF4F7;
 }
 
-.btn-confirmer-refus {
-    border: 1.5px solid #B3003B;
-    background: #B3003B;
-    color: #fff;
-}
-
-.btn-confirmer-refus:hover {
-    background: #8F002F;
-}
-
 .btn-approuver:focus-visible,
-.btn-refuser:focus-visible,
-.btn-confirmer-refus:focus-visible,
-.btn-lien:focus-visible {
+.btn-refuser:focus-visible {
     outline: 2px solid var(--blue, #0076D5);
     outline-offset: 3px;
-}
-
-.pastille-attente {
-    display: inline-block;
-    padding: 4px 12px;
-    border-radius: 20px;
-    background: #FFF1DD;
-    color: #8A4B00;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-/* ---------- Ligne « Raison du refus » ---------- */
-.ligne-refus-ouverte {
-    background: #FCF4F7;
-}
-
-tbody tr.ligne-raison {
-    border-top: 0;
-}
-
-tbody .ligne-raison td {
-    padding: 0 0 18px;
-}
-
-.bloc-raison {
-    display: flex;
-    align-items: flex-end;
-    gap: 14px;
-}
-
-.champ-raison {
-    flex: 1;
-    max-width: 560px;
-}
-
-.champ-raison label {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--navy, #0B2341);
-}
-
-.champ-raison input {
-    box-sizing: border-box;
-    width: 100%;
-    height: 40px;
-    padding: 0 12px;
-    border: 1px solid #C7CBC4;
-    border-radius: 2px;
-    background: #fff;
-    font: 400 13px 'Poppins', sans-serif;
-}
-
-.champ-raison input:focus {
-    outline: 2px solid var(--blue, #0076D5);
-    outline-offset: 1px;
-    border-color: var(--blue, #0076D5);
-}
-
-.btn-lien {
-    height: 40px;
-    padding: 0 6px;
-    border: 0;
-    background: none;
-    color: var(--navy, #0B2341);
-    font: 600 13px 'Poppins', sans-serif;
-    text-decoration: underline;
-    cursor: pointer;
 }
 
 .note-bas {
@@ -329,14 +271,5 @@ tbody .ligne-raison td {
 
     .carte-demandes {
         padding: 4px 14px 10px;
-    }
-
-    .bloc-raison {
-        flex-wrap: wrap;
-    }
-
-    .champ-raison {
-        flex-basis: 100%;
-        max-width: none;
     }
 }

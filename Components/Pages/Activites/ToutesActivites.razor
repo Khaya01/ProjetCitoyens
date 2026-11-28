@@ -206,14 +206,14 @@
         {
             IEnumerable<Activite> resultat = activites;
 
-            if (!string.IsNullOrWhiteSpace(recherche))
+           if (!string.IsNullOrWhiteSpace(recherche))
             {
-                var texte = recherche.Trim();
+                var texte = NormaliserRecherche(recherche);
 
                 resultat = resultat.Where(a =>
-                    a.Titre.Contains(texte, StringComparison.OrdinalIgnoreCase) ||
-                    a.Description.Contains(texte, StringComparison.OrdinalIgnoreCase) ||
-                    a.Location.Contains(texte, StringComparison.OrdinalIgnoreCase));
+                    NormaliserRecherche(a.Titre).Contains(texte, StringComparison.OrdinalIgnoreCase) ||
+                    NormaliserRecherche(a.Description).Contains(texte, StringComparison.OrdinalIgnoreCase) ||
+                    NormaliserRecherche(a.Location).Contains(texte, StringComparison.OrdinalIgnoreCase));
             }
 
             if (!string.IsNullOrWhiteSpace(categorieSelectionnee))
@@ -255,6 +255,12 @@
                 _ => resultat.OrderBy(a => a.DateHeure)
             };
         }
+    }
+
+    private static string NormaliserRecherche(string? texte)
+    {
+        return string.Concat(
+            (texte ?? string.Empty).Where(caractere => !char.IsWhiteSpace(caractere)));
     }
 
     protected override async Task OnInitializedAsync()
