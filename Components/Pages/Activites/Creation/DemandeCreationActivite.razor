@@ -3,7 +3,7 @@
 @using ProjetCitoyens.ViewModels
 @using Microsoft.AspNetCore.Components.Forms
 
-@inject ContactFormVM VM
+@inject ActivityCreationFormVM VM
 @inject ILogger<VerifyEmail> Logger
 <PageTitle>Demande d'activité</PageTitle>
 
@@ -174,7 +174,7 @@
                 <p class="aide">Indiquez l’adresse complète ou le nom du lieu.</p>
                 <ValidationMessage For="@(() => VM.ActivityLocation)" />
 
-                @if (VM.Latitude.HasValue && VM.Longitude.HasValue)
+                @if (VM.Latitude != 0 && VM.Longitude != 0)
                 {
                     <div class="lieu-choisi">
                         <span aria-hidden="true">✓</span>

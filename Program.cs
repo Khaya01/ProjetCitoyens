@@ -41,7 +41,7 @@ builder.Services.AddScoped<IActivityRequestVerificationTokenService, ActivityReq
 
 builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
 builder.Services.AddScoped<IActivityRequestService, ActivityRequestService>();
-builder.Services.AddScoped<ContactFormVM>();
+builder.Services.AddScoped<ActivityCreationFormVM>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ActivityReminderService>();
 

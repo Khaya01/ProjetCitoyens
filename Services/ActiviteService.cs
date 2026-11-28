@@ -2,11 +2,12 @@ using ProjetCitoyens.Models;
 using ProjetCitoyens.Data;
 using Microsoft.EntityFrameworkCore;
 
-
+using Microsoft.AspNetCore.Components.Forms;
+using ProjetCitoyens.Services.Activities.ActivityCreation;
 public class ActiviteService : IActiviteService
 {
     private readonly AppDbContext _db;
-
+    private readonly IActivityFileStorageService _fileStorage;
 
 // Crud
     // Citoyents
@@ -22,7 +23,13 @@ public class ActiviteService : IActiviteService
 
 
 // 
-    public ActiviteService(AppDbContext db) => _db = db;
+    public ActiviteService(
+    AppDbContext db,
+    IActivityFileStorageService fileStorage)
+{
+    _db = db;
+    _fileStorage = fileStorage;
+}
 
     public async Task<List<Activite?>> GetAllActiviteAsync()
     {
@@ -56,6 +63,64 @@ public class ActiviteService : IActiviteService
     await _db.SaveChangesAsync();
 
     return activite;
+}
+
+public async Task<Activite> CreerAvecFichiersAsync(
+    Activite activite,
+    IBrowserFile mainImage,
+    IReadOnlyList<IBrowserFile> additionalDocuments,
+    CancellationToken cancellationToken = default)
+{
+    await using var transaction =
+        await _db.Database.BeginTransactionAsync(cancellationToken);
+
+    try
+    {
+        activite.Statut = StatutActivite.Ouverte.ToString();
+
+        // 1. Insert the activity to obtain its ID.
+        _db.Activites.Add(activite);
+        await _db.SaveChangesAsync(cancellationToken);
+
+        // 2. Save the physical files.
+        var documents = await _fileStorage.SaveActivityFilesAsync(
+            activite.Id,
+            mainImage,
+            additionalDocuments,
+            cancellationToken);
+
+        // 3. Assign the main image path to the activity.
+        activite.Image = documents
+            .Single(x => x.EstImagePrincipale)
+            .CheminFichier;
+
+        // 4. Save document metadata.
+        _db.Set<DocumentActivite>().AddRange(documents);
+
+        await _db.SaveChangesAsync(cancellationToken);
+
+        // 5. Commit the database changes.
+        await transaction.CommitAsync(cancellationToken);
+
+        return activite;
+    }
+    catch
+    {
+        // Delete any physical files that were created.
+        try
+        {
+            await _fileStorage.DeleteActivityFilesAsync(
+                activite.Id,
+                CancellationToken.None);
+        }
+        catch
+        {
+            // Preserve the original exception.
+        }
+
+        // The transaction is rolled back when disposed.
+        throw;
+    }
 }
 
     // Inscription pour un citoyen

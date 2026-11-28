@@ -150,4 +150,127 @@ public class ActivityFileStorageService : IActivityFileStorageService
 
         return Task.CompletedTask;
     }
+
+    public async Task<List<DocumentActivite>> SaveActivityFilesAsync(
+    int activityId,
+    IBrowserFile mainImage,
+    IReadOnlyList<IBrowserFile> additionalDocuments,
+    CancellationToken cancellationToken = default)
+{
+    if (mainImage is null)
+        throw new InvalidOperationException(
+            "Une image principale est obligatoire.");
+
+    if (additionalDocuments.Count > 5)
+        throw new InvalidOperationException(
+            "Vous pouvez ajouter un maximum de 5 documents.");
+
+    var folder = Path.Combine(
+        _environment.WebRootPath,
+        "uploads",
+        "activities",
+        activityId.ToString());
+
+    Directory.CreateDirectory(folder);
+
+    var documents = new List<DocumentActivite>();
+
+    try
+    {
+        documents.Add(await SaveActivityFileAsync(
+            mainImage,
+            folder,
+            activityId,
+            isMainImage: true,
+            ImageExtensions,
+            MaxImageSize,
+            cancellationToken));
+
+        foreach (var file in additionalDocuments)
+        {
+            documents.Add(await SaveActivityFileAsync(
+                file,
+                folder,
+                activityId,
+                isMainImage: false,
+                DocumentExtensions,
+                MaxDocumentSize,
+                cancellationToken));
+        }
+
+        return documents;
+    }
+    catch
+    {
+        if (Directory.Exists(folder))
+            Directory.Delete(folder, recursive: true);
+
+        throw;
+    }
+}
+
+private static async Task<DocumentActivite> SaveActivityFileAsync(
+    IBrowserFile file,
+    string folder,
+    int activityId,
+    bool isMainImage,
+    HashSet<string> allowedExtensions,
+    long maxSize,
+    CancellationToken cancellationToken)
+{
+    var extension = Path.GetExtension(file.Name);
+
+    if (!allowedExtensions.Contains(extension))
+        throw new InvalidOperationException(
+            $"Le type de fichier {extension} n'est pas autorisé.");
+
+    if (file.Size > maxSize)
+        throw new InvalidOperationException(
+            $"Le fichier {file.Name} dépasse la taille maximale autorisée.");
+
+    var generatedName = $"{Guid.NewGuid()}{extension}";
+    var physicalPath = Path.Combine(folder, generatedName);
+
+    await using (var input = file.OpenReadStream(maxSize, cancellationToken))
+    await using (var output = new FileStream(
+        physicalPath,
+        FileMode.CreateNew,
+        FileAccess.Write,
+        FileShare.None))
+    {
+        await input.CopyToAsync(output, cancellationToken);
+    }
+
+    var relativePath =
+        $"uploads/activities/{activityId}/{generatedName}";
+
+    return new DocumentActivite
+    {
+        IdActivite = activityId,
+        NomFichier = Path.GetFileName(file.Name),
+        CheminFichier = relativePath,
+        TypeMime = file.ContentType,
+        Taille = checked((ulong)file.Size),
+        DateAjout = DateTime.UtcNow,
+        EstImagePrincipale = isMainImage
+    };
+}
+
+public Task DeleteActivityFilesAsync(
+    int activityId,
+    CancellationToken cancellationToken = default)
+{
+    cancellationToken.ThrowIfCancellationRequested();
+
+    var folder = Path.Combine(
+        _environment.WebRootPath,
+        "uploads",
+        "activities",
+        activityId.ToString());
+
+    if (Directory.Exists(folder))
+        Directory.Delete(folder, recursive: true);
+
+    return Task.CompletedTask;
+}
 }
