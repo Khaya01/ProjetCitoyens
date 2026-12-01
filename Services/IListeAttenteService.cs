@@ -101,7 +101,7 @@ public class ListeAttenteService : IListeAttenteService
                     $"Bonne nouvelle {l.Prenom}, une place vient de se libérer pour « {activite.Titre} ». " +
                     $"Premier arrivé, premier servi : inscrivez-vous ici : {lien} " +
                     "(inscriptions possibles jusqu'à 24 h avant le début).",
-                    //CancellationToken.None
+                    CancellationToken.None
                 );
             }
             catch (Exception ex)

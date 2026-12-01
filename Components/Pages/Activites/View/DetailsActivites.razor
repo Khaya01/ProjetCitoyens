@@ -244,7 +244,7 @@ else
 
                     @if (!string.IsNullOrEmpty(messageAttente))
                     {
-                        <p role="status">@messageAttente</p>
+                        <div class="alert @(attenteSucces ? "alert-success" : "alert-danger")">@messageAttente</div>
                     }
                 }
 
@@ -261,6 +261,7 @@ else
     private Activite? activite;
     private bool chargement = true;
     private int placesRestantes;
+    private bool attenteSucces;
     private bool ActivitePassee =>
             activite is not null &&
             activite.DateHeure <= TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
@@ -291,18 +292,20 @@ else
         && placesRestantes <= 0
         && MaintenantQuebec < activite.DateHeure.AddHours(-24);
 
-    //private async Task JoindreAttente()
-    //{
-    //    var (succes, msg) = await ListeAttente.JoindreAsync(
-    //        Id, attente.Prenom, attente.Nom, attente.Courriel);
+    private async Task JoindreAttente()
+    {
+        var (succes, msg) = await ListeAttente.JoindreAsync(
+            Id, attente.Prenom, attente.Nom, attente.Courriel);
 
-     //   messageAttente = msg;
-    //    if (succes)
-    //    {
-    //        afficherAttente = false;
-    //        attente = new();
-    //    }
-    //}
+        attenteSucces = succes;
+        messageAttente = msg;
+
+        if (succes)
+        {
+            afficherAttente = false;
+            attente = new();
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
