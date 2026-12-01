@@ -3,10 +3,12 @@
 @rendermode InteractiveServer
 
 @using ProjetCitoyens.ViewModels
+@using ProjetCitoyens.Models
 @using ProjetCitoyens.Services
+@using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.AspNetCore.Authorization
 
-@inject ActivityCreationFormVM formulaire
+@inject IActiviteService ActiviteService
 @attribute [Authorize]
 
 <PageTitle>Créer une activité – v3r.net</PageTitle>
@@ -29,9 +31,9 @@
         </p>
     </header>
 
-    <EditForm EditContext="formulaire.EditContext"
-          OnSubmit="HandleSubmit"
-          class="formulaire">
+    <EditForm Model="@formulaire"
+              OnValidSubmit="@CreerActiviteAsync"
+              class="formulaire">
 
         <DataAnnotationsValidator />
 
@@ -52,9 +54,9 @@
 
                         <InputText id="titre"
                                    class="form-control"
-                                   @bind-Value="formulaire.ActivityName" />
+                                   @bind-Value="formulaire.Titre" />
 
-                        <ValidationMessage For="@(() => formulaire.ActivityName)" />
+                        <ValidationMessage For="@(() => formulaire.Titre)" />
                     </div>
                     <div class="champ">
                         <label for="categorie">Catégorie</label>
@@ -78,9 +80,9 @@
                         <InputTextArea id="description"
                                        class="form-control"
                                        rows="6"
-                                       @bind-Value="formulaire.ActivityDescription" />
+                                       @bind-Value="formulaire.Description" />
 
-                        <ValidationMessage For="@(() => formulaire.ActivityDescription)" />
+                        <ValidationMessage For="@(() => formulaire.Description)" />
                     </div>
                 </div>
             </div>
@@ -105,23 +107,23 @@
                                    class="form-control"
                                    Type="InputDateType.DateTimeLocal"
                                    aria-describedby="aide-date"
-                                   @bind-Value="formulaire.ActivityDate" />
+                                   @bind-Value="formulaire.DateHeure" />
 
                         <p id="aide-date" class="aide">
                             Le début doit être prévu dans plus de 24 heures.
                         </p>
 
-                        <ValidationMessage For="@(() => formulaire.ActivityDate)" />
+                        <ValidationMessage For="@(() => formulaire.DateHeure)" />
                     </div>
 
                     <div class="champ large">
                         <SelecteurAdresse
-                            Adresse="@formulaire.ActivityLocation"
+                            Adresse="@formulaire.Lieu"
                             Latitude="@((decimal?)formulaire.Latitude)"
                             Longitude="@((decimal?)formulaire.Longitude)"
                             OnChoisi="LieuChoisi"
                             OnSelectionInvalidee="SelectionInvalidee" />
-                        <ValidationMessage For="@(() => formulaire.ActivityLocation)" />
+                        <ValidationMessage For="@(() => formulaire.Lieu)" />
                     </div>
 
                     <div class="champ large">
@@ -130,13 +132,13 @@
                         <InputNumber id="capacite"
                                      class="form-control"
                                      aria-describedby="aide-capacite"
-                                     @bind-Value="formulaire.ActivityPlaces" />
+                                     @bind-Value="formulaire.CapaciteMax" />
 
                         <p id="aide-capacite" class="aide">
                             Nombre maximal de personnes pouvant participer.
                         </p>
 
-                        <ValidationMessage For="@(() => formulaire.ActivityPlaces)" />
+                        <ValidationMessage For="@(() => formulaire.CapaciteMax)" />
                     </div>
                 </div>
             </div>
@@ -148,71 +150,30 @@
                 Visuel de l’activité
             </legend>
 
-            <div class="grille-2">
-                <div class="champ">
-                    <label for="activityImage" class="etiquette">
-                        Image principale <span class="requis">*</span>
-                    </label>
-                    <div class="zone-fichier">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="1.7"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             aria-hidden="true" focusable="false">
-                            <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
-                        </svg>
-                        <div class="zone-fichier-contenu">
-                            <InputFile id="activityImage"
-                                       OnChange="HandleMainImageSelected"
-                                       accept=".jpg,.jpeg,.png,.webp" />
-                            <p class="aide">Formats acceptés : JPG, JPEG, PNG et WEBP. Maximum 5 Mo.</p>
-                            @if (formulaire.ActivityImageFile is not null)
-                            {
-                                <p class="aide fichier-choisi">
-                                    Image sélectionnée : @formulaire.ActivityImageFile.Name
-                                </p>
-                            }
-                        </div>
-                    </div>
-                    <ValidationMessage For="@(() => formulaire.ActivityImageFile)" />
-                </div>
+            <div class="contenu-section">
+                <p class="description-section">
+                    Ajoutez une référence d’image pour illustrer l’activité.
+                </p>
 
                 <div class="champ">
-                    <label for="additionalDocuments" class="etiquette">
-                        Documents supplémentaires
+                    <label for="image">
+                        Référence de l’image
+                        <span class="facultatif">Facultatif</span>
                     </label>
-                    <div class="zone-fichier">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="1.7"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             aria-hidden="true" focusable="false">
-                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5" />
-                        </svg>
-                        <div class="zone-fichier-contenu">
-                            <InputFile id="additionalDocuments"
-                                       OnChange="HandleAdditionalDocumentsSelected"
-                                       accept=".pdf,.jpg,.jpeg,.png,.docx"
-                                       multiple />
-                            <p class="aide">Cartes, PDF, formulaires ou images. Maximum 5 fichiers, 10 Mo par fichier.</p>
-                            @if (formulaire.AdditionalDocuments.Count > 0)
-                            {
-                                <ul class="liste-fichiers">
-                                    @foreach (var file in formulaire.AdditionalDocuments)
-                                    {
-                                        <li>@file.Name</li>
-                                    }
-                                </ul>
-                            }
-                        </div>
-                    </div>
-                    <ValidationMessage For="@(() => formulaire.AdditionalDocuments)" />
+
+                    <InputText id="image"
+                               class="form-control"
+                               @bind-Value="formulaire.Image" />
+
+                    <ValidationMessage For="@(() => formulaire.Image)" />
                 </div>
             </div>
         </fieldset>
 
-        @if (!string.IsNullOrWhiteSpace(formulaire.StatusMessage))
+        @if (!string.IsNullOrWhiteSpace(message))
         {
             <div class="message" role="status" aria-live="polite">
-                <p>@formulaire.StatusMessage</p>
+                <p>@message</p>
             </div>
         }
 
@@ -223,10 +184,8 @@
 
             <button type="submit"
                     class="bouton-creer"
-                    disabled="@formulaire.IsSubmitting">
-                @(formulaire.IsSubmitting
-                    ? "Création en cours..."
-                    : "Créer l’activité")
+                    disabled="@enregistrement">
+                @(enregistrement ? "Création en cours..." : "Créer l’activité")
             </button>
         </div>
 
@@ -235,24 +194,65 @@
 </div>
 
 @code {
-    private async Task HandleSubmit(EditContext editContext)
+    private CreerActiviteViewModel formulaire = new();
+    private string? message;
+    private bool enregistrement;
+
+    private async Task CreerActiviteAsync()
     {
-        await formulaire.SubmitAdminAsync();
+        message = null;
+
+        if (formulaire.DateHeure <= DateTime.Now.AddHours(24))
+        {
+            message = "L'activité doit commencer dans plus de 24 heures.";
+            return;
+        }
+
+        // The pin comes only from the address search, so we check it was done
+        if (formulaire.Latitude is null || formulaire.Longitude is null)
+        {
+            message = "Veuillez rechercher l'adresse et sélectionner un résultat dans la liste.";
+            return;
+        }
+
+        enregistrement = true;
+
+        try
+        {
+            Activite activite = new()
+            {
+                Titre = formulaire.Titre.Trim(),
+                Categorie = formulaire.Categorie,
+                Description = formulaire.Description.Trim(),
+                DateHeure = formulaire.DateHeure.GetValueOrDefault(),
+                Location = formulaire.Lieu.Trim(),
+                Latitude = (decimal)formulaire.Latitude,
+                Longitude = (decimal)formulaire.Longitude,
+                CapaciteMax = formulaire.CapaciteMax.GetValueOrDefault(),
+                Image = string.IsNullOrWhiteSpace(formulaire.Image)
+                    ? null
+                    : formulaire.Image.Trim()
+            };
+
+            Activite activiteCreee = await ActiviteService.CreerAsync(activite);
+
+            message = $"Activité créée avec succès. Identifiant : {activiteCreee.Id}";
+            formulaire = new();
+        }
+        catch (Exception)
+        {
+            message = "Une erreur est survenue pendant la création de l'activité.";
+        }
+        finally
+        {
+            enregistrement = false;
+        }
     }
 
-    private void HandleMainImageSelected(InputFileChangeEventArgs args)
-    {
-        formulaire.SetActivityImage(args.File);
-    }
-
-    private void HandleAdditionalDocumentsSelected(InputFileChangeEventArgs args)
-    {
-        formulaire.SetAdditionalDocuments(args);
-    }
     // Store the chosen address and its coordinates in the form model
     private void LieuChoisi(GeoResultat r)
     {
-        formulaire.ActivityLocation = r.NomAffiche;      // the view model uses "Lieu", not "Location"
+        formulaire.Lieu = r.NomAffiche;      // the view model uses "Lieu", not "Location"
         formulaire.Latitude = r.Latitude;
         formulaire.Longitude = r.Longitude;
     }

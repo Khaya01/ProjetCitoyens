@@ -2,15 +2,14 @@ using Microsoft.AspNetCore.Components.Forms;
 using System.ComponentModel.DataAnnotations;
 using ProjetCitoyens.Services.Activities.ActivityCreation;
 using ProjetCitoyens.Services.Activities.DTOs.Activity;
-using ProjetCitoyens.Models;
 
 namespace ProjetCitoyens.ViewModels;
 
-public class ActivityCreationFormVM
+public class ContactFormVM
 {
     private readonly IActivityRequestService _activityRequestService;
-    private readonly IActiviteService _activiteService;
     private readonly ValidationMessageStore _messageStore;
+
     private const long MaxMainImageSize = 5 * 1024 * 1024;
     private const long MaxAdditionalDocumentSize = 10 * 1024 * 1024;
     private const int MaxAdditionalDocuments = 5;
@@ -20,10 +19,10 @@ public class ActivityCreationFormVM
     private static readonly string[] AdditionalDocumentExtensions =
         [".pdf", ".jpg", ".jpeg", ".png", ".docx"];
     
-    public ActivityCreationFormVM(IActivityRequestService activityRequestService, IActiviteService activiteService)
+    public ContactFormVM(IActivityRequestService activityRequestService)
     {
         _activityRequestService = activityRequestService;
-        _activiteService = activiteService;
+
         EditContext = new EditContext(this);
         _messageStore = new ValidationMessageStore(EditContext);
 
@@ -55,10 +54,8 @@ public class ActivityCreationFormVM
     [StringLength(250, ErrorMessage = "Le lieu ne peut pas dépasser 250 caractères.")]
     public string ActivityLocation { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "La latitude est obligatoire.")]
     public double? Latitude { get; set; }
 
-    [Required(ErrorMessage = "La longitude est obligatoire.")]
     public double? Longitude { get; set; }
 
     // Activity data
@@ -82,7 +79,6 @@ public class ActivityCreationFormVM
         ErrorMessage = "La description doit contenir entre 1 et 2000 caractères.")]
     public string ActivityDescription { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Une image principale est obligatoire.")]
     public IBrowserFile? ActivityImageFile { get; private set; }
     public List<IBrowserFile> AdditionalDocuments { get; private set; } = [];    
     
@@ -215,212 +211,89 @@ public class ActivityCreationFormVM
 
     }
 
-    public async Task<bool> SubmitAsync()
-    {
-        if (IsSubmitting)
-        {
-            return false;
-        }
-
-        ClearCustomErrors();
-        StatusMessage = null;
-
-        var formIsValid = EditContext.Validate();
-        var uploadsAreValid = ValidateUploads();
-
-        if (!formIsValid || !uploadsAreValid)
-                return false;
-
-        IsSubmitting = true;
-        EditContext.NotifyValidationStateChanged();
-
-        try
-        {
-            var command = new SubmitActivityRequestCommandDTO(
-                    UserName,
-                    UserFirstName,
-                    Email,
-                    ActivityName,
-                    ActivityDate!.Value,
-                    ActivityPlaces!.Value,
-                    ActivityDescription,
-                    ActivityImageFile!,
-                    AdditionalDocuments.ToList(),
-                    ActivityLocation,
-                    (decimal?)Latitude,
-                    (decimal?)Longitude);
-
-            var result = await _activityRequestService.SubmitAsync(command);
-
-            if (!result.Success)
-            {
-                foreach (var fieldErrors in result.Errors)
-                {
-                    foreach (var message in fieldErrors.Value)
-                    {
-                        AddError(fieldErrors.Key, message);
-                    }
-                }
-
-                EditContext.NotifyValidationStateChanged();
-                return false;
-            }
-
-            VerificationEmailSent = true;
-
-            StatusMessage =
-                "Votre demande a été enregistrée. " +
-                "Un courriel de vérification vous a été envoyé.";
-
-            return true;
-        }
-        catch (Exception ex)
-            {
-                StatusMessage =
-                    "Une erreur est survenue lors de l'envoi de votre demande. Veuillez réessayer.";
-
-                return false;
-            }
-        finally
-            {
-                IsSubmitting = false;
-                EditContext.NotifyValidationStateChanged();
-            }
-    }
-
-
-private bool ValidateAdminForm()
+public async Task<bool> SubmitAsync()
 {
-    bool valid = true;
-
-    // Validate only the fields used by the admin form.
-    if (!ValidateProperty(nameof(ActivityName), ActivityName))
-        valid = false;
-
-    if (!ValidateProperty(nameof(ActivityDescription), ActivityDescription))
-        valid = false;
-
-    if (!ValidateProperty(nameof(ActivityDate), ActivityDate))
-        valid = false;
-
-    if (!ValidateProperty(nameof(ActivityPlaces), ActivityPlaces))
-        valid = false;
-
-    if (!ValidateProperty(nameof(ActivityLocation), ActivityLocation))
-        valid = false;
-
-    // The activity must start more than 24 hours from now.
-    if (ActivityDate is not null &&
-        ActivityDate.Value <= DateTime.Now.AddHours(24))
+    if (IsSubmitting)
     {
-        AddError(
-            nameof(ActivityDate),
-            "L'activité doit commencer dans plus de 24 heures.");
-
-        valid = false;
+        return false;
     }
 
-    // The address must have been selected from the suggestions.
-    if (Latitude is null || Longitude is null)
-    {
-        AddError(
-            nameof(ActivityLocation),
-            "Veuillez rechercher l'adresse et sélectionner un résultat dans la liste.");
+    ClearCustomErrors();
+    StatusMessage = null;
 
-        valid = false;
-    }
+    var formIsValid = EditContext.Validate();
+    var uploadsAreValid = ValidateUploads();
 
+    if (!formIsValid || !uploadsAreValid)
+            return false;
+
+    IsSubmitting = true;
     EditContext.NotifyValidationStateChanged();
 
-    return valid;
-}
-
-    private bool ValidateProperty<T>(string propertyName, T value)
+    try
     {
-        var context = new ValidationContext(this)
+        var command = new SubmitActivityRequestCommandDTO(
+                UserName,
+                UserFirstName,
+                Email,
+                ActivityName,
+                ActivityDate!.Value,
+                ActivityPlaces!.Value,
+                ActivityDescription,
+                ActivityImageFile!,
+                AdditionalDocuments.ToList(),
+                ActivityLocation,
+                Latitude.HasValue ? (decimal)Latitude.Value : null,
+                Longitude.HasValue ? (decimal)Longitude.Value : null);
+
+        var result = await _activityRequestService.SubmitAsync(command);
+
+        if (!result.Success)
         {
-            MemberName = propertyName
-        };
-
-        var results = new List<ValidationResult>();
-
-        bool valid = Validator.TryValidateProperty(value, context, results);
-
-        foreach (var result in results)
-        {
-            AddError(
-                propertyName,
-                result.ErrorMessage ?? "Valeur invalide.");
-        }
-
-        return valid;
-    }
-
-
-    
-    public async Task<bool> SubmitAdminAsync()
-    {
-        if (IsSubmitting)
-            return false;
-
-        ClearCustomErrors();
-        StatusMessage = null;
-
-        var formIsValid = ValidateAdminForm();
-        var uploadsAreValid = ValidateUploads();
-
-        if (!formIsValid || !uploadsAreValid)
-            return false;
-
-        IsSubmitting = true;
-        EditContext.NotifyValidationStateChanged();
-
-        try
-        {
-            Activite activite = new()
+            foreach (var fieldErrors in result.Errors)
             {
-                Titre = ActivityName.Trim(),
-                Description = ActivityDescription.Trim(),
-                DateHeure = ActivityDate!.Value,
-                Location = ActivityLocation.Trim(),
-                Latitude = (decimal)Latitude!.Value,
-                Longitude = (decimal)Longitude!.Value,
-                CapaciteMax = ActivityPlaces!.Value,
-            };
+                foreach (var message in fieldErrors.Value)
+                {
+                    AddError(fieldErrors.Key, message);
+                }
+            }
 
-            Activite activiteCree = await _activiteService.CreerAvecFichiersAsync(activite, ActivityImageFile!, AdditionalDocuments);
-
-            StatusMessage =
-                $"Activité créée avec succès. Identifiant : {activiteCree.Id}";
-
-            return true;
+            EditContext.NotifyValidationStateChanged();
+            return false;
         }
-        catch (Exception ex)
-        {
-            // Log the exception here when a logger is injected.
+
+        VerificationEmailSent = true;
+
+        StatusMessage =
+            "Votre demande a été enregistrée. " +
+            "Un courriel de vérification vous a été envoyé.";
+
+        return true;
+    }
+    catch (Exception ex)
+    {
             StatusMessage =
-                "Une erreur est survenue lors de la création de l'activité.";
+                "Une erreur est survenue lors de l'envoi de votre demande. Veuillez réessayer.";
 
             return false;
         }
-        finally
-        {
-            IsSubmitting = false;
-            EditContext.NotifyValidationStateChanged();
-        }
+    finally
+    {
+        IsSubmitting = false;
+        EditContext.NotifyValidationStateChanged();
+    }
     }
 
-
-        private void AddError(string propertyName, string message)
-        {
-            var field = EditContext.Field(propertyName);
-            _messageStore.Add(field, message);
-        }
-
-        private void ClearCustomErrors()
-        {
-            _messageStore.Clear();
-            VerificationEmailSent = false;
-            EditContext.NotifyValidationStateChanged();
-        }
+    private void AddError(string propertyName, string message)
+    {
+        var field = EditContext.Field(propertyName);
+        _messageStore.Add(field, message);
     }
+
+    private void ClearCustomErrors()
+    {
+        _messageStore.Clear();
+        VerificationEmailSent = false;
+        EditContext.NotifyValidationStateChanged();
+    }
+}
