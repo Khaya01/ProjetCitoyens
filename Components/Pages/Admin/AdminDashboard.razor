@@ -37,11 +37,38 @@
 </AuthorizeView>
 </div>
 
+
+<div class="filtres-admin" role="group" aria-label="Filtres des activités">
+    <div>
+        <label for="recherche-admin">Rechercher une activité</label>
+        <input id="recherche-admin"
+               type="search"
+               placeholder="Titre, description ou lieu…"
+               @bind="recherche"
+               @bind:event="oninput"
+               @bind:after="RevenirPremierePage" />
+    </div>
+
+    <div>
+        <label for="statut-admin">Statut</label>
+        <select id="statut-admin"
+                @bind="statutSelectionne"
+                @bind:after="RevenirPremierePage">
+            <option value="">Tous les statuts</option>
+            @foreach (var statut in StatutsDisponibles)
+            {
+                <option value="@statut">@statut</option>
+            }
+        </select>
+    </div>
+</div>
+
+
 @if (activites == null)
 {
     <p class="etat" role="status">Chargement...</p>
 }
-else if (!activites.Any())
+else if (NombreActivites == 0)
 {
     <p class="etat" role="status">Aucune activité trouvée.</p>
 }
@@ -66,10 +93,15 @@ else
                 </thead>
 
                 <tbody>
-                    @foreach (var activite in activites)
+                @{
+                    var maintenantAuQuebec = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
+                        DateTimeOffset.UtcNow, "America/Toronto").DateTime;
+                }
+                    @foreach (var activite in ActivitesDeLaPage)
                     {
-                        var inscrits = activite.Inscriptions.Count(i =>
-                            i.Statut == StatutInscription.Confirmee.ToString());
+                         var inscrits = activite.Inscriptions
+                        .Where(i => i.Statut == StatutInscription.Confirmee.ToString())
+                        .Sum(i => 1 + i.ParticipantInscriptions.Count);
                         var pourcentage = activite.CapaciteMax > 0
                             ? Math.Min(100, inscrits * 100 / activite.CapaciteMax)
                             : 0;
@@ -138,16 +170,27 @@ else
                 </tbody>
             </table>
         </div>
+       @if (NombreDePages > 1)
+{
+    <nav aria-label="Pagination des activités"
+         style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 16px;">
+        <button class="btn" type="button"
+                aria-label="Page précédente"
+                disabled="@(pageCourante == 1)"
+                @onclick="PagePrecedente">
+            <span aria-hidden="true">‹</span>
+        </button>
 
-        <AuthorizeView Roles="Gestionnaire,SuperAdmin">
-            <Authorized>
-                <a class="btn secondaire" href="/admin/export/activites"
-                download data-enhanced-nav="false">
-                    Exporter en CSV
-                </a>
-            </Authorized>
-        </AuthorizeView>
+        <span aria-live="polite">Page @pageCourante sur @NombreDePages</span>
 
+        <button class="btn" type="button"
+                aria-label="Page suivante"
+                disabled="@(pageCourante == NombreDePages)"
+                @onclick="PageSuivante">
+            <span aria-hidden="true">›</span>
+        </button>
+    </nav>
+}
     </section>
 }
 
@@ -160,6 +203,69 @@ else
     [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
     private List<Activite?>? activites;
     private string? message;
+    private const int ActivitesParPage = 10;
+private int pageCourante = 1;
+
+private IEnumerable<Activite> ActivitesValides =>
+    activites?.OfType<Activite>() ?? Enumerable.Empty<Activite>();
+
+private string recherche = string.Empty;
+private string statutSelectionne = string.Empty;
+
+private IEnumerable<string> StatutsDisponibles =>
+    ActivitesValides
+        .Select(ObtenirStatutAffiche)
+        .Distinct()
+        .OrderBy(statut => statut);
+
+private IEnumerable<Activite> ActivitesFiltrees
+{
+    get
+    {
+        var motCle = NormaliserRecherche(recherche);
+
+        return ActivitesValides.Where(activite =>
+            (statutSelectionne.Length == 0 ||
+                ObtenirStatutAffiche(activite) == statutSelectionne)
+            &&
+            (motCle.Length == 0 ||
+                CorrespondALaRecherche(activite.Titre, motCle) ||
+                CorrespondALaRecherche(activite.Description, motCle) ||
+                CorrespondALaRecherche(activite.Location, motCle)));
+    }
+}
+
+private int NombreActivites => ActivitesFiltrees.Count();
+
+private int NombreDePages =>
+    Math.Max(1, (int)Math.Ceiling(NombreActivites / (double)ActivitesParPage));
+
+private IEnumerable<Activite> ActivitesDeLaPage =>
+    ActivitesFiltrees
+        .Skip((pageCourante - 1) * ActivitesParPage)
+        .Take(ActivitesParPage);
+
+private void RevenirPremierePage()
+{
+    pageCourante = 1;
+}
+
+private static bool CorrespondALaRecherche(string? valeur, string motCle) =>
+    NormaliserRecherche(valeur).Contains(motCle, StringComparison.OrdinalIgnoreCase);
+
+private static string NormaliserRecherche(string? texte) =>
+    string.Concat(
+        (texte ?? string.Empty).Where(caractere => !char.IsWhiteSpace(caractere)));
+
+private void PagePrecedente()
+{
+    pageCourante = Math.Max(1, pageCourante - 1);
+}
+
+private void PageSuivante()
+{
+    pageCourante = Math.Min(NombreDePages, pageCourante + 1);
+}
 
     protected override async Task OnInitializedAsync()
     {
@@ -190,7 +296,8 @@ else
         if (resultat)
         {
             message = "Activité supprimée.";
-
+            activites = await ActiviteService.GetAllActiviteAsync();
+pageCourante = Math.Min(pageCourante, NombreDePages);
             activites = await ActiviteService.GetAllActiviteAsync();
         }
         else

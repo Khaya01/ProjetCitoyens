@@ -236,17 +236,65 @@ tbody tr:hover {
         font-size: 2.5rem;
     }
 }
-.badge.badge-ouverte {
+/* Ouverte */
+.badge.badge-vert {
     background-color: #E5F4E9;
     color: #1E492D;
+    border-color: #68B545;
 }
 
-.badge.badge-passee {
+/* Passée */
+.badge.badge-jaune {
     background-color: #FFF1BF;
     color: #664D03;
+    border-color: #D4A72C;
 }
 
-.badge.badge-complet {
+/* Complet */
+.badge.badge-rouge {
     background-color: #FDE7EC;
     color: #9D163D;
+    border-color: #D43D5D;
+}
+
+.filtres-admin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.filtres-admin > div {
+    display: grid;
+    gap: .35rem;
+    flex: 0 1 300px;
+    min-width: 0;
+}
+
+.filtres-admin > div:last-child {
+    flex-basis: 190px;
+}
+
+@media (max-width: 540px) {
+    .filtres-admin > div,
+    .filtres-admin > div:last-child {
+        flex-basis: 100%;
+    }
+}
+
+.filtres-admin label {
+    color: #0B2341;
+    font-weight: 600;
+}
+
+.filtres-admin input,
+.filtres-admin select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: .65rem .75rem;
+    border: 1px solid #A4B3C2;
+    border-radius: 3px;
+    background: #fff;
+    color: #0B2341;
+    font: inherit;
 }

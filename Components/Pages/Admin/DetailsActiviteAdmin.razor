@@ -4,11 +4,11 @@
 @using System.Globalization
 @using Microsoft.AspNetCore.Authorization
 @using ProjetCitoyens.Models
+@using ProjetCitoyens.Security
 
 @inject IActiviteService ActiviteService
 @inject NavigationManager Navigation
 
-@using ProjetCitoyens.Security
 @attribute [Authorize(Policy = Policies.PeutApprouver)]
 
 <PageTitle>Détails de l'activité – v3r.net</PageTitle>
@@ -53,7 +53,7 @@
                 <AuthorizeView Roles="Gestionnaire,SuperAdmin">
                     <Authorized>
                         <a class="bouton primaire"
-                        href="@($"/admin/modifier-activite/{activite.Id}")">
+                           href="@($"/admin/modifier-activite/{activite.Id}")">
                             Modifier l’activité
                         </a>
                     </Authorized>
@@ -74,7 +74,7 @@
                 </div>
 
                 <div class="statistique">
-                    <dt>Inscriptions confirmées</dt>
+                    <dt>Participants confirmés</dt>
                     <dd>@nombreInscrits</dd>
                 </div>
 
@@ -181,62 +181,64 @@
             </aside>
         </div>
 
-<section id="section-inscrits"
-         class="liste-inscrits"
-         aria-labelledby="titre-inscrits">
+        <section id="section-inscrits"
+                 class="liste-inscrits"
+                 aria-labelledby="titre-inscrits">
+            <h2 id="titre-inscrits">Liste des inscrits</h2>
 
-    <h2 id="titre-inscrits">
-        Liste des inscrits
-    </h2>
+            @if (participants.Count == 0)
+            {
+                <p>Aucun citoyen inscrit à cette activité.</p>
+            }
+            else
+            {
+                <a class="bouton"
+                   href="@($"/admin/export/inscrits/{Id}")"
+                   download
+                   data-enhanced-nav="false">
+                    Exporter les inscrits en CSV
+                </a>
 
-    @if (citoyens.Count > 0)
-    {
-        <a class="bouton" href="@($"/admin/export/inscrits/{Id}")"
-        download data-enhanced-nav="false">
-            Exporter les inscrits en CSV
-        </a>
-    }
+                <div class="tableau-inscrits"
+                     tabindex="0"
+                     role="region"
+                     aria-labelledby="titre-inscrits">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">ID inscription</th>
+                                <th scope="col">Prénom</th>
+                                <th scope="col">Nom</th>
+                                <th scope="col">Courriel</th>
+                            </tr>
+                        </thead>
 
-    @if (citoyens.Count == 0)
-    {
-        <p>Aucun citoyen inscrit à cette activité.</p>
-    }
-    else
-    {
-        <div class="tableau-inscrits"
-             tabindex="0"
-             role="region"
-             aria-labelledby="titre-inscrits">
-            <table>
-                <thead>
-                    <tr>
-                        <th scope="col">ID</th>
-                        <th scope="col">Prénom</th>
-                        <th scope="col">Nom</th>
-                        <th scope="col">Courriel</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var citoyen in citoyens)
-                    {
-                        <tr>
-                            <th scope="row">@citoyen.Id</th>
-                            <td>@citoyen.Prenom</td>
-                            <td>@citoyen.Nom</td>
-                            <td>
-                                <a href="mailto:@citoyen.Courriel">
-                                    @citoyen.Courriel
-                                </a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</section>
-
+                        <tbody>
+                            @foreach (var participant in participants)
+                            {
+                                <tr>
+                                    <th scope="row">@participant.IdInscription</th>
+                                    <td>@(participant.Prenom ?? "—")</td>
+                                    <td>@(participant.Nom ?? "—")</td>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(participant.Courriel))
+                                        {
+                                            <a href="@($"mailto:{participant.Courriel}")">
+                                                @participant.Courriel
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span>—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
 
         <div class="retour-page">
             <a href="/admin">← Retour au tableau de bord</a>
@@ -248,8 +250,15 @@
     [Parameter]
     public int Id { get; set; }
 
+    private sealed record LigneParticipant(
+        int IdInscription,
+        string? Prenom,
+        string? Nom,
+        string? Courriel);
+
+    private readonly List<LigneParticipant> participants = new();
+
     private Activite? activite;
-    private List<Citoyen> citoyens = new();
     private bool chargement = true;
     private int nombreInscrits;
     private int placesRestantes;
@@ -275,42 +284,62 @@
             var lon = Convert.ToDouble(activite.Longitude);
             var culture = CultureInfo.InvariantCulture;
 
-            var bbox = string.Join("%2C",
+            var bbox = string.Join(",",
                 (lon - 0.01).ToString(culture),
                 (lat - 0.006).ToString(culture),
                 (lon + 0.01).ToString(culture),
                 (lat + 0.006).ToString(culture));
 
-            return $"https://www.openstreetmap.org/export/embed.html?bbox={bbox}&layer=mapnik&marker={lat.ToString(culture)}%2C{lon.ToString(culture)}";
+            return $"https://www.openstreetmap.org/export/embed.html?bbox={Uri.EscapeDataString(bbox)}&layer=mapnik&marker={lat.ToString(culture)}%2C{lon.ToString(culture)}";
         }
     }
 
     protected override async Task OnParametersSetAsync()
-{
-    chargement = true;
-    citoyens = new List<Citoyen>();
-
-    try
     {
-        activite = await ActiviteService.GetByIdAsync(Id);
+        chargement = true;
+        participants.Clear();
+        nombreInscrits = 0;
+        placesRestantes = 0;
 
-        if (activite != null)
+        try
         {
-            citoyens =
-                await ActiviteService.GetListInscriptionActiviteAsync(Id)
-                ?? new List<Citoyen>();
+            activite = await ActiviteService.GetByIdAsync(Id);
+
+            if (activite == null)
+                return;
+
+            var statutConfirme = StatutInscription.Confirmee.ToString();
+
+            var inscriptionsConfirmees = activite.Inscriptions
+                .Where(i => i.Statut == statutConfirme)
+                .OrderBy(i => i.Id);
+
+            foreach (var inscription in inscriptionsConfirmees)
+            {
+                var titulaire = inscription.IdCitoyenNavigation;
+
+                participants.Add(new LigneParticipant(
+                    inscription.Id,
+                    titulaire?.Prenom,
+                    titulaire?.Nom,
+                    titulaire?.Courriel));
+
+                foreach (var accompagnateur in inscription.ParticipantInscriptions.OrderBy(p => p.Id))
+                {
+                    participants.Add(new LigneParticipant(
+                        inscription.Id,
+                        accompagnateur.Prenom,
+                        accompagnateur.Nom,
+                        null));
+                }
+            }
+
+            nombreInscrits = participants.Count;
+            placesRestantes = Math.Max(0, activite.CapaciteMax - nombreInscrits);
         }
-
-        nombreInscrits = activite?.Inscriptions.Count(
-            i => i.Statut == StatutInscription.Confirmee.ToString()) ?? 0;
-
-        placesRestantes = activite != null
-            ? ActiviteService.CalculerPlacesRestantes(activite)
-            : 0;
+        finally
+        {
+            chargement = false;
+        }
     }
-    finally
-    {
-        chargement = false;
-    }
-}
 }

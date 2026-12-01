@@ -439,6 +439,15 @@
     color: #2EA05A;
 }
 
+.reservation-actions .btn-reserve-bottom:disabled,
+.reservation-actions .btn-reserve-bottom:disabled:hover {
+    background: #E2E8F0;
+    border-color: #CBD5E1;
+    color: #475569;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
 /* ===== MOBILE ===== */
 @media (max-width: 780px) {
     .apercu-grille {
