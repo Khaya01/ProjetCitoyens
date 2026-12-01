@@ -163,18 +163,6 @@
                                 src="@UrlCarte"
                                 title="Carte : @activite.Location"
                                 loading="lazy"></iframe>
-
-                        <dl class="coordonnees">
-                            <div>
-                                <dt>Latitude</dt>
-                                <dd>@activite.Latitude</dd>
-                            </div>
-
-                            <div>
-                                <dt>Longitude</dt>
-                                <dd>@activite.Longitude</dd>
-                            </div>
-                        </dl>
                     }
                     else
                     {
@@ -215,6 +203,7 @@
                                 <th scope="col">Prénom</th>
                                 <th scope="col">Nom</th>
                                 <th scope="col">Courriel</th>
+                                <th scope="col">supprimer</th>
                             </tr>
                         </thead>
 
@@ -236,6 +225,20 @@
                                         {
                                             <span>—</span>
                                         }
+                                    </td>
+                                    <td>
+                                        @* Seul le SuperAdmin peut supprimer *@
+                                        <AuthorizeView Roles="SuperAdmin">
+                                            <Authorized>
+                                                <button class="action-icon action-delete"
+                                                        type="button"
+                                                        title="Supprimer l'activité"
+                                                        @onclick="() => Supprimer(activite.Id)">
+
+                                                    <span aria-hidden="true">🗑️</span>
+                                                </button>
+                                            </Authorized>
+                                        </AuthorizeView>
                                     </td>
                                 </tr>
                             }
@@ -271,6 +274,7 @@
                         <th scope="col">Nom</th>
                         <th scope="col">Courriel</th>
                         <th scope="col">Inscrit le</th>
+                        <th scope="col">supprimer</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -283,6 +287,20 @@
                             <td>@p.Nom</td>
                             <td><a href="@($"mailto:{p.Courriel}")">@p.Courriel</a></td>
                             <td>@p.CreeLeUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                            <td>
+                                @* Seul le SuperAdmin peut supprimer *@
+                                <AuthorizeView Roles="SuperAdmin">
+                                    <Authorized>
+                                        <button class="action-icon action-delete"
+                                                type="button"
+                                                title="Supprimer l'activité"
+                                                @onclick="() => Supprimer(activite.Id)">
+
+                                            <span aria-hidden="true">🗑️</span>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -361,6 +379,41 @@
                 (lat + 0.006).ToString(culture));
 
             return $"https://www.openstreetmap.org/export/embed.html?bbox={Uri.EscapeDataString(bbox)}&layer=mapnik&marker={lat.ToString(culture)}%2C{lon.ToString(culture)}";
+        }
+    }
+
+    // Supprimer une personne
+    private async Task Supprimer(int id)
+    {
+        message = null;
+
+        // Revalidation côté serveur : seul le SuperAdmin peut supprimer
+        var user = (await AuthState).User;
+        if (!user.IsInRole(Roles.SuperAdmin))
+        {
+            message = "Action réservée au Super Admin.";
+            return;
+        }
+
+        var confirmation = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Voulez-vous vraiment supprimer ce participant ?");
+
+        if (!confirmation)
+            return;
+
+        var resultat = await ActiviteService.SupprimerActiviteAsync(id);
+
+        if (resultat)
+        {
+            message = "Activité supprimée.";
+            activites = await ActiviteService.GetAllActiviteAsync();
+pageCourante = Math.Min(pageCourante, NombreDePages);
+            activites = await ActiviteService.GetAllActiviteAsync();
+        }
+        else
+        {
+            message = "Activité introuvable.";
         }
     }
 
