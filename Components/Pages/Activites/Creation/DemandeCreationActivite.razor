@@ -6,7 +6,7 @@
 @using ProjetCitoyens.Models
 
 
-@inject ContactFormVM VM
+@inject ActivityCreationFormVM VM
 @inject ILogger<VerifyEmail> Logger
 <PageTitle>Demande d'activité</PageTitle>
 
@@ -163,6 +163,20 @@
                     OnChoisi="LieuChoisi"
                     OnSelectionInvalidee="SelectionInvalidee" />
                 <ValidationMessage For="@(() => VM.ActivityLocation)" />
+
+                @if (VM.Latitude != 0 && VM.Longitude != 0)
+                {
+                    <div class="lieu-choisi">
+                        <span aria-hidden="true">✓</span>
+                        Emplacement sélectionné :
+                        <strong>@VM.ActivityLocation</strong>
+                    </div>
+
+                    <div id="activity-location-map"
+                         class="location-map"
+                         aria-label="Carte du lieu sélectionné">
+                    </div>
+                }
             </div>
 
             <div class="champ">
