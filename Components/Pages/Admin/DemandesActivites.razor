@@ -10,7 +10,7 @@
 
 @inject IActivityApprovalService Approval
 
-@attribute [Authorize(Policy = Policies.PeutApprouver)]
+@attribute [Authorize(Policy = Policies.PeutValiderPropositions)]
 
 <PageTitle>Demandes d'activités – v3r.net</PageTitle>
 
@@ -168,15 +168,6 @@
     protected override async Task OnInitializedAsync() =>
         demandes = await Approval.GetPendingAsync();
 
-    // Revalidation côté serveur : même si le bouton est affiché, on revérifie le rôle
-    private async Task<string?> ObtenirReviseurAsync()
-    {
-        var user = (await AuthState).User;
-        bool autorise = user.IsInRole(Roles.Moderateur)
-                     || user.IsInRole(Roles.Gestionnaire)
-                     || user.IsInRole(Roles.SuperAdmin);
-        return autorise ? user.Identity?.Name : null;
-    }
 
     private void OuvrirRefus(int id) => refusEnCoursId = id;
 
@@ -207,5 +198,11 @@
         message = msg;
         refusEnCoursId = null;
         demandes = await Approval.GetPendingAsync();
+    }
+
+    private async Task<string?> ObtenirReviseurAsync()
+    {
+        var user = (await AuthState).User;
+        return user.IsInRole(Roles.SuperAdmin) ? user.Identity?.Name : null;
     }
 }

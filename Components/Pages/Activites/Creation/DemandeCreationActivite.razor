@@ -1,4 +1,4 @@
-﻿@page "/DemandeActivite"
+@page "/DemandeActivite"
 @rendermode InteractiveServer
 @using ProjetCitoyens.ViewModels
 @using ProjetCitoyens.Services
@@ -6,21 +6,21 @@
 
 @inject ContactFormVM VM
 @inject ILogger<VerifyEmail> Logger
-<PageTitle>Demande d'activitÃ©</PageTitle>
+<PageTitle>Demande d'activité</PageTitle>
 
 <div class="demande-fond">
 
 <main class="demande-page">
 
-    <nav class="fil" aria-label="Fil dâ€™Ariane">
+    <nav class="fil" aria-label="Fil d’Ariane">
         <a href="/">Accueil</a>
-        <span aria-hidden="true">&nbsp;â€º&nbsp;</span>
-        <b aria-current="page">Demande dâ€™activitÃ©</b>
+        <span aria-hidden="true">&nbsp;›&nbsp;</span>
+        <b aria-current="page">Demande d’activité</b>
     </nav>
 
     <header class="demande-entete">
         <div class="trait-orange" aria-hidden="true"></div>
-        <h1>Proposer une activitÃ©</h1>
+        <h1>Proposer une activité</h1>
         <p>
             Remplissez les informations ci-dessous. Vous devrez ensuite
             confirmer votre adresse courriel avant que la demande soit
@@ -29,12 +29,12 @@
         
     </header>
 
-    <ol class="etapes" aria-label="Ã‰tapes de la demande">
+    <ol class="etapes" aria-label="Étapes de la demande">
         <li class="etape-active">
-            <span class="etape-num">1</span>Vos coordonnÃ©es
+            <span class="etape-num">1</span>Vos coordonnées
         </li>
         <li class="etape-active">
-            <span class="etape-num">2</span>Lâ€™activitÃ©
+            <span class="etape-num">2</span>L’activité
         </li>
         <li class="@(VM.VerificationEmailSent ? "etape-active" : "etape-a-venir")">
             <span class="etape-num">3</span>Confirmation par courriel
@@ -54,24 +54,24 @@
                  role="alert">
                 <strong>
                     @(VM.VerificationEmailSent
-                        ? "Demande enregistrÃ©e"
+                        ? "Demande enregistrée"
                         : "Une erreur est survenue")
                 </strong>
                 <p class="mb-0">@VM.StatusMessage</p>
             </div>
         }
 
-        <!-- ===== 1. COORDONNÃ‰ES ===== -->
+        <!-- ===== 1. COORDONNÉES ===== -->
         <fieldset class="section-form">
             <legend>
                 <span class="pastille">1</span>
-                Vos coordonnÃ©es
+                Vos coordonnées
             </legend>
 
             <div class="grille-2">
                 <div class="champ">
                     <label for="userFirstName" class="etiquette">
-                        PrÃ©nom <span class="requis">*</span>
+                        Prénom <span class="requis">*</span>
                     </label>
                     <InputText id="userFirstName"
                                @bind-Value="VM.UserFirstName"
@@ -105,21 +105,21 @@
                            maxlength="254"
                            inputmode="email"
                            placeholder="Ex. marie.tremblay@exemple.ca" />
-                <p class="aide">Un lien de vÃ©rification sera envoyÃ© Ã  cette adresse.</p>
+                <p class="aide">Un lien de vérification sera envoyé à cette adresse.</p>
                 <ValidationMessage For="@(() => VM.Email)" />
             </div>
         </fieldset>
 
-        <!-- ===== 2. ACTIVITÃ‰ ===== -->
+        <!-- ===== 2. ACTIVITÉ ===== -->
         <fieldset class="section-form">
             <legend>
                 <span class="pastille">2</span>
-                Informations sur lâ€™activitÃ©
+                Informations sur l’activité
             </legend>
 
             <div class="champ">
                 <label for="activityName" class="etiquette">
-                    Nom de lâ€™activitÃ© <span class="requis">*</span>
+                    Nom de l’activité <span class="requis">*</span>
                 </label>
                 <InputText id="activityName"
                            @bind-Value="VM.ActivityName"
@@ -131,7 +131,7 @@
             <div class="grille-2">
                 <div class="champ">
                     <label for="activityDate" class="etiquette">
-                        Date de rÃ©alisation <span class="requis">*</span>
+                        Date de réalisation <span class="requis">*</span>
                     </label>
                     <InputDate id="activityDate"
                                @bind-Value="VM.ActivityDate"
@@ -165,13 +165,13 @@
 
             <div class="champ">
                 <label for="activityDescription" class="etiquette">
-                    Description de lâ€™activitÃ© <span class="requis">*</span>
+                    Description de l’activité <span class="requis">*</span>
                 </label>
                 <InputTextArea id="activityDescription"
                                @bind-Value="VM.ActivityDescription"
                                rows="6"
                                maxlength="2000"
-                               placeholder="DÃ©crivez le dÃ©roulement, le public visÃ©, le matÃ©riel requis et les objectifs de lâ€™activitÃ©." />
+                               placeholder="Décrivez le déroulement, le public visé, le matériel requis et les objectifs de l’activité." />
                 <div class="pied-champ">
                     <ValidationMessage For="@(() => VM.ActivityDescription)" />
                     <span class="compteur">@VM.ActivityDescription.Length / 2000</span>
@@ -194,11 +194,11 @@
                             <InputFile id="activityImage"
                                        OnChange="HandleMainImageSelected"
                                        accept=".jpg,.jpeg,.png,.webp" />
-                            <p class="aide">Formats acceptÃ©s : JPG, JPEG, PNG et WEBP. Maximum 5 Mo.</p>
+                            <p class="aide">Formats acceptés : JPG, JPEG, PNG et WEBP. Maximum 5 Mo.</p>
                             @if (VM.ActivityImageFile is not null)
                             {
                                 <p class="aide fichier-choisi">
-                                    Image sÃ©lectionnÃ©e : @VM.ActivityImageFile.Name
+                                    Image sélectionnée : @VM.ActivityImageFile.Name
                                 </p>
                             }
                         </div>
@@ -208,7 +208,7 @@
 
                 <div class="champ">
                     <label for="additionalDocuments" class="etiquette">
-                        Documents supplÃ©mentaires
+                        Documents supplémentaires
                     </label>
                     <div class="zone-fichier">
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
@@ -242,16 +242,16 @@
         @if (VM.VerificationEmailSent)
         {
             <div class="panneau-verification" role="status">
-                <div class="verification-icone" aria-hidden="true">âœ‰</div>
+                <div class="verification-icone" aria-hidden="true">✉</div>
                 <div>
-                    <h2>VÃ©rifiez votre boÃ®te courriel</h2>
+                    <h2>Vérifiez votre boîte courriel</h2>
                     <p>
-                        Un lien de vÃ©rification a Ã©tÃ© envoyÃ© Ã 
+                        Un lien de vérification a été envoyé à
                         <strong>@VM.Email</strong>.
                     </p>
                     <p class="mb-0">
-                        La demande ne sera pas envoyÃ©e aux administrateurs
-                        avant que vous ayez cliquÃ© sur ce lien.
+                        La demande ne sera pas envoyée aux administrateurs
+                        avant que vous ayez cliqué sur ce lien.
                     </p>
                 </div>
             </div>

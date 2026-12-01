@@ -4,6 +4,11 @@
 @inject IActiviteService ActiviteService
 @rendermode InteractiveServer
 
+@using System.ComponentModel.DataAnnotations
+@using ProjetCitoyens.Services
+@inject IListeAttenteService ListeAttente
+@using ProjetCitoyens.Services.Activities
+
 <PageTitle>@(activite?.Titre ?? "Détails de l'activité") — v3r.net</PageTitle>
 
 @if (chargement)
@@ -212,6 +217,37 @@ else
                     </div>
                 }
 
+                @if (AttenteOuverte)
+                {
+                    <button type="button" class="btn" @onclick="() => afficherAttente = true">
+                        S'inscrire à la liste d'attente
+                    </button>
+
+                    @if (afficherAttente)
+                    {
+                        <EditForm Model="attente" OnValidSubmit="JoindreAttente">
+                            <DataAnnotationsValidator />
+
+                            <label for="att-prenom">Prénom</label>
+                            <InputText id="att-prenom" @bind-Value="attente.Prenom" autocomplete="given-name" />
+
+                            <label for="att-nom">Nom</label>
+                            <InputText id="att-nom" @bind-Value="attente.Nom" autocomplete="family-name" />
+
+                            <label for="att-courriel">Courriel</label>
+                            <InputText id="att-courriel" @bind-Value="attente.Courriel" type="email" autocomplete="email" />
+
+                            <ValidationSummary />
+                            <button type="submit" class="btn">Confirmer</button>
+                        </EditForm>
+                    }
+
+                    @if (!string.IsNullOrEmpty(messageAttente))
+                    {
+                        <p role="status">@messageAttente</p>
+                    }
+                }
+
             </div>
 
         </div>
@@ -229,6 +265,44 @@ else
             activite is not null &&
             activite.DateHeure <= TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
                 DateTimeOffset.UtcNow, "America/Toronto").DateTime;
+
+    private bool afficherAttente;
+    private string? messageAttente;
+    private AttenteForm attente = new();
+
+    private class AttenteForm
+    {
+        [Required(ErrorMessage = "Le prénom est obligatoire.")]
+        public string Prenom { get; set; } = "";
+
+        [Required(ErrorMessage = "Le nom est obligatoire.")]
+        public string Nom { get; set; } = "";
+
+        [Required(ErrorMessage = "Le courriel est obligatoire.")]
+        [EmailAddress(ErrorMessage = "Courriel invalide.")]
+        public string Courriel { get; set; } = "";
+    }
+
+    private DateTime MaintenantQuebec =>
+        TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "America/Toronto").DateTime;
+
+    private bool AttenteOuverte =>
+        activite is not null
+        && placesRestantes <= 0
+        && MaintenantQuebec < activite.DateHeure.AddHours(-24);
+
+    //private async Task JoindreAttente()
+    //{
+    //    var (succes, msg) = await ListeAttente.JoindreAsync(
+    //        Id, attente.Prenom, attente.Nom, attente.Courriel);
+
+     //   messageAttente = msg;
+    //    if (succes)
+    //    {
+    //        afficherAttente = false;
+    //        attente = new();
+    //    }
+    //}
 
     protected override async Task OnInitializedAsync()
     {

@@ -58,6 +58,27 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Titre).HasMaxLength(100);
         });
 
+        modelBuilder.Entity<ListeAttente>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+            entity.ToTable("liste_attente");
+
+            entity.HasIndex(e => new { e.IdActivite, e.Courriel },
+                "UQ_liste_attente_activite_courriel").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("ID");
+            entity.Property(e => e.IdActivite).HasColumnName("ID_Activite");
+            entity.Property(e => e.Prenom).HasMaxLength(50);
+            entity.Property(e => e.Nom).HasMaxLength(50);
+            entity.Property(e => e.Courriel).HasMaxLength(150);
+            entity.Property(e => e.CreeLeUtc).HasColumnType("datetime");
+
+            entity.HasOne(d => d.IdActiviteNavigation).WithMany()
+                .HasForeignKey(d => d.IdActivite)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("fk_liste_attente_activite");
+        });
+
         modelBuilder.Entity<ActivityRequest>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");

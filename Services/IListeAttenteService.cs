@@ -1,3 +1,12 @@
+using Microsoft.EntityFrameworkCore;
+using ProjetCitoyens.Data;
+using ProjetCitoyens.Models;
+using ProjetCitoyens.Services.Email;
+using System.Threading;
+
+namespace ProjetCitoyens.Services.Activities;
+
+
 public interface IListeAttenteService
 {
     Task<(bool Success, string Message)> JoindreAsync(int idActivite, string prenom, string nom, string courriel);
@@ -18,9 +27,13 @@ public class ListeAttenteService : IListeAttenteService
         _db = db; _activites = activites; _email = email; _config = config; _logger = logger;
     }
 
+    private static DateTime MaintenantQuebec() =>
+    TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "America/Toronto").DateTime;
+
     private Task<Activite?> ChargerAsync(int id) =>
         _db.Activites
             .Include(a => a.Inscriptions).ThenInclude(i => i.ParticipantInscriptions)
+            .Include(a => a.Inscriptions).ThenInclude(i => i.IdCitoyenNavigation)
             .FirstOrDefaultAsync(a => a.Id == id);
 
     public async Task<(bool Success, string Message)> JoindreAsync(
@@ -30,7 +43,7 @@ public class ListeAttenteService : IListeAttenteService
         if (activite is null)
             return (false, "Activité introuvable.");
 
-        if (activite.DateHeure <= DateTime.Now.AddHours(24))
+        if (activite.DateHeure <= MaintenantQuebec().AddHours(24))
             return (false, "Les inscriptions sont fermées (moins de 24 h avant le début).");
 
         if (_activites.CalculerPlacesRestantes(activite) > 0)
@@ -61,11 +74,12 @@ public class ListeAttenteService : IListeAttenteService
 
     public async Task NotifierPlaceLibereeAsync(int idActivite)
     {
+
         var activite = await ChargerAsync(idActivite);
         if (activite is null) return;
 
         // Plus de notification à moins de 24 h, ni s'il n'y a pas de place
-        if (activite.DateHeure <= DateTime.Now.AddHours(24)) return;
+        if (activite.DateHeure <= MaintenantQuebec().AddHours(24)) return;
         if (_activites.CalculerPlacesRestantes(activite) <= 0) return;
 
         var attente = await _db.ListesAttente
@@ -73,8 +87,8 @@ public class ListeAttenteService : IListeAttenteService
             .OrderBy(l => l.CreeLeUtc)
             .ToListAsync();
 
-        var baseUrl = _config["App:BaseUrl"];   // ex. https://v3r.net
-        var lien = $"{baseUrl}/activite/{idActivite}";  // adapte à ta vraie route
+        var baseUrl = _config["App:BaseUrl"];   
+        var lien = $"{baseUrl}/activites/details/{idActivite}";
 
         foreach (var l in attente)
         {
@@ -86,7 +100,9 @@ public class ListeAttenteService : IListeAttenteService
                     "Une place s'est libérée",
                     $"Bonne nouvelle {l.Prenom}, une place vient de se libérer pour « {activite.Titre} ». " +
                     $"Premier arrivé, premier servi : inscrivez-vous ici : {lien} " +
-                    "(inscriptions possibles jusqu'à 24 h avant le début).");
+                    "(inscriptions possibles jusqu'à 24 h avant le début).",
+                    //CancellationToken.None
+                );
             }
             catch (Exception ex)
             {

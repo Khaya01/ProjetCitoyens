@@ -91,6 +91,7 @@ public class ContactFormVM
         ActivityImageFile = file;
 
         _messageStore.Clear(EditContext.Field(nameof(ActivityImageFile)));
+        
         EditContext.NotifyValidationStateChanged();
     }
     public void SetAdditionalDocuments(InputFileChangeEventArgs args)
@@ -125,6 +126,7 @@ public class ContactFormVM
         _messageStore.Clear(imageField);
         _messageStore.Clear(documentsField);
 
+        
         // Main image
 
         if (ActivityImageFile is null)
@@ -192,8 +194,21 @@ public class ContactFormVM
             }
         }
 
+        // Lieu : il faut avoir choisi un résultat dans la liste
+        var lieuField = EditContext.Field(nameof(ActivityLocation));
+        _messageStore.Clear(lieuField);
+
+        if (Latitude is null || Longitude is null)
+        {
+            _messageStore.Add(
+                lieuField,
+                "Veuillez rechercher l'adresse et sélectionner un résultat dans la liste.");
+            valid = false;
+        }
+
         EditContext.NotifyValidationStateChanged();
         return valid;
+
     }
 
 public async Task<bool> SubmitAsync()

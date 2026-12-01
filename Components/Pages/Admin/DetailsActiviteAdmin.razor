@@ -7,9 +7,9 @@
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.AspNetCore.Components.Authorization
+@using System.ComponentModel.DataAnnotations
 
 @inject IActiviteService ActiviteService
-@inject IListeAttenteService ListeAttente
 @inject NavigationManager Navigation
 
 @attribute [Authorize(Policy = Policies.PeutApprouver)]
@@ -181,25 +181,6 @@
                         </p>
                     }
                 </section>
-                @if (placesRestantes <= 0 && DateTime.Now < activite.DateHeure.AddHours(-24))
-                {
-                    <button type="button" class="btn" @onclick="() => afficherAttente = true">
-                        S'inscrire à la liste d'attente
-                    </button>
-
-                    @if (afficherAttente)
-                    {
-                        <EditForm Model="attente" OnValidSubmit="JoindreAttente">
-                            <DataAnnotationsValidator />
-                            <InputText @bind-Value="attente.Prenom" placeholder="Prénom" />
-                            <InputText @bind-Value="attente.Nom" placeholder="Nom" />
-                            <InputText @bind-Value="attente.Courriel" type="email" placeholder="Courriel" />
-                            <ValidationSummary />
-                            <button type="submit" class="btn">Confirmer</button>
-                        </EditForm>
-                    }
-                    @if (!string.IsNullOrEmpty(messageAttente)) { <p role="status">@messageAttente</p> }
-                }
             </aside>
         </div>
 
@@ -285,23 +266,23 @@
     private int nombreInscrits;
     private int placesRestantes;
 
-    private bool afficherAttente;
-    private string? messageAttente;
-    private AttenteForm attente = new();
+    //private bool afficherAttente;
+    //private string? messageAttente;
+    //private AttenteForm attente = new();
 
-    private class AttenteForm
-    {
-        [Required] public string Prenom { get; set; } = "";
-        [Required] public string Nom { get; set; } = "";
-        [Required, EmailAddress] public string Courriel { get; set; } = "";
-    }
+    //private class AttenteForm
+    //{
+    //    [Required] public string Prenom { get; set; } = "";
+    //    [Required] public string Nom { get; set; } = "";
+    //    [Required, EmailAddress] public string Courriel { get; set; } = "";
+    //}
 
-    private async Task JoindreAttente()
-    {
-        var (_, msg) = await ListeAttente.JoindreAsync(activite.Id, attente.Prenom, attente.Nom, attente.Courriel);
-        messageAttente = msg;
-        afficherAttente = false;
-    }
+    //private async Task JoindreAttente()
+    //{
+    //    var (_, msg) = await ListeAttente.JoindreAsync(activite.Id, attente.Prenom, attente.Nom, attente.Courriel);
+    //    messageAttente = msg;
+    //    afficherAttente = false;
+    //}
 
     private int Pourcentage =>
         activite is { CapaciteMax: > 0 }

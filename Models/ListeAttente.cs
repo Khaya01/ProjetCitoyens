@@ -1,3 +1,5 @@
+namespace ProjetCitoyens.Models;
+
 public partial class ListeAttente
 {
     public int Id { get; set; }
