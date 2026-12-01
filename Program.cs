@@ -275,4 +275,29 @@ static IResult FichierCsv(string nom, IEnumerable<string[]> lignes)
     return Results.File(bytes, "text/csv; charset=utf-8", nom);
 }
 
+app.MapGet("/admin/export/attente/{id:int}", async (int id, IListeAttenteService svc) =>
+{
+    var liste = await svc.ObtenirAsync(id);
+
+    var lignes = new List<string[]>
+    {
+        new[] { "Position", "Prénom", "Nom", "Courriel", "Inscrit le" }
+    };
+
+    for (var i = 0; i < liste.Count; i++)
+    {
+        var l = liste[i];
+        lignes.Add(new[]
+        {
+            (i + 1).ToString(),
+            l.Prenom,
+            l.Nom,
+            l.Courriel,
+            l.CreeLeUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+        });
+    }
+
+    return FichierCsv($"attente_activite_{id}.csv", lignes);
+}).RequireAuthorization(Policies.PeutApprouver);
+
 app.Run();

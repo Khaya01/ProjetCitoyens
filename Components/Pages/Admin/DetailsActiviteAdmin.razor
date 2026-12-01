@@ -8,9 +8,11 @@
 @using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.ComponentModel.DataAnnotations
+@using ProjetCitoyens.Services.Activities
 
 @inject IActiviteService ActiviteService
 @inject NavigationManager Navigation
+@inject IListeAttenteService ListeAttenteSvc
 
 @attribute [Authorize(Policy = Policies.PeutApprouver)]
 
@@ -243,6 +245,52 @@
             }
         </section>
 
+        @if (attente.Count > 0)
+{
+    <section id="section-attente"
+             class="liste-inscrits"
+             aria-labelledby="titre-attente">
+        <h2 id="titre-attente">Liste d'attente (@attente.Count)</h2>
+
+        <a class="bouton"
+           href="@($"/admin/export/attente/{Id}")"
+           download
+           data-enhanced-nav="false">
+            Exporter la liste d'attente en CSV
+        </a>
+
+        <div class="tableau-inscrits"
+             tabindex="0"
+             role="region"
+             aria-labelledby="titre-attente">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Position</th>
+                        <th scope="col">Prénom</th>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Courriel</th>
+                        <th scope="col">Inscrit le</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < attente.Count; i++)
+                    {
+                        var p = attente[i];
+                        <tr>
+                            <th scope="row">@(i + 1)</th>
+                            <td>@p.Prenom</td>
+                            <td>@p.Nom</td>
+                            <td><a href="@($"mailto:{p.Courriel}")">@p.Courriel</a></td>
+                            <td>@p.CreeLeUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
         <div class="retour-page">
             <a href="/admin">← Retour au tableau de bord</a>
         </div>
@@ -261,6 +309,7 @@
 
     private readonly List<LigneParticipant> participants = new();
 
+    private List<ListeAttente> attente = new();
     private Activite? activite;
     private bool chargement = true;
     private int nombreInscrits;
@@ -319,6 +368,7 @@
     {
         chargement = true;
         participants.Clear();
+        attente = new();
         nombreInscrits = 0;
         placesRestantes = 0;
 
@@ -328,6 +378,8 @@
 
             if (activite == null)
                 return;
+
+                attente = await ListeAttenteSvc.ObtenirAsync(Id);
 
             var statutConfirme = StatutInscription.Confirmee.ToString();
 

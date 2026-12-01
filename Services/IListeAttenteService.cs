@@ -10,6 +10,7 @@ namespace ProjetCitoyens.Services.Activities;
 public interface IListeAttenteService
 {
     Task<(bool Success, string Message)> JoindreAsync(int idActivite, string prenom, string nom, string courriel);
+    Task<List<ListeAttente>> ObtenirAsync(int idActivite);
     Task NotifierPlaceLibereeAsync(int idActivite);
 }
 
@@ -71,6 +72,12 @@ public class ListeAttenteService : IListeAttenteService
 
         return (true, "Vous êtes sur la liste d'attente. Vous recevrez un courriel si une place se libère.");
     }
+
+    public async Task<List<ListeAttente>> ObtenirAsync(int idActivite) =>
+    await _db.ListesAttente
+        .Where(l => l.IdActivite == idActivite)
+        .OrderBy(l => l.CreeLeUtc)
+        .ToListAsync();
 
     public async Task NotifierPlaceLibereeAsync(int idActivite)
     {

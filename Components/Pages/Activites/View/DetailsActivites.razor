@@ -113,24 +113,24 @@ else
     </section>
 }
 
-                        <div class="reservation-actions">
-    @if (ActivitePassee)
+<div class="reservation-actions">
+    @if (InscriptionFermee)
     {
-        <button type="button"
-                class="btn btn-solid btn-reserve-bottom"
-                disabled>
+        <button type="button" class="btn btn-solid btn-reserve-bottom" disabled>
             Inscription fermée
+        </button>
+    }
+    else if (placesRestantes <= 0)
+    {
+        <button type="button" class="btn btn-solid btn-reserve-bottom"
+                @onclick="() => afficherAttente = true">
+            S'inscrire à la liste d'attente
         </button>
     }
     else
     {
-        <a href="@($"/activites/{Id}/inscription")"
-           class="btn btn-solid btn-reserve-bottom">
-            <svg viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="1.8"
-                 aria-hidden="true">
+        <a href="@($"/activites/{Id}/inscription")" class="btn btn-solid btn-reserve-bottom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <rect x="3" y="5" width="18" height="16" rx="2" />
                 <path d="M8 3v4M16 3v4M3 10h18" />
             </svg>
@@ -173,24 +173,24 @@ else
                         </div>
                     </div>
                 </div>
-               <div class="reservation-actions">
-    @if (ActivitePassee)
+<div class="reservation-actions">
+    @if (InscriptionFermee)
     {
-        <button type="button"
-                class="btn btn-solid btn-reserve-bottom"
-                disabled>
+        <button type="button" class="btn btn-solid btn-reserve-bottom" disabled>
             Inscription fermée
+        </button>
+    }
+    else if (placesRestantes <= 0)
+    {
+        <button type="button" class="btn btn-solid btn-reserve-bottom"
+                @onclick="() => afficherAttente = true">
+            S'inscrire à la liste d'attente
         </button>
     }
     else
     {
-        <a href="@($"/activites/{Id}/inscription")"
-           class="btn btn-solid btn-reserve-bottom">
-            <svg viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="1.8"
-                 aria-hidden="true">
+        <a href="@($"/activites/{Id}/inscription")" class="btn btn-solid btn-reserve-bottom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <rect x="3" y="5" width="18" height="16" rx="2" />
                 <path d="M8 3v4M16 3v4M3 10h18" />
             </svg>
@@ -270,6 +270,10 @@ else
     private bool afficherAttente;
     private string? messageAttente;
     private AttenteForm attente = new();
+
+private bool InscriptionFermee =>
+    ActivitePassee
+    || (activite is not null && MaintenantQuebec >= activite.DateHeure.AddHours(-24));
 
     private class AttenteForm
     {
