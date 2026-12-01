@@ -15,8 +15,6 @@
 - Gestion du code source
 - Méthodologie de travail
 - Assurance qualité
-- Aperçu de l'application
-- Journal d'utilisation de l'intelligence artificielle
 - Perspectives d'amélioration
 - Remerciements
 
