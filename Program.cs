@@ -60,6 +60,7 @@ builder.Services.AddScoped<ContactFormVM>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ActivityReminderService>();
 builder.Services.AddScoped<IActivityApprovalService, ActivityApprovalService>();
+builder.Services.AddScoped<IListeAttenteService, ListeAttenteService>();
 
 builder.Services.AddHostedService<ActivityReminderWorker>();
 builder.Services.AddDbContext<AppDbContext>(options =>

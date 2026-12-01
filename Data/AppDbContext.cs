@@ -32,6 +32,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Utilisateur> Utilisateurs { get; set; }
 
+    public DbSet<ListeAttente> ListesAttente => Set<ListeAttente>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder

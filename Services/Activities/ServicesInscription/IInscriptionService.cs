@@ -9,4 +9,5 @@ public interface IInscriptionService
         CancellationToken cancellationToken = default);
 
     Task<bool> VerifyInscription(string token);
+    await _listeAttente.NotifierPlaceLibereeAsync(idActivite);
 }
