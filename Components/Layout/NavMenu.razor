@@ -30,7 +30,9 @@
                             <div class="admin-dropdown">
                                 <strong>Administration</strong>
                                 <NavLink href="/admin">Dashboard</NavLink>
-                                <NavLink href="/admin/creer-activite">Créer une activité</NavLink>
+                                <AuthorizeView Roles="Gestionnaire,SuperAdmin" Context="gestion">
+                                    <NavLink href="/admin/creer-activite">Créer une activité</NavLink>
+                                </AuthorizeView>
                                 <NavLink href="/activites"> Voir toutes les activités</NavLink>
                                 <a href="/admin/logout" data-enhanced-nav="false">Déconnexion</a>
                             </div>
