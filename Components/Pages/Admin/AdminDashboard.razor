@@ -28,7 +28,15 @@
     </Authorized>
 </AuthorizeView>
 
-<AuthorizeView Roles="Moderateur,Gestionnaire,SuperAdmin">
+<AuthorizeView Roles="Gestionnaire,SuperAdmin">
+    <Authorized>
+        <a class="btn" href="/admin/export/activites" download data-enhanced-nav="false">
+            Exporter en CSV
+        </a>
+    </Authorized>
+</AuthorizeView>
+
+<AuthorizeView Roles="SuperAdmin">
     <Authorized>
         <a class="btn" href="/admin/demandes">
             Activités en attente

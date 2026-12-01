@@ -153,40 +153,13 @@
             </div>
 
             <div class="champ">
-                <label for="activityLocation" class="etiquette">
-                    Lieu de l’activité <span class="requis">*</span>
-                </label>
-
-                <div class="champ-icone">
-                    <svg class="icone-lieu" width="18" height="18" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" stroke-width="1.8"
-                         stroke-linecap="round" stroke-linejoin="round"
-                         aria-hidden="true" focusable="false">
-                        <path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z" />
-                        <circle cx="12" cy="10" r="2.5" />
-                    </svg>
-
-                    <InputText id="activityLocation"
-                               @bind-Value="VM.ActivityLocation"
-                               maxlength="250" />
-                </div>
-
-                <p class="aide">Indiquez l’adresse complète ou le nom du lieu.</p>
+                <SelecteurAdresse
+                    Adresse="@VM.ActivityLocation"
+                    Latitude="@((decimal?)VM.Latitude)"
+                    Longitude="@((decimal?)VM.Longitude)"
+                    OnChoisi="LieuChoisi"
+                    OnSelectionInvalidee="SelectionInvalidee" />
                 <ValidationMessage For="@(() => VM.ActivityLocation)" />
-
-                @if (VM.Latitude.HasValue && VM.Longitude.HasValue)
-                {
-                    <div class="lieu-choisi">
-                        <span aria-hidden="true">✓</span>
-                        Emplacement sélectionné :
-                        <strong>@VM.ActivityLocation</strong>
-                    </div>
-
-                    <div id="activity-location-map"
-                         class="location-map"
-                         aria-label="Carte du lieu sélectionné">
-                    </div>
-                }
             </div>
 
             <div class="champ">
@@ -328,4 +301,18 @@
     {
         VM.SetAdditionalDocuments(args);
     }
+
+    private void LieuChoisi(GeoResultat r)
+    {
+        VM.ActivityLocation = r.NomAffiche;
+        VM.Latitude = r.Latitude;   
+        VM.Longitude = r.Longitude;
+    }
+
+    private void SelectionInvalidee()
+    {
+        VM.Latitude = null;
+        VM.Longitude = null;
+    }
+
 }

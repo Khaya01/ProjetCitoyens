@@ -43,6 +43,9 @@ builder.Services.AddAuthorization(options =>
 
     options.AddPolicy(Policies.PeutSupprimer, p =>
         p.RequireRole(Roles.SuperAdmin));
+
+    options.AddPolicy(Policies.PeutValiderPropositions, p =>
+        p.RequireRole(Roles.SuperAdmin));   
 });
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IEmailSendingService, EmailSendingService>();
@@ -79,7 +82,7 @@ builder.Services.AddScoped<SQLService>();
 builder.Services.AddHttpClient<IGeocodingService, NominatimGeocodingService>(c =>
 {
     c.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
-    c.DefaultRequestHeaders.UserAgent.ParseAdd("ProjetCitoyensTR/1.0 (ton.courriel@cegeptr.qc.ca)");
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("ProjetCitoyensTR/1.0 (Rokhaya.Diagne.01@edu.cegeptr.qc.ca)");
 });
 
 var app = builder.Build();
