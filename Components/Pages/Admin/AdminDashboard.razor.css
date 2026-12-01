@@ -24,6 +24,12 @@ h1 {
     color: #0B2341;
 }
 
+.export-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
 /* Boutons */
 .btn {
     display: inline-flex;

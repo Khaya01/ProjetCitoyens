@@ -20,7 +20,7 @@
         <h1>Tableau de bord Admin</h1>
         <p class="sous">Gérez les activités, consultez les inscriptions et suivez les places disponibles.</p>
     </div>
-    <AuthorizeView Roles="Gestionnaire,SuperAdmin">
+<AuthorizeView Roles="Gestionnaire,SuperAdmin">
     <Authorized>
         <a class="btn" href="/admin/creer-activite">
             + Créer une activité
@@ -138,6 +138,16 @@ else
                 </tbody>
             </table>
         </div>
+
+        <AuthorizeView Roles="Gestionnaire,SuperAdmin">
+            <Authorized>
+                <a class="btn secondaire" href="/admin/export/activites"
+                download data-enhanced-nav="false">
+                    Exporter en CSV
+                </a>
+            </Authorized>
+        </AuthorizeView>
+
     </section>
 }
 
