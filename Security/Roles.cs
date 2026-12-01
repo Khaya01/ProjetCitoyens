@@ -14,4 +14,5 @@ public static class Policies
     public const string PeutApprouver = "PeutApprouver";
     public const string PeutGererActivites = "PeutGererActivites";
     public const string PeutSupprimer = "PeutSupprimer";
+    public const string PeutValiderPropositions = "PeutValiderPropositions";
 }
