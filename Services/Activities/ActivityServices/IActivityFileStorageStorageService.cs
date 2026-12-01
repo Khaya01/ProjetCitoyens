@@ -14,14 +14,4 @@ public interface IActivityFileStorageService
     Task DeleteRequestFilesAsync(
     int requestId,
     CancellationToken cancellationToken = default);
-
-    Task<List<DocumentActivite>> SaveActivityFilesAsync(
-    int activityId,
-    IBrowserFile mainImage,
-    IReadOnlyList<IBrowserFile> additionalDocuments,
-    CancellationToken cancellationToken = default);
-
-Task DeleteActivityFilesAsync(
-    int activityId,
-    CancellationToken cancellationToken = default);
 }
