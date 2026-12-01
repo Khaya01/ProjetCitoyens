@@ -5,43 +5,70 @@
 @inject IGeocodingService Geocoding
 
 <div class="selecteur-adresse">
-    <label for="recherche-adresse">Adresse du lieu</label>
+    <label for="recherche-adresse" class="adresse-titre">
+        Lieu de l’activité
+    </label>
+
+    <p id="aide-recherche" class="aide">
+        Écrivez l'adresse ou le nom du lieu, puis choisissez le bon résultat dans la liste.
+    </p>
 
     <div class="recherche-ligne">
         @* form="hors-formulaire" detaches this input from the parent <EditForm>,
            so pressing Enter searches instead of submitting the whole activity form. *@
         <input id="recherche-adresse"
-            form="hors-formulaire"
-            type="search"
-            class="form-control"
-            autocomplete="off"
-            placeholder="Ex. : 1425 Place de l'Hôtel-de-Ville"
-            @bind="_terme"
-            @bind:event="oninput"
-            @bind:after="AdresseModifiee"
-            @onkeydown="OnKeyDown"
-            aria-describedby="aide-recherche" />
-        <button type="button" class="btn" @onclick="RechercherAsync" disabled="@_enCours">
+               form="hors-formulaire"
+               type="search"
+               class="form-control adresse-champ"
+               autocomplete="off"
+               placeholder="Ex. : 1425 Place de l'Hôtel-de-Ville"
+               @bind="_terme"
+               @bind:event="oninput"
+               @bind:after="AdresseModifiee"
+               @onkeydown="OnKeyDown"
+               aria-describedby="aide-recherche" />
+
+        <button type="button"
+                class="btn adresse-rechercher"
+                @onclick="RechercherAsync"
+                disabled="@_enCours">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6"></circle>
+                <path d="m16 16 4 4"></path>
+            </svg>
             @(_enCours ? "Recherche..." : "Rechercher")
         </button>
     </div>
-    <p id="aide-recherche" class="aide">
-        Écrivez l'adresse ou le nom du lieu, puis choisissez le bon résultat dans la liste.
-    </p>
 
     <div role="status" aria-live="polite">
-        @if (!string.IsNullOrEmpty(_erreur)) { <p class="text-danger">@_erreur</p> }
+        @if (!string.IsNullOrEmpty(_erreur))
+        {
+            <p class="text-danger adresse-erreur">@_erreur</p>
+        }
     </div>
 
     @if (_resultats.Count > 0)
     {
+        <p class="adresse-resultats-titre">Résultats de recherche</p>
+
         <ul class="resultats-adresse">
             @foreach (var r in _resultats)
             {
                 var choix = r;
                 <li>
-                    <button type="button" @onclick="() => ChoisirAsync(choix)">
-                        @r.NomAffiche
+                    <button type="button"
+                            class="adresse-resultat"
+                            @onclick="() => ChoisirAsync(choix)">
+                        <svg class="adresse-resultat-icone"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                            <circle cx="12" cy="10" r="2.5"></circle>
+                        </svg>
+
+                        <span class="adresse-resultat-texte">@r.NomAffiche</span>
+                        <span class="adresse-choisir">Choisir <span aria-hidden="true">›</span></span>
                     </button>
                 </li>
             }
@@ -50,7 +77,9 @@
 
     @if (Latitude is decimal lat && Longitude is decimal lon)
     {
-        <CarteLeaflet Latitude="(double)lat" Longitude="(double)lon" Libelle="@Adresse" />
+        <div class="adresse-carte">
+            <CarteLeaflet Latitude="(double)lat" Longitude="(double)lon" Libelle="@Adresse" />
+        </div>
     }
 </div>
 

@@ -448,6 +448,114 @@
     opacity: 1;
 }
 
+.attente-carte {
+    --attente-vert: #1E492D;
+    margin-top: 1.25rem;
+    padding: clamp(1rem, 4vw, 1.6rem);
+    border: 1px solid #d7e2e6;
+    border-radius: 20px;
+    background: #fff;
+    color: #122c43;
+}
+
+.attente-badge {
+    display: inline-flex;
+    padding: .35rem .75rem;
+    border-radius: 999px;
+    background: #fff0d9;
+    color: #79430c;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.attente-carte h2 {
+    margin: .75rem 0 .4rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.attente-description {
+    margin: 0 0 1rem;
+    color: #455a69;
+    line-height: 1.5;
+}
+
+.attente-formulaire {
+    padding-top: 1rem;
+    border-top: 1px solid #e2e9ec;
+}
+
+.attente-champs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .9rem;
+    margin-bottom: 1rem;
+}
+
+.attente-champ-large {
+    grid-column: 1 / -1;
+}
+
+.attente-champ label {
+    display: block;
+    margin-bottom: .35rem;
+    font-weight: 600;
+}
+
+.attente-champ ::deep input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: .7rem .8rem;
+    border: 1px solid #a5b8c3;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.attente-champ ::deep input.invalid {
+    border-color: #b42318;
+}
+
+.attente-bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    width: 100%;
+    padding: .8rem 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--attente-vert);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+}
+
+.attente-bouton:hover {
+    background: #153822;
+}
+
+.attente-bouton:focus-visible,
+.attente-champ ::deep input:focus-visible {
+    outline: 2px solid var(--attente-vert);
+    outline-offset: 2px;
+}
+
+.attente-message {
+    margin-top: 1rem;
+}
+
+@media (max-width: 540px) {
+    .attente-champs {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 /* ===== MOBILE ===== */
 @media (max-width: 780px) {
     .apercu-grille {

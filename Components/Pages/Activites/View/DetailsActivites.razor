@@ -217,36 +217,62 @@ else
                     </div>
                 }
 
-                @if (AttenteOuverte)
-                {
-                    <button type="button" class="btn" @onclick="() => afficherAttente = true">
-                        S'inscrire à la liste d'attente
-                    </button>
+                @if (AttenteOuverte && afficherAttente)
+{
+    <section class="attente-carte" aria-labelledby="attente-titre">
+        <span class="attente-badge">Activité complète</span>
 
-                    @if (afficherAttente)
-                    {
-                        <EditForm Model="attente" OnValidSubmit="JoindreAttente">
-                            <DataAnnotationsValidator />
+        <h2 id="attente-titre">Liste d’attente</h2>
 
-                            <label for="att-prenom">Prénom</label>
-                            <InputText id="att-prenom" @bind-Value="attente.Prenom" autocomplete="given-name" />
+        <p class="attente-description">
+            Inscrivez-vous pour avoir la possibilité d’obtenir une place si l’une se libère.
+        </p>
 
-                            <label for="att-nom">Nom</label>
-                            <InputText id="att-nom" @bind-Value="attente.Nom" autocomplete="family-name" />
+        <div class="attente-formulaire">
+            <EditForm Model="attente" OnValidSubmit="JoindreAttente">
+                <DataAnnotationsValidator />
 
-                            <label for="att-courriel">Courriel</label>
-                            <InputText id="att-courriel" @bind-Value="attente.Courriel" type="email" autocomplete="email" />
+                <div class="attente-champs">
+                    <div class="attente-champ">
+                        <label for="att-prenom">Prénom</label>
+                        <InputText id="att-prenom"
+                                   @bind-Value="attente.Prenom"
+                                   autocomplete="given-name" />
+                    </div>
 
-                            <ValidationSummary />
-                            <button type="submit" class="btn">Confirmer</button>
-                        </EditForm>
-                    }
+                    <div class="attente-champ">
+                        <label for="att-nom">Nom</label>
+                        <InputText id="att-nom"
+                                   @bind-Value="attente.Nom"
+                                   autocomplete="family-name" />
+                    </div>
 
-                    @if (!string.IsNullOrEmpty(messageAttente))
-                    {
-                        <div class="alert @(attenteSucces ? "alert-success" : "alert-danger")">@messageAttente</div>
-                    }
-                }
+                    <div class="attente-champ attente-champ-large">
+                        <label for="att-courriel">Courriel</label>
+                        <InputText id="att-courriel"
+                                   @bind-Value="attente.Courriel"
+                                   type="email"
+                                   autocomplete="email" />
+                    </div>
+                </div>
+
+                <ValidationSummary />
+
+                <button type="submit" class="attente-bouton">
+                    Confirmer mon inscription
+                </button>
+            </EditForm>
+        </div>
+    </section>
+}
+
+@if (AttenteOuverte && !string.IsNullOrEmpty(messageAttente))
+{
+    <div class="attente-message alert @(attenteSucces ? "alert-success" : "alert-danger")"
+         role="status">
+        @messageAttente
+    </div>
+}
 
             </div>
 
