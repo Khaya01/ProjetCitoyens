@@ -25,14 +25,13 @@ builder.Services
     .AddCookie(options =>
     {
         options.LoginPath = "/admin/login";
-        options.AccessDeniedPath = "/admin/acces-refuse";
+        options.AccessDeniedPath = "/admin/acces-refuse";;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
         options.Cookie.HttpOnly = true;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.Cookie.SameSite = SameSiteMode.Lax;
     });
-
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(Policies.PeutApprouver, p =>
@@ -45,7 +44,7 @@ builder.Services.AddAuthorization(options =>
         p.RequireRole(Roles.SuperAdmin));
 
     options.AddPolicy(Policies.PeutValiderPropositions, p =>
-        p.RequireRole(Roles.SuperAdmin));   
+        p.RequireRole(Roles.SuperAdmin));
 });
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IEmailSendingService, EmailSendingService>();
@@ -56,12 +55,11 @@ builder.Services.AddScoped<IActivityRequestVerificationTokenService, ActivityReq
 
 builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
 builder.Services.AddScoped<IActivityRequestService, ActivityRequestService>();
-builder.Services.AddScoped<ContactFormVM>();
+builder.Services.AddScoped<ActivityCreationFormVM>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ActivityReminderService>();
 builder.Services.AddScoped<IActivityApprovalService, ActivityApprovalService>();
 builder.Services.AddScoped<IListeAttenteService, ListeAttenteService>();
-
 builder.Services.AddHostedService<ActivityReminderWorker>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
@@ -83,13 +81,15 @@ builder.Services.AddScoped<SQLService>();
 builder.Services.AddHttpClient<IGeocodingService, NominatimGeocodingService>(c =>
 {
     c.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
-    c.DefaultRequestHeaders.UserAgent.ParseAdd("ProjetCitoyensTR/1.0 (Rokhaya.Diagne.01@edu.cegeptr.qc.ca)");
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("ProjetCitoyensTR/1.0 (ton.courriel@cegeptr.qc.ca)");
 });
 
 var app = builder.Build();
+
 var opts = app.Services
     .GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Authorization.AuthorizationOptions>>()
     .Value;
+
 Console.WriteLine("### NOUVEAU Program.cs | PeutApprouver = " +
     (opts.GetPolicy(Policies.PeutApprouver) is null ? "MANQUANTE" : "OK"));
 
@@ -222,6 +222,8 @@ app.MapGet("/admin/export/inscrits/{id:int}", async (int id, IActiviteService sv
 }).RequireAuthorization(Policies.PeutApprouver);
 
 
+
+
 // ===============================
 // RAZOR COMPONENTS
 // ===============================
@@ -252,29 +254,6 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-static string Csv(string? valeur)
-{
-    valeur ??= "";
-    // Protège contre les formules Excel (=, +, -, @)
-    if (valeur.Length > 0 && "=+-@".Contains(valeur[0]))
-        valeur = "'" + valeur;
-    return "\"" + valeur.Replace("\"", "\"\"") + "\"";
-}
-
-static IResult FichierCsv(string nom, IEnumerable<string[]> lignes)
-{
-    var sb = new StringBuilder();
-    foreach (var l in lignes)
-        sb.AppendLine(string.Join(";", l.Select(Csv)));
-
-    // BOM UTF-8 pour que Excel affiche bien les accents
-    var bytes = new UTF8Encoding(true).GetPreamble()
-        .Concat(Encoding.UTF8.GetBytes(sb.ToString()))
-        .ToArray();
-
-    return Results.File(bytes, "text/csv; charset=utf-8", nom);
-}
-
 app.MapGet("/admin/export/attente/{id:int}", async (int id, IListeAttenteService svc) =>
 {
     var liste = await svc.ObtenirAsync(id);
@@ -299,5 +278,30 @@ app.MapGet("/admin/export/attente/{id:int}", async (int id, IListeAttenteService
 
     return FichierCsv($"attente_activite_{id}.csv", lignes);
 }).RequireAuthorization(Policies.PeutApprouver);
+static string Csv(string? valeur)
+{
+    valeur ??= "";
+
+    // Protège contre les formules Excel (=, +, -, @)
+    if (valeur.Length > 0 && "=+-@".Contains(valeur[0]))
+        valeur = "'" + valeur;
+
+    return "\"" + valeur.Replace("\"", "\"\"") + "\"";
+}
+
+static IResult FichierCsv(string nom, IEnumerable<string[]> lignes)
+{
+    var sb = new StringBuilder();
+
+    foreach (var l in lignes)
+        sb.AppendLine(string.Join(";", l.Select(Csv)));
+
+    // BOM UTF-8 pour que Excel affiche bien les accents
+    var bytes = new UTF8Encoding(true).GetPreamble()
+        .Concat(Encoding.UTF8.GetBytes(sb.ToString()))
+        .ToArray();
+
+    return Results.File(bytes, "text/csv; charset=utf-8", nom);
+}
 
 app.Run();
