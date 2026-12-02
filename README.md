@@ -15,10 +15,10 @@
 - Gestion du code source
 - Méthodologie de travail
 - Assurance qualité
-- Aperçu de l'application
-- Journal d'utilisation de l'intelligence artificielle
 - Perspectives d'amélioration
 - Remerciements
+
+
 
 ---
 
@@ -80,7 +80,7 @@ activités, les inscriptions et les demandes citoyennes.
 
 | Membre | Contribution principale |
 | --- | --- |
-| Nikita Silue | Développement Web, UX/UI, interfaces citoyennes et administratives |
+| Nikita Silue | Développeuse frontend UX/UI|
 | Rokhaya Diagne | Dévellopeuse backend  |
 | Malek Ezzedinni | Developpeur backend |
 | Méallan Millot |  Developpeur backend |
@@ -605,173 +605,8 @@ Conformément au cadre pédagogique :
 
 
 
-## 14. Journal d'utilisation de l'intelligence artificielle
 
-### 14.1 Introduction
-
-Dans le cadre du projet Citoyens, l'intelligence
-artificielle générative a été utilisée comme outil
-d'assistance au développement logiciel.
-
-Son utilisation avait principalement pour objectifs :
-
-- Faciliter la compréhension de certaines notions.
-- Résoudre des problèmes techniques.
-- Améliorer les interfaces utilisateur.
-- Optimiser les fonctionnalités existantes.
-- Faciliter la gestion du code source.
-- Identifier des pistes de correction.
-
-**Outil utilisé :** ChatGPT — OpenAI.
-
-L'intelligence artificielle constitue un outil
-complémentaire au travail des développeurs et
-ne remplace pas la compréhension du code.
-
----
-
-###N UTILISATION DE L'IA PAR NIKITA
-### Exemple 1 — Amélioration des interfaces utilisateur
-
-**Date :** 10 novembre 2026
-
-**Contexte :**
-
-Amélioration de la présentation des interfaces
-citoyennes afin de respecter l'identité visuelle
-de la Ville de Trois-Rivières.
-
-**Prompt initial (reformulé) :**
-
-> Comment améliorer la présentation des cartes
-> d'activités, le positionnement du logo et les
-> boutons tout en respectant le design existant ?
-
-**Résultat fourni par l'IA :**
-
-Proposition de modifications CSS et Razor permettant
-d'améliorer l'alignement, les espacements, les couleurs
-et la présentation des composants.
-
-**Validation humaine :**
-
-Les propositions ont été adaptées à la structure
-des composants existants et aux besoins visuels
-du projet. La vérification porte sur le rendu
-des interfaces dans le navigateur et leur cohérence
-avec l'identité graphique municipale.
-
----
-
-### Exemple 2 — Page de détails d'une activité
-
-**Date :** 24 novembre 2026
-
-**Contexte :**
-
-La page de détails devait être adaptée à plusieurs
-types d'activités sans afficher des informations
-inutiles ou non renseignées.
-
-**Prompt initial (reformulé) :**
-
-> Modifier la page de détails afin qu'elle puisse
-> être utilisée pour toutes les activités, masquer
-> les champs facultatifs lorsqu'ils sont vides et
-> améliorer la présentation des informations.
-
-**Résultat fourni par l'IA :**
-
-Proposition de conditions d'affichage dans le code
-Razor et d'une réorganisation des informations
-présentées aux citoyens.
-
-**Validation humaine :**
-
-La structure proposée a été adaptée aux propriétés
-du modèle Activite. La validation consiste à
-vérifier le rendu avec plusieurs types d'activités
-et différentes informations facultatives.
-
----
-
-### Exemple 3 — Pagination du tableau de bord
-
-**Date :** 24 novembre 2026
-
-**Contexte :**
-
-Le tableau de bord administratif devait faciliter
-la consultation d'un nombre important d'activités.
-
-**Prompt initial (reformulé) :**
-
-> Ajouter une pagination au tableau de bord afin
-> d'afficher 10 activités par page avec des boutons
-> de navigation et le numéro de la page actuelle.
-
-**Résultat fourni par l'IA :**
-
-Proposition d'une logique de pagination en C#
-utilisant les méthodes Skip() et Take() ainsi que
-le calcul du nombre total de pages.
-
-**Validation humaine :**
-
-La logique a été adaptée à la collection d'activités
-du tableau de bord.
-
-Les points de contrôle sont :
-
-- Le maximum de 10 activités par page.
-- Le calcul correct du nombre total de pages.
-- Les limites de navigation.
-- La présentation des boutons.
-- La compatibilité avec les filtres administratifs.
-
-
-### 14.2 Synthèse de l'utilisation de l'IA
-
-| Domaine | Utilisation |
-| --- | --- |
-| UX/UI | Amélioration des interfaces et du CSS |
-| Blazor | Assistance sur le code Razor et C# |
-| Logique d'affaires | Gestion des statuts et des activités |
-| Administration | Pagination, recherche et filtres |
-| Débogage | Diagnostic des erreurs SMTP |
-| Base de données | Compréhension des opérations SQL |
-| Git | Résolution des conflits et gestion des branches |
-| Documentation | Assistance à la rédaction technique |
-
-### 14.3 Responsabilité et validation humaine
-
-L'utilisation de l'intelligence artificielle
-s'inscrit dans une démarche de transparence
-et de responsabilité.
-
-Les propositions de code doivent être :
-
-- Lues et comprises avant leur intégration.
-- Adaptées à l'architecture existante.
-- Vérifiées selon les règles d'affaires.
-- Testées dans l'environnement de développement.
-- Vérifiées au niveau de la compilation.
-- Évaluées selon les besoins des utilisateurs.
-
-Les développeurs demeurent responsables du code
-source final, de son fonctionnement, de sa qualité
-et de sa maintenabilité.
-
-Les exemples présentés documentent principalement
-les interventions de Nikita Silue sur le projet.
-
-Les autres membres de l'équipe peuvent compléter
-ce journal avec leurs propres exemples d'utilisation
-de l'intelligence artificielle.
-
----
-
-## 15. Perspectives d'amélioration
+## 13. Perspectives d'amélioration
 
 Dans le cadre d'une évolution future de l'application,
 plusieurs améliorations peuvent être envisagées.
@@ -814,7 +649,7 @@ grâce à des notifications concernant :
 
 ---
 
-## 16. Conclusion
+## 14. Conclusion
 
 Le projet Citoyens représente une expérience
 d'intégration des connaissances acquises durant
@@ -836,7 +671,7 @@ et de collaborer autour d'une problématique réelle.
 
 ---
 
-## 17. Remerciements
+## 15. Remerciements
 
 Nous remercions la Ville de Trois-Rivières ainsi
 que le Cégep de Trois-Rivières pour leur
