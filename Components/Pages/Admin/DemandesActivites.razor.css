@@ -272,4 +272,123 @@ tbody .cellule-decision {
     .carte-demandes {
         padding: 4px 14px 10px;
     }
+
+        .bloc-raison {
+        flex-wrap: wrap;
+    }
+
+    .champ-raison {
+        flex-basis: 100%;
+        max-width: none;
+    }
+}
+
+/* ---------- Pastille « Refus en cours » ---------- */
+.pastille-attente {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: #FFF1DD;
+    color: #8A4B00;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- Ligne de la demande en cours de refus ---------- */
+.ligne-refus-ouverte {
+    background: #FCF4F7;
+}
+
+/* Un peu d'air à gauche et à droite du fond rosé */
+.ligne-refus-ouverte > :first-child {
+    padding-left: 16px;
+}
+
+.ligne-refus-ouverte > :last-child {
+    padding-right: 16px;
+}
+
+/* Ligne du champ « Raison du refus » : collée à la ligne du dessus */
+tbody tr.ligne-raison {
+    border-top: 0;
+}
+
+tbody .ligne-raison td {
+    padding: 0 16px 18px;
+}
+
+.bloc-raison {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+}
+
+.champ-raison {
+    flex: 1;
+    max-width: 560px;
+}
+
+.champ-raison label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy, #0B2341);
+}
+
+.champ-raison input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #C7CBC4;
+    border-radius: 2px;
+    background: #fff;
+    font: 400 13px 'Poppins', sans-serif;
+    color: #1D2433;
+}
+
+.champ-raison input:focus {
+    outline: 2px solid var(--blue, #0076D5);
+    outline-offset: 1px;
+    border-color: var(--blue, #0076D5);
+}
+
+/* Boutons « Confirmer le refus » et « Annuler » */
+.btn-confirmer-refus {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 18px;
+    border: 1.5px solid #B3003B;
+    border-radius: 2px;
+    background: #B3003B;
+    color: #fff;
+    font: 600 13px 'Poppins', sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.btn-confirmer-refus:hover {
+    background: #8F002F;
+    border-color: #8F002F;
+}
+
+.btn-lien {
+    height: 40px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--navy, #0B2341);
+    font: 600 13px 'Poppins', sans-serif;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.btn-confirmer-refus:focus-visible,
+.btn-lien:focus-visible {
+    outline: 2px solid var(--blue, #0076D5);
+    outline-offset: 3px;
 }

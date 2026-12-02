@@ -142,72 +142,90 @@
             </div>
         </fieldset>
 
-        <fieldset class="carte visuel">
-            <legend>
-                <span class="numero" aria-hidden="true">03</span>
-                Visuel de l’activité
-            </legend>
+<fieldset class="carte visuel visuel-televersement">
+    <legend>
+        <span class="numero" aria-hidden="true">03</span>
+        Visuel de l’activité
+    </legend>
 
-            <div class="grille-2">
-                <div class="champ">
-                    <label for="activityImage" class="etiquette">
-                        Image principale <span class="requis">*</span>
-                    </label>
-                    <div class="zone-fichier">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="1.7"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             aria-hidden="true" focusable="false">
-                            <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
-                        </svg>
-                        <div class="zone-fichier-contenu">
-                            <InputFile id="activityImage"
-                                       OnChange="HandleMainImageSelected"
-                                       accept=".jpg,.jpeg,.png,.webp" />
-                            <p class="aide">Formats acceptés : JPG, JPEG, PNG et WEBP. Maximum 5 Mo.</p>
-                            @if (formulaire.ActivityImageFile is not null)
-                            {
-                                <p class="aide fichier-choisi">
-                                    Image sélectionnée : @formulaire.ActivityImageFile.Name
-                                </p>
-                            }
-                        </div>
-                    </div>
-                    <ValidationMessage For="@(() => formulaire.ActivityImageFile)" />
-                </div>
+    <div class="visuel-grille">
+        <div class="visuel-champ">
+            <label for="activityImage" class="visuel-etiquette">
+                Image principale <span class="visuel-requis">*</span>
+            </label>
 
-                <div class="champ">
-                    <label for="additionalDocuments" class="etiquette">
-                        Documents supplémentaires
-                    </label>
-                    <div class="zone-fichier">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="1.7"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             aria-hidden="true" focusable="false">
-                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5" />
-                        </svg>
-                        <div class="zone-fichier-contenu">
-                            <InputFile id="additionalDocuments"
-                                       OnChange="HandleAdditionalDocumentsSelected"
-                                       accept=".pdf,.jpg,.jpeg,.png,.docx"
-                                       multiple />
-                            <p class="aide">Cartes, PDF, formulaires ou images. Maximum 5 fichiers, 10 Mo par fichier.</p>
-                            @if (formulaire.AdditionalDocuments.Count > 0)
-                            {
-                                <ul class="liste-fichiers">
-                                    @foreach (var file in formulaire.AdditionalDocuments)
-                                    {
-                                        <li>@file.Name</li>
-                                    }
-                                </ul>
-                            }
-                        </div>
-                    </div>
-                    <ValidationMessage For="@(() => formulaire.AdditionalDocuments)" />
+            <div class="visuel-zone">
+                <svg class="visuel-icone" width="28" height="28"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true" focusable="false">
+                    <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+                </svg>
+
+                <div class="visuel-contenu">
+                    <InputFile id="activityImage"
+                               class="visuel-input"
+                               OnChange="HandleMainImageSelected"
+                               accept=".jpg,.jpeg,.png,.webp"
+                               aria-describedby="activityImage-aide" />
+
+                    <p id="activityImage-aide" class="visuel-aide">
+                        Formats acceptés : JPG, JPEG, PNG et WEBP. Maximum 5 Mo.
+                    </p>
+
+                    @if (formulaire.ActivityImageFile is not null)
+                    {
+                        <p class="visuel-fichier-choisi">
+                            Image sélectionnée : @formulaire.ActivityImageFile.Name
+                        </p>
+                    }
                 </div>
             </div>
-        </fieldset>
+
+            <ValidationMessage For="@(() => formulaire.ActivityImageFile)" />
+        </div>
+
+        <div class="visuel-champ">
+            <label for="additionalDocuments" class="visuel-etiquette">
+                Documents supplémentaires
+            </label>
+
+            <div class="visuel-zone">
+                <svg class="visuel-icone" width="28" height="28"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true" focusable="false">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5" />
+                </svg>
+
+                <div class="visuel-contenu">
+                    <InputFile id="additionalDocuments"
+                               class="visuel-input"
+                               OnChange="HandleAdditionalDocumentsSelected"
+                               accept=".pdf,.jpg,.jpeg,.png,.docx"
+                               aria-describedby="additionalDocuments-aide"
+                               multiple />
+
+                    <p id="additionalDocuments-aide" class="visuel-aide">
+                        Cartes, PDF, formulaires ou images. Maximum 5 fichiers, 10 Mo par fichier.
+                    </p>
+
+                    @if (formulaire.AdditionalDocuments.Count > 0)
+                    {
+                        <ul class="visuel-liste-fichiers">
+                            @foreach (var file in formulaire.AdditionalDocuments)
+                            {
+                                <li>@file.Name</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+
+            <ValidationMessage For="@(() => formulaire.AdditionalDocuments)" />
+        </div>
+    </div>
+</fieldset>
 
         @if (!string.IsNullOrWhiteSpace(formulaire.StatusMessage))
         {

@@ -1,22 +1,26 @@
 @page "/admin/modifier-activite/{Id:int}"
-
 @rendermode InteractiveServer
 
+@using System.IO
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Hosting
+@using Microsoft.Extensions.Logging
 @using ProjetCitoyens.Models
+@using ProjetCitoyens.Security
 @using ProjetCitoyens.Services
+
+@attribute [Authorize(Policy = Policies.PeutGererActivites)]
 
 @inject IActiviteService ActiviteService
 @inject NavigationManager Navigation
-
-@using ProjetCitoyens.Security
-@attribute [Authorize(Policy = Policies.PeutGererActivites)]
+@inject IWebHostEnvironment Environnement
+@inject ILoggerFactory LoggerFactory
 
 <PageTitle>Modifier une activité – v3r.net</PageTitle>
 
 <div class="page-modification">
-
-    <nav class="fil" aria-label="Fil d'Ariane">
+    <nav class="fil" aria-label="Fil d’Ariane">
         <a href="/admin">Dashboard</a>
         <span aria-hidden="true">&nbsp;&nbsp;</span>
         <span aria-current="page">Modifier une activité</span>
@@ -25,14 +29,13 @@
     <div class="entete">
         <h1>Modifier une activité</h1>
 
-        @if (activite != null)
+        @if (activite is not null)
         {
             <p class="sous">@activite.Titre</p>
         }
     </div>
 
-
-    @if (activite == null)
+    @if (activite is null)
     {
         @if (string.IsNullOrEmpty(message))
         {
@@ -41,159 +44,176 @@
     }
     else
     {
+        var maintenantAuQuebec = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
+            DateTimeOffset.UtcNow, "America/Toronto").DateTime;
 
-         
-            var maintenantAuQuebec = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
-                DateTimeOffset.UtcNow, "America/Toronto").DateTime;
+        var placesRestantes = ActiviteService.CalculerPlacesRestantes(activite);
 
-            var placesRestantes = ActiviteService.CalculerPlacesRestantes(activite);
+        var statutTexte = activite.DateHeure <= maintenantAuQuebec
+            ? "Passée"
+            : placesRestantes <= 0 ? "Complet" : "Ouverte";
 
-            var statutTexte = activite.DateHeure <= maintenantAuQuebec
-                ? "Passée"
-                : placesRestantes <= 0 ? "Complet" : "Ouverte";
-    
         <EditForm Model="activite"
                   OnValidSubmit="Modifier"
                   class="formulaire">
-
             <DataAnnotationsValidator />
 
-
-            <fieldset class="carte">
+            <fieldset class="carte" disabled="@enregistrementEnCours">
                 <legend>Informations générales</legend>
 
                 <div class="grille">
                     <div class="champ large">
                         <label for="titre">Titre</label>
-
-                        <InputText id="titre"
-                                   @bind-Value="activite.Titre" />
-
-                        <ValidationMessage For="() => activite.Titre" />
+                        <InputText id="titre" @bind-Value="activite.Titre" />
+                        <ValidationMessage For="@(() => activite.Titre)" />
                     </div>
-                 <div class="champ large">
-                        <label for="categorie">Catégorie</label>
 
-                        <InputSelect id="categorie"
-                                    @bind-Value="activite.Categorie">
+                    <div class="champ large">
+                        <label for="categorie">Catégorie</label>
+                        <InputSelect id="categorie" @bind-Value="activite.Categorie">
                             @foreach (var categorie in CategorieActivite.Toutes)
                             {
                                 <option value="@categorie">@categorie</option>
                             }
                         </InputSelect>
-
-                        <ValidationMessage For="() => activite.Categorie" />
+                        <ValidationMessage For="@(() => activite.Categorie)" />
                     </div>
 
                     <div class="champ large">
                         <label for="description">Description</label>
-
                         <InputTextArea id="description"
                                        rows="5"
                                        @bind-Value="activite.Description" />
-
-                        <ValidationMessage For="() => activite.Description" />
+                        <ValidationMessage For="@(() => activite.Description)" />
                     </div>
                 </div>
             </fieldset>
 
-            
-            <fieldset class="carte">
+            <fieldset class="carte" disabled="@enregistrementEnCours">
                 <legend>Date et lieu</legend>
 
                 <div class="grille">
-
                     <div class="champ">
                         <label for="date">Date et heure</label>
-
                         <InputDate id="date"
-                                Type="InputDateType.DateTimeLocal"
-                                @bind-Value="activite.DateHeure" />
-
-                        <ValidationMessage For="() => activite.DateHeure" />
+                                   Type="InputDateType.DateTimeLocal"
+                                   @bind-Value="activite.DateHeure" />
+                        <ValidationMessage For="@(() => activite.DateHeure)" />
                     </div>
 
                     <div class="champ large">
                         <label>Rechercher une adresse</label>
-
-                        <SelecteurAdresse
-                            Adresse="@activite.Location"
-                            Latitude="@activite.Latitude"
-                            Longitude="@activite.Longitude"
-                            OnChoisi="LieuChoisi" />
+                        <SelecteurAdresse Adresse="@activite.Location"
+                                          Latitude="@activite.Latitude"
+                                          Longitude="@activite.Longitude"
+                                          OnChoisi="LieuChoisi" />
                     </div>
 
                     <p class="aide large">
                         Recherchez une adresse, sélectionnez le bon résultat
                         et vérifiez son emplacement sur la carte.
                     </p>
-
                 </div>
             </fieldset>
 
-
-            <fieldset class="carte">
+            <fieldset class="carte" disabled="@enregistrementEnCours">
                 <legend>Capacité et statut</legend>
 
                 <div class="grille">
                     <div class="champ">
                         <label for="capacite">Capacité maximale</label>
-
-                        <InputNumber id="capacite"
-                                     @bind-Value="activite.CapaciteMax" />
-
-                        <ValidationMessage For="() => activite.CapaciteMax" />
+                        <InputNumber id="capacite" @bind-Value="activite.CapaciteMax" />
+                        <ValidationMessage For="@(() => activite.CapaciteMax)" />
                     </div>
 
                     <div class="champ">
-                        <label for="statut">Statut </label>
-
-                        <input id="statut"
-                               type="text"
-                               value="@statutTexte"
-                               disabled />
-
+                        <label for="statut">Statut</label>
+                        <input id="statut" type="text" value="@statutTexte" disabled />
                         <small>Le statut dépend de la date et des places restantes.</small>
                     </div>
                 </div>
             </fieldset>
 
-            <fieldset class="carte">
+            <fieldset class="carte visuel-televersement"
+                      disabled="@enregistrementEnCours">
                 <legend>Image</legend>
 
-                <div class="grille">
-                    <div class="champ large">
-                        <label for="image">Adresse de l'image (URL)</label>
+                <div class="visuel-champ">
+                    <label for="image" class="visuel-etiquette">
+                        Choisir une nouvelle image
+                    </label>
 
-                        <InputText id="image"
-                                   @bind-Value="activite.Image" />
+                    <div class="visuel-zone">
+                        <svg class="visuel-icone" width="28" height="28"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.7" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+                        </svg>
 
-                        <ValidationMessage For="() => activite.Image" />
+                        <div class="visuel-contenu">
+                            <InputFile @key="versionChampImage"
+                                       id="image"
+                                       class="visuel-input"
+                                       OnChange="SelectionnerNouvelleImage"
+                                       accept=".jpg,.jpeg,.png,.webp"
+                                       aria-describedby="image-aide" />
+
+                            <p id="image-aide" class="visuel-aide">
+                                Formats acceptés : JPG, JPEG, PNG et WEBP. Maximum 5 Mo.
+                            </p>
+
+                            @if (nouvelleImage is not null)
+                            {
+                                <p class="visuel-fichier-choisi">
+                                    Image sélectionnée : @nouvelleImage.Name
+                                </p>
+                            }
+
+                            @if (nouvelleImage is not null || erreurImage is not null)
+                            {
+                                <button type="button"
+                                        class="btn secondaire"
+                                        @onclick="RetirerSelectionImage">
+                                    Retirer la sélection
+                                </button>
+                            }
+
+                            @if (erreurImage is not null)
+                            {
+                                <p class="validation-message" role="alert">
+                                    @erreurImage
+                                </p>
+                            }
+                        </div>
                     </div>
 
-                    @if (!string.IsNullOrWhiteSpace(activite.Image))
-                    {
-                        <div class="large">
-                            <img class="apercu"
-                                 src="@activite.Image"
-                                 alt="Aperçu de l'image de l'activité : @activite.Titre" />
-                        </div>
-                    }
+                    <ValidationMessage For="@(() => activite.Image)" />
                 </div>
+
+                @if (!string.IsNullOrWhiteSpace(activite.Image))
+                {
+                    <div class="visuel-aide">
+                        <p>Image actuelle</p>
+                        <img class="apercu"
+                             src="@activite.Image"
+                             alt="Image actuelle de l’activité : @activite.Titre" />
+                    </div>
+                }
             </fieldset>
 
             <div class="barre-actions">
-                <button type="submit" class="btn">
-                    Enregistrer
+                <button type="submit" class="btn" disabled="@enregistrementEnCours">
+                    @(enregistrementEnCours ? "Enregistrement..." : "Enregistrer")
                 </button>
 
                 <button type="button"
                         class="btn secondaire"
+                        disabled="@enregistrementEnCours"
                         @onclick="Retour">
                     Annuler
                 </button>
             </div>
-
         </EditForm>
     }
 
@@ -203,43 +223,170 @@
             <strong>@message</strong>
         </p>
     }
-
 </div>
 
 @code {
+    private const long TailleMaxImage = 5L * 1024 * 1024;
+
     [Parameter]
     public int Id { get; set; }
 
     private Activite? activite;
     private string? message;
+    private IBrowserFile? nouvelleImage;
+    private string? erreurImage;
+    private bool enregistrementEnCours;
+    private int versionChampImage;
 
     protected override async Task OnInitializedAsync()
     {
         activite = await ActiviteService.GetByIdAsync(Id);
 
-        if (activite == null)
+        if (activite is null)
         {
             message = "Activité introuvable.";
         }
     }
 
-private async Task Modifier()
-{
-    if (activite == null)
-        return;
-
-    if (activite.Latitude == null ||
-        activite.Longitude == null)
+    private void SelectionnerNouvelleImage(InputFileChangeEventArgs e)
     {
-        message = "Veuillez sélectionner une adresse valide sur la carte.";
-        return;
+        nouvelleImage = null;
+        erreurImage = null;
+
+        var fichier = e.File;
+        var extension = Path.GetExtension(fichier.Name).ToLowerInvariant();
+
+        if (extension is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+        {
+            erreurImage = "Choisissez une image JPG, JPEG, PNG ou WEBP.";
+            return;
+        }
+
+        if (fichier.Size == 0 || fichier.Size > TailleMaxImage)
+        {
+            erreurImage = "Choisissez une image non vide de 5 Mo maximum.";
+            return;
+        }
+
+        nouvelleImage = fichier;
     }
 
-    await ActiviteService.ModifierActiviteAsync(activite);
+    private void RetirerSelectionImage()
+    {
+        nouvelleImage = null;
+        erreurImage = null;
+        versionChampImage++;
+    }
 
-    message = "Activité modifiée avec succès.";
-    Navigation.NavigateTo("/admin");
-}
+    private async Task Modifier()
+    {
+        if (activite is null || enregistrementEnCours)
+            return;
+
+        message = null;
+
+        if (erreurImage is not null)
+            return;
+
+        if (activite.Latitude is null || activite.Longitude is null)
+        {
+            message = "Veuillez sélectionner une adresse valide sur la carte.";
+            return;
+        }
+
+        var imageActuelle = activite.Image;
+        enregistrementEnCours = true;
+
+        try
+        {
+            if (nouvelleImage is not null)
+            {
+                activite.Image = await EnregistrerImageAsync(nouvelleImage);
+            }
+
+            await ActiviteService.ModifierActiviteAsync(activite);
+        }
+        catch (InvalidDataException)
+        {
+            activite.Image = imageActuelle;
+            erreurImage = "Le contenu du fichier ne correspond pas au format d’image choisi.";
+            return;
+        }
+        catch (Exception ex)
+        {
+            activite.Image = imageActuelle;
+            LoggerFactory.CreateLogger("ModifierActivite").LogError(
+                ex, "Échec de l’enregistrement de l’activité {IdActivite}", Id);
+            message = "L’enregistrement a échoué. Réessayez dans un instant.";
+            return;
+        }
+        finally
+        {
+            enregistrementEnCours = false;
+        }
+
+        Navigation.NavigateTo("/admin");
+    }
+
+    private async Task<string> EnregistrerImageAsync(IBrowserFile fichier)
+    {
+        var extension = Path.GetExtension(fichier.Name).ToLowerInvariant();
+
+        using var contenu = new MemoryStream();
+        await using var source = fichier.OpenReadStream(TailleMaxImage);
+        await source.CopyToAsync(contenu);
+
+        if (!SignatureImageValide(contenu.ToArray(), extension))
+        {
+            throw new InvalidDataException();
+        }
+
+        var racineWeb = Environnement.WebRootPath
+            ?? Path.Combine(Environnement.ContentRootPath, "wwwroot");
+        var dossier = Path.Combine(racineWeb, "uploads", "activites");
+        Directory.CreateDirectory(dossier);
+
+        var nomFichier = $"{Guid.NewGuid():N}{extension}";
+        var cheminFichier = Path.Combine(dossier, nomFichier);
+        var cheminTemporaire = cheminFichier + ".tmp";
+
+        try
+        {
+            contenu.Position = 0;
+
+            await using (var destination = new FileStream(
+                cheminTemporaire, FileMode.CreateNew, FileAccess.Write))
+            {
+                await contenu.CopyToAsync(destination);
+            }
+
+            File.Move(cheminTemporaire, cheminFichier);
+        }
+        finally
+        {
+            File.Delete(cheminTemporaire);
+        }
+
+        return new Uri(new Uri(Navigation.BaseUri), $"uploads/activites/{nomFichier}")
+            .AbsolutePath;
+    }
+
+    private static bool SignatureImageValide(byte[] octets, string extension)
+    {
+        ReadOnlySpan<byte> contenu = octets;
+
+        return extension switch
+        {
+            ".jpg" or ".jpeg" => contenu.StartsWith(
+                new byte[] { 0xFF, 0xD8, 0xFF }),
+            ".png" => contenu.StartsWith(
+                new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }),
+            ".webp" => contenu.Length >= 12
+                && contenu.StartsWith("RIFF"u8)
+                && contenu.Slice(8, 4).SequenceEqual("WEBP"u8),
+            _ => false
+        };
+    }
 
     private void Retour()
     {
@@ -247,12 +394,12 @@ private async Task Modifier()
     }
 
     private void LieuChoisi(GeoResultat resultat)
-{
-    if (activite == null)
-        return;
+    {
+        if (activite is null)
+            return;
 
-    activite.Location = resultat.NomAffiche;
-    activite.Latitude = (decimal?)resultat.Latitude;
-    activite.Longitude = (decimal?)resultat.Longitude;
-}   
+        activite.Location = resultat.NomAffiche;
+        activite.Latitude = (decimal?)resultat.Latitude;
+        activite.Longitude = (decimal?)resultat.Longitude;
+    }
 }

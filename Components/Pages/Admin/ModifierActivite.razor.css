@@ -369,3 +369,105 @@ label {
     cursor: not-allowed;
     opacity: 1;
 }
+
+
+.visuel-televersement {
+    min-inline-size: 0;
+}
+
+.visuel-grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: .75rem;
+}
+
+.visuel-champ {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-width: 0;
+}
+
+.visuel-etiquette {
+    display: block;
+    margin-bottom: .45rem;
+    color: #102b45;
+    font-weight: 700;
+}
+
+.visuel-requis {
+    color: #b31954;
+}
+
+.visuel-zone {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    min-height: 118px;
+    box-sizing: border-box;
+    padding: 1rem 1.15rem;
+    border: 2px dashed #9da8b6;
+    border-radius: 3px;
+    background: #f8f9f7;
+}
+
+.visuel-icone {
+    display: block;
+    color: #0079b9;
+}
+
+.visuel-contenu {
+    min-width: 0;
+}
+
+.visuel-zone ::deep .visuel-input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    color: #102b45;
+    font: inherit;
+    font-size: .9rem;
+}
+
+.visuel-zone ::deep .visuel-input::file-selector-button {
+    margin-inline-end: .7rem;
+    padding: .65rem .85rem;
+    border: 1px solid #102b45;
+    border-radius: 2px;
+    background: #fff;
+    color: #102b45;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.visuel-zone ::deep .visuel-input::file-selector-button:hover {
+    background: #eaf4fa;
+}
+
+.visuel-zone ::deep .visuel-input:focus-visible {
+    outline: 2px solid #0079b9;
+    outline-offset: 3px;
+}
+
+.visuel-aide,
+.visuel-fichier-choisi,
+.visuel-liste-fichiers {
+    margin: .45rem 0 0;
+    color: #4d6071;
+    font-size: .88rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.visuel-liste-fichiers {
+    padding-inline-start: 1.25rem;
+}
+
+@media (max-width: 760px) {
+    .visuel-grille {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -155,41 +155,20 @@
             </div>
 
             <div class="champ">
-                <label for="activityLocation" class="etiquette">
-                    Lieu de l’activité <span class="requis">*</span>
-                </label>
+    <SelecteurAdresse
+        Adresse="@VM.ActivityLocation"
+        Latitude="@(LieuSelectionne ? (decimal?)VM.Latitude : null)"
+        Longitude="@(LieuSelectionne ? (decimal?)VM.Longitude : null)"
+        OnChoisi="LieuChoisi"
+        OnSelectionInvalidee="SelectionInvalidee" />
 
-                <div class="champ-icone">
-                    <svg class="icone-lieu" width="18" height="18" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" stroke-width="1.8"
-                         stroke-linecap="round" stroke-linejoin="round"
-                         aria-hidden="true" focusable="false">
-                        <path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z" />
-                        <circle cx="12" cy="10" r="2.5" />
-                    </svg>
+    <ValidationMessage For="@(() => VM.ActivityLocation)" />
 
-                    <InputText id="activityLocation"
-                               @bind-Value="VM.ActivityLocation"
-                               maxlength="250" />
-                </div>
-
-                <p class="aide">Indiquez l’adresse complète ou le nom du lieu.</p>
-                <ValidationMessage For="@(() => VM.ActivityLocation)" />
-
-                @if (VM.Latitude != 0 && VM.Longitude != 0)
-                {
-                    <div class="lieu-choisi">
-                        <span aria-hidden="true">✓</span>
-                        Emplacement sélectionné :
-                        <strong>@VM.ActivityLocation</strong>
-                    </div>
-
-                    <div id="activity-location-map"
-                         class="location-map"
-                         aria-label="Carte du lieu sélectionné">
-                    </div>
-                }
-            </div>
+    @if (!string.IsNullOrEmpty(erreurLieu))
+    {
+        <p class="validation-message" role="alert">@erreurLieu</p>
+    }
+</div>
 
             <div class="champ">
                 <label for="activityDescription" class="etiquette">
@@ -316,8 +295,44 @@
 </div>
 
 @code {
+   @code {
+    private string? erreurLieu;
+
+    private bool LieuSelectionne =>
+    !string.IsNullOrWhiteSpace(VM.ActivityLocation)
+    && VM.Latitude.HasValue
+    && VM.Longitude.HasValue
+    && VM.Latitude.Value != 0
+    && VM.Longitude.Value != 0;
+
+
+   private void LieuChoisi(GeoResultat resultat)
+{
+    VM.ActivityLocation = resultat.NomAffiche;
+    VM.Latitude = (double?)resultat.Latitude;
+    VM.Longitude = (double?)resultat.Longitude;
+
+    erreurLieu = null;
+
+    VM.EditContext.NotifyFieldChanged(
+        FieldIdentifier.Create(() => VM.ActivityLocation));
+}
+
+    private void SelectionInvalidee()
+{
+    VM.Latitude = null;
+    VM.Longitude = null;
+    erreurLieu = null;
+}
     private async Task HandleSubmit(EditContext editContext)
     {
+        if (!LieuSelectionne)
+        {
+            erreurLieu = "Recherchez une adresse et choisissez un résultat avant d’envoyer la demande.";
+            return;
+        }
+
+        erreurLieu = null;
         await VM.SubmitAsync();
     }
 
@@ -330,4 +345,5 @@
     {
         VM.SetAdditionalDocuments(args);
     }
+}
 }
