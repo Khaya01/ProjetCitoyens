@@ -128,24 +128,33 @@ public class ActiviteService : IActiviteService
             return new List<Citoyen>();
 
         return activite.Inscriptions
-            .Where(i => i.IdCitoyenNavigation != null)
+            .Where(i => i.Statut == StatutInscription.Confirmee.ToString()
+                    && i.IdCitoyenNavigation != null)
             .Select(i => i.IdCitoyenNavigation!)
             .ToList();
-    }
+            }
+
+    // public async Task<int> GetPlacesRestantesAsync(int activiteId)
+    // {
+    //     var activite = await _db.Activites
+    //         .FirstAsync(a => a.Id == activiteId);
+
+    //     var nbResponsables = await _db.Inscriptions
+    //         .CountAsync(i => i.IdActivite == activiteId);
+
+    //     var nbParticipantsAdditionnels = await _db.ParticipantInscriptions
+    //         .CountAsync(p => p.IdInscriptionNavigation.IdActivite == activiteId);
+
+    //     var nbParticipantsTotal = nbResponsables + nbParticipantsAdditionnels;
+
+    //     return Math.Max(0, activite.CapaciteMax - nbParticipantsTotal);
+    // }
 
     public async Task<int> GetPlacesRestantesAsync(int activiteId)
     {
-        var activite = await _db.Activites
-            .FirstAsync(a => a.Id == activiteId);
+        var activite = await GetByIdAsync(activiteId)
+            ?? throw new InvalidOperationException("Activité introuvable.");
 
-        var nbResponsables = await _db.Inscriptions
-            .CountAsync(i => i.IdActivite == activiteId);
-
-        var nbParticipantsAdditionnels = await _db.ParticipantInscriptions
-            .CountAsync(p => p.IdInscriptionNavigation.IdActivite == activiteId);
-
-        var nbParticipantsTotal = nbResponsables + nbParticipantsAdditionnels;
-
-        return Math.Max(0, activite.CapaciteMax - nbParticipantsTotal);
+        return CalculerPlacesRestantes(activite);
     }
 }

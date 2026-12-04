@@ -314,13 +314,19 @@ pageCourante = Math.Min(pageCourante, NombreDePages);
         }
     }
 
-    private static string ObtenirStatutAffiche(Activite activite)
+    private string ObtenirStatutAffiche(Activite activite)
     {
-        var statut = activite.Statut.ToString();
-        var estAnnulee = statut is "Annulée" or "Annulee";
-        var estPassee = activite.DateHeure.Date < DateTime.Today;
-    
-        return estPassee && !estAnnulee ? "Passée" : statut;
+        if (activite.Statut is "Annulée" or "Annulee")
+            return activite.Statut;
+
+        var maintenant = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
+            DateTimeOffset.UtcNow, "America/Toronto").DateTime;
+
+        if (activite.DateHeure <= maintenant) return "Passée";
+
+        return ActiviteService.CalculerPlacesRestantes(activite) <= 0
+            ? "Complète"
+            : "Ouverte";
     }
 
     private static string ObtenirClasseStatut(string statut) => statut switch

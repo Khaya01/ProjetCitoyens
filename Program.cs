@@ -115,8 +115,12 @@ app.MapStaticAssets();
 
 app.MapPost("/admin/connexion", async (
     HttpContext httpContext,
-    IAuthService authService) =>
+    IAuthService authService,
+    Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery) =>
 {
+    if (!await antiforgery.IsRequestValidAsync(httpContext))
+        return Results.Redirect("/admin/login?error=1");
+
     var form = await httpContext.Request.ReadFormAsync();
 
     var identifiant = form["Identifiant"].ToString();
@@ -157,7 +161,7 @@ app.MapPost("/admin/connexion", async (
         });
 
     return Results.Redirect("/admin");
-}).DisableAntiforgery();
+});
 
 
 app.MapGet("/admin/logout", async (HttpContext httpContext) =>

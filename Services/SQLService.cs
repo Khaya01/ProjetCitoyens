@@ -99,11 +99,13 @@ public class SQLService{
 
     // CALCULER LES PLACES RESTANTES
     public int GetPlacesRestantes(Activite activite)
-    {
-        return activite.CapaciteMax -
-            activite.Inscriptions.Count(i =>
-                    i.Statut == StatutInscription.Confirmee.ToString());
-    }
+{
+    var occupees = activite.Inscriptions
+        .Where(i => i.Statut == StatutInscription.Confirmee.ToString())
+        .Sum(i => 1 + i.ParticipantInscriptions.Count);
+
+    return Math.Max(0, activite.CapaciteMax - occupees);
+}
 
     // CALCULER COMBIEN DE PARTICIPANTS PEUVENT ENCORE ÊTRE AJOUTÉS
     public async Task<int> PeutAjouterParticipantAsync(
