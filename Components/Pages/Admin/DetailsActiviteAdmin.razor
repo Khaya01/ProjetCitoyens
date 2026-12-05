@@ -207,7 +207,9 @@
                                 <th scope="col">Prénom</th>
                                 <th scope="col">Nom</th>
                                 <th scope="col">Courriel</th>
-                                <th scope="col">Supprimer</th>
+                                <AuthorizeView Roles="SuperAdmin">
+                                    <th scope="col">Supprimer</th>
+                                </AuthorizeView>
                             </tr>
                         </thead>
 
@@ -270,7 +272,9 @@
                         <th scope="col">Nom</th>
                         <th scope="col">Courriel</th>
                         <th scope="col">Inscrit le</th>
-                        <th scope="col">Supprimer</th>
+                        <AuthorizeView Roles="SuperAdmin">
+                            <th scope="col">Supprimer</th>
+                        </AuthorizeView>
                     </tr>
                 </thead>
                 <tbody>
