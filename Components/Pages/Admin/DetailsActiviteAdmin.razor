@@ -9,7 +9,11 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.ComponentModel.DataAnnotations
 @using ProjetCitoyens.Services.Activities
+@using Microsoft.JSInterop
+@using Microsoft.EntityFrameworkCore
 
+@inject ProjetCitoyens.Data.AppDbContext Db
+@inject IJSRuntime JS
 @inject IActiviteService ActiviteService
 @inject NavigationManager Navigation
 @inject IListeAttenteService ListeAttenteSvc
@@ -203,6 +207,7 @@
                                 <th scope="col">Prénom</th>
                                 <th scope="col">Nom</th>
                                 <th scope="col">Courriel</th>
+                                <th scope="col">Supprimer</th>
                             </tr>
                         </thead>
 
@@ -224,6 +229,12 @@
                                         {
                                             <span>—</span>
                                         }
+                                    </td>
+                                    <td>
+                                        <AuthorizeView Roles="SuperAdmin">
+                                            <button class="action-icon action-delete" type="button" title="Retirer la personne"
+                                                    @onclick="() => SupprimerParticipant(participant)">🗑️</button>
+                                        </AuthorizeView>
                                     </td>
                                 </tr>
                             }
@@ -259,6 +270,7 @@
                         <th scope="col">Nom</th>
                         <th scope="col">Courriel</th>
                         <th scope="col">Inscrit le</th>
+                        <th scope="col">Supprimer</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -271,6 +283,12 @@
                             <td>@p.Nom</td>
                             <td><a href="@($"mailto:{p.Courriel}")">@p.Courriel</a></td>
                             <td>@p.CreeLeUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                            <td>
+                                <AuthorizeView Roles="SuperAdmin">
+                                    <button class="action-icon action-delete" type="button" title="Retirer de la liste"
+                                            @onclick="() => SupprimerAttente(p)"">🗑️</button>
+                                </AuthorizeView>
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -288,12 +306,7 @@
 @code {
     [Parameter]
     public int Id { get; set; }
-
-    private sealed record LigneParticipant(
-        int IdInscription,
-        string? Prenom,
-        string? Nom,
-        string? Courriel);
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
 
     private readonly List<LigneParticipant> participants = new();
 
@@ -352,6 +365,55 @@
         }
     }
 
+
+private sealed record LigneParticipant(
+    int IdInscription, string? Prenom, string? Nom, string? Courriel, int? IdParticipant = null);
+
+private async Task<bool> ConfirmerAsync(string question) =>
+    (await AuthState).User.IsInRole(Roles.SuperAdmin)
+    && await JS.InvokeAsync<bool>("confirm", question);
+
+private async Task SupprimerParticipant(LigneParticipant p)
+{
+    if (!await ConfirmerAsync(p.IdParticipant is null
+            ? "Retirer cette personne et ses accompagnateurs?"
+            : "Retirer cet accompagnateur?"))
+        return;
+
+    var inscription = activite!.Inscriptions.FirstOrDefault(i => i.Id == p.IdInscription);
+    if (inscription is null) return;
+
+    if (p.IdParticipant is null)
+    {
+        Db.ParticipantInscriptions.RemoveRange(inscription.ParticipantInscriptions);
+        Db.Inscriptions.Remove(inscription);
+    }
+    else
+    {
+        var accompagnateur = inscription.ParticipantInscriptions
+            .FirstOrDefault(a => a.Id == p.IdParticipant);
+        if (accompagnateur is null) return;
+
+        Db.ParticipantInscriptions.Remove(accompagnateur);
+    }
+
+    // Une place se libère : l'activité n'est plus complète
+    if (activite.Statut == StatutActivite.Complete)
+        activite.Statut = StatutActivite.Ouverte;
+
+    await Db.SaveChangesAsync();
+    await OnParametersSetAsync();
+}
+
+private async Task SupprimerAttente(ListeAttente ligne)
+{
+    if (!await ConfirmerAsync("Retirer de la liste d'attente?")) return;
+
+    Db.ListesAttente.Remove(ligne);
+    await Db.SaveChangesAsync();
+    await OnParametersSetAsync();
+}
+
     protected override async Task OnParametersSetAsync()
     {
         chargement = true;
@@ -388,15 +450,16 @@
                 foreach (var accompagnateur in inscription.ParticipantInscriptions.OrderBy(p => p.Id))
                 {
                     participants.Add(new LigneParticipant(
-                        inscription.Id,
-                        accompagnateur.Prenom,
-                        accompagnateur.Nom,
-                        null));
+                        inscription.Id, 
+                        accompagnateur.Prenom, 
+                        accompagnateur.Nom, 
+                        null, 
+                        accompagnateur.Id));
                 }
             }
 
             nombreInscrits = participants.Count;
-            placesRestantes = Math.Max(0, activite.CapaciteMax - nombreInscrits);
+            placesRestantes = ActiviteService.CalculerPlacesRestantes(activite);
         }
         finally
         {
